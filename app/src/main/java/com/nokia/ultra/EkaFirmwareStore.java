@@ -49,7 +49,7 @@ public final class EkaFirmwareStore {
     File marker = new File(root, SHARED_QD_MARKER);
     plainPath(marker);
     if (marker.exists()) {
-      if (!marker.isDirectory()) throw new IOException("QD 共享驱动器迁移标记无效：" + marker);
+      if (!marker.isDirectory()) throw new IOException("Marca de migração da unidade compartilhada QD inválida:" + marker);
       return new MigrationResult(false, true, 0, 0);
     }
     MigrationState state = new MigrationState(root);
@@ -62,7 +62,7 @@ public final class EkaFirmwareStore {
       if (source != null) mergeSharedTree(state, source, target, drive, 0);
     }
     archiveIsolated(state, isolated);
-    if (!marker.mkdir() && !marker.isDirectory()) throw new IOException("QD 共享驱动器迁移完成标记未写入");
+    if (!marker.mkdir() && !marker.isDirectory()) throw new IOException("Marca de conclusão da migração da unidade compartilhada QD não gravada");
     return new MigrationResult(state.changed, false, state.copied, state.conflicts);
   }
 
@@ -70,32 +70,32 @@ public final class EkaFirmwareStore {
   private static void archiveIsolated(MigrationState state, File isolated) throws IOException {
     File backup = caseChild(state.root, ".qd-isolated-drives-backup-v1"); plainPath(backup);
     File pending = caseChild(state.root, ".qd-isolated-archive-pending-v1"); plainPath(pending);
-    if (pending.exists() && !pending.isDirectory()) throw new IOException("QD 原盘归档事务无效");
+    if (pending.exists() && !pending.isDirectory()) throw new IOException("Transação de arquivamento do disco original QD inválida");
     File ready = new File(pending, "ready"); plainPath(ready);
     if (pending.exists() && !ready.exists()) {
       // No reservation can precede ready. Keep unexpected entries rather than guessing ownership.
       if (migrationChildren(pending).length != 0 || !pending.delete())
-        throw new IOException("QD 原盘归档事务未提交且包含未知内容");
+        throw new IOException("A transação de arquivamento do disco original QD não foi enviada e contém conteúdo desconhecido");
     }
     if (isolated == null) {
       if ((backup.exists() || pending.exists())
           && !(pending.isDirectory() && ready.isDirectory() && backup.isDirectory()))
-        throw new IOException("QD 原盘归档位置已有未确认内容，未发布完成标记");
+        throw new IOException("O local de arquivamento do disco original QD possui conteúdo não confirmado, marca de conclusão não emitida");
       return; // A prior atomic rename may have succeeded immediately before interruption.
     }
     if (!pending.exists()) {
-      if (backup.exists()) throw new IOException("QD 原盘备份位置已存在，未覆盖任何原文件：" + backup);
-      if (!pending.mkdir() || !ready.mkdir()) throw new IOException("无法记录 QD 原盘归档事务");
+      if (backup.exists()) throw new IOException("O local de backup do disco original QD já existe, nenhum arquivo original foi sobrescrito:" + backup);
+      if (!pending.mkdir() || !ready.mkdir()) throw new IOException("Não foi possível registrar a transação de arquivamento do disco original QD");
     }
-    if (!ready.isDirectory()) throw new IOException("QD 原盘归档事务提交标记无效");
-    if (!backup.exists() && !backup.mkdir()) throw new IOException("无法预留 QD 原盘备份位置");
+    if (!ready.isDirectory()) throw new IOException("Marca de envio da transação de arquivamento do disco original QD inválida");
+    if (!backup.exists() && !backup.mkdir()) throw new IOException("Não foi possível reservar local de backup do disco original QD");
     plainPath(backup); plainPath(isolated);
     if (!backup.isDirectory() || migrationChildren(backup).length != 0)
-      throw new IOException("QD 原盘备份位置已被占用，未覆盖：" + backup);
+      throw new IOException("O local de backup do disco original QD está ocupado, não sobrescrito:" + backup);
     // A stale drives/rh-29 directory makes upstream rescan_devices infer isolation again.
     // Rename the complete original outside active drives, including every non-C/D/E extra.
     if (!isolated.renameTo(backup) || isolated.exists() || !backup.isDirectory())
-      throw new IOException("QD 原盘已复制但无法归档，原目录仍保留：" + isolated);
+      throw new IOException("O disco original QD foi copiado, mas não pôde ser arquivado; o diretório original foi mantido:" + isolated);
     state.changed = true;
   }
 
@@ -118,14 +118,14 @@ public final class EkaFirmwareStore {
       current = caseChild(current, part);
       plainPath(current);
       if (!current.exists()) return null;
-      if (!current.isDirectory()) throw new IOException("QD 旧驱动器路径不是目录：" + current);
+      if (!current.isDirectory()) throw new IOException("O caminho da unidade antiga QD não é um diretório:" + current);
     }
     return current;
   }
 
   private static void mergeSharedTree(MigrationState state, File source, File destination,
       String relative, int depth) throws IOException {
-    if (depth > 128 || ++state.entries > 100000) throw new IOException("QD 旧驱动器目录深度或文件数量超过限制");
+    if (depth > 128 || ++state.entries > 100000) throw new IOException("A profundidade do diretório ou o número de arquivos da unidade antiga QD excede o limite");
     plainPath(source); plainPath(destination);
     if (source.isDirectory()) {
       if (destination.exists() && !destination.isDirectory()) {
@@ -138,7 +138,7 @@ public final class EkaFirmwareStore {
       }
       return;
     }
-    if (!source.isFile()) throw new IOException("QD 旧驱动器包含不支持的文件：" + source);
+    if (!source.isFile()) throw new IOException("A unidade antiga QD contém arquivos não suportados:" + source);
     if (destination.exists() && (!destination.isFile() || !sameBytes(source, destination))) {
       archiveSharedFile(state, source, relative);
       return;
@@ -148,13 +148,13 @@ public final class EkaFirmwareStore {
 
   private static void archiveSharedTree(MigrationState state, File source, String relative, int depth)
       throws IOException {
-    if (depth > 128) throw new IOException("QD 冲突目录深度超过限制");
+    if (depth > 128) throw new IOException("A profundidade do diretório em conflito QD excede o limite");
     for (File child : migrationChildren(source)) {
-      if (++state.entries > 100000) throw new IOException("QD 冲突文件数量超过限制");
+      if (++state.entries > 100000) throw new IOException("O número de arquivos em conflito QD excede o limite");
       plainPath(child);
       if (child.isDirectory()) archiveSharedTree(state, child, relative + "/" + child.getName(), depth + 1);
       else if (child.isFile()) archiveSharedFile(state, child, relative + "/" + child.getName());
-      else throw new IOException("QD 旧驱动器包含不支持的文件：" + child);
+      else throw new IOException("A unidade antiga QD contém arquivos não suportados:" + child);
     }
   }
 
@@ -164,7 +164,7 @@ public final class EkaFirmwareStore {
     for (int i = 0; i < parts.length - 1; i++) backup = caseDirectory(backup, parts[i]);
     File destination = caseChild(backup, parts[parts.length - 1] + "." + sha256(source));
     if (destination.exists() && (!destination.isFile() || !sameBytes(source, destination)))
-      throw new IOException("QD 冲突备份已存在且内容不同：" + destination);
+      throw new IOException("O backup de conflito QD já existe e tem conteúdo diferente:" + destination);
     copyVerified(state, source, destination);
     state.conflicts++;
   }
@@ -176,7 +176,7 @@ public final class EkaFirmwareStore {
     if (!destination.exists()) {
       File pending = caseDirectory(state.root, COPY_PENDING);
       File transaction = new File(pending, "copy-" + UUID.randomUUID());
-      if (!transaction.mkdir()) throw new IOException("无法创建 QD 文件复制事务");
+      if (!transaction.mkdir()) throw new IOException("Não foi possível criar a transação de cópia de arquivo QD");
       File staged = new File(transaction, "content");
       try (InputStream input = new FileInputStream(source); FileOutputStream output = new FileOutputStream(staged)) {
         byte[] buffer = new byte[32768]; int n;
@@ -184,19 +184,19 @@ public final class EkaFirmwareStore {
         output.getFD().sync();
       }
       if (!expected.equals(sha256(staged)) || !expected.equals(sha256(source)))
-        throw new IOException("QD 旧文件在复制期间改变：" + source);
+        throw new IOException("O arquivo antigo QD mudou durante a cópia:" + source);
       String relative = destination.getCanonicalPath().substring(state.root.getCanonicalPath().length() + 1);
       try (FileOutputStream bytes = new FileOutputStream(new File(transaction, "record"));
            DataOutputStream record = new DataOutputStream(bytes)) {
         record.writeUTF(relative); record.writeUTF(expected); record.flush(); bytes.getFD().sync();
       }
-      if (!new File(transaction, "ready").mkdir()) throw new IOException("无法提交 QD 文件复制事务");
+      if (!new File(transaction, "ready").mkdir()) throw new IOException("Não foi possível enviar transação de cópia de arquivo QD");
       if (publishNew(staged, destination)) { state.copied++; state.changed = true; }
       if (destination.isFile() && expected.equals(sha256(destination))) finishCopy(transaction);
     }
     plainPath(destination);
     if (!destination.isFile() || !expected.equals(sha256(destination)) || !expected.equals(sha256(source)))
-      throw new IOException("QD 文件合并目标校验失败，源文件仍保留：" + source);
+      throw new IOException("Falha na verificação do destino da mesclagem de arquivos QD, arquivo fonte mantido:" + source);
   }
 
   /**
@@ -209,47 +209,47 @@ public final class EkaFirmwareStore {
     if (!destination.createNewFile()) return false;
     plainPath(destination);
     if (!destination.isFile() || destination.length() != 0)
-      throw new IOException("QD 新文件预留位置已改变，未覆盖：" + destination);
-    if (!staged.renameTo(destination)) throw new IOException("无法原子发布 QD 文件，保留事务以便重试：" + destination);
+      throw new IOException("O local reservado para novos arquivos QD mudou, não sobrescrito:" + destination);
+    if (!staged.renameTo(destination)) throw new IOException("Não foi possível publicar arquivo QD atomicamente, mantendo transação para tentar novamente:" + destination);
     return true;
   }
 
   private static void recoverCopies(MigrationState state) throws IOException {
     File pending = caseChild(state.root, COPY_PENDING); plainPath(pending);
     if (!pending.exists()) return;
-    if (!pending.isDirectory()) throw new IOException("QD 文件复制事务目录无效");
+    if (!pending.isDirectory()) throw new IOException("Diretório da transação de cópia de arquivos QD inválido");
     for (File transaction : migrationChildren(pending)) {
       plainPath(transaction);
       if (!transaction.isDirectory() || !transaction.getName().matches("copy-[0-9a-f-]{36}"))
-        throw new IOException("QD 文件复制事务无效：" + transaction);
+        throw new IOException("Transação de cópia de arquivos QD inválida:" + transaction);
       File ready = new File(transaction, "ready"); plainPath(ready);
       if (!ready.exists()) { finishCopy(transaction); continue; }
-      if (!ready.isDirectory()) throw new IOException("QD 文件复制事务提交标记无效");
+      if (!ready.isDirectory()) throw new IOException("Marca de envio da transação de cópia de arquivos QD inválida");
       File record = new File(transaction, "record"), staged = new File(transaction, "content");
       plainPath(record); plainPath(staged);
       String relative, expected;
       try (DataInputStream input = new DataInputStream(new FileInputStream(record))) {
         relative = input.readUTF(); expected = input.readUTF();
-        if (input.read() != -1) throw new IOException("QD 文件复制事务包含额外数据");
+        if (input.read() != -1) throw new IOException("A transação de cópia de arquivos QD contém dados adicionais");
       }
       if (!expected.matches("[0-9a-f]{64}") || relative.isEmpty() || relative.startsWith("/")
-          || relative.contains("\\") || relative.indexOf(0) >= 0) throw new IOException("QD 文件复制事务路径无效");
+          || relative.contains("\\") || relative.indexOf(0) >= 0) throw new IOException("Caminho da transação de cópia de arquivos QD inválido");
       String[] parts = relative.split("/", -1);
       for (String part : parts) if (part.isEmpty() || part.equals(".") || part.equals(".."))
-        throw new IOException("QD 文件复制事务路径越界");
+        throw new IOException("Caminho da transação de cópia de arquivos QD fora dos limites");
       if (!(parts[0].equalsIgnoreCase(".qd-shared-drive-conflicts")
           || (parts.length >= 4 && parts[0].equalsIgnoreCase("data")
               && parts[1].equalsIgnoreCase("drives") && parts[2].matches("(?i)[cde]"))))
-        throw new IOException("QD 文件复制事务目标不属于共享盘");
+        throw new IOException("O destino da transação de cópia de arquivos QD não pertence à unidade compartilhada");
       File destination = state.root;
       for (int i = 0; i < parts.length; i++) {
         destination = caseChild(destination, parts[i]); plainPath(destination);
         if (i < parts.length - 1 && !destination.isDirectory())
-          throw new IOException("QD 文件复制事务目标父目录已改变");
+          throw new IOException("O diretório pai de destino da transação de cópia de arquivos QD mudou");
       }
       if (destination.isFile() && expected.equals(sha256(destination))) { finishCopy(transaction); continue; }
       if (!staged.isFile() || !expected.equals(sha256(staged)))
-        throw new IOException("QD 未完成事务缺少完整暂存文件，原盘仍保留");
+        throw new IOException("Falta arquivo temporário completo na transação QD não concluída, disco original mantido");
       if (destination.exists()) {
         if (!destination.isFile() || destination.length() != 0) {
           // A nonempty existing user file always wins; normal merge archives the original source.
@@ -260,19 +260,19 @@ public final class EkaFirmwareStore {
         File empties = caseDirectory(state.root, ".qd-shared-drive-empty-recovery-v1");
         File savedEmpty = new File(empties, transaction.getName()); plainPath(savedEmpty);
         if (!savedEmpty.createNewFile() && (!savedEmpty.isFile() || savedEmpty.length() != 0))
-          throw new IOException("QD 空文件恢复备份位置已存在且不同，未覆盖");
+          throw new IOException("O local de backup para recuperação de arquivo vazio QD já existe e é diferente, não sobrescrito");
         try (FileOutputStream saved = new FileOutputStream(savedEmpty, true)) { saved.getFD().sync(); }
         if (!savedEmpty.isFile() || savedEmpty.length() != 0
             || !sha256(savedEmpty).equals(sha256(destination)) || !expected.equals(sha256(staged)))
-          throw new IOException("QD 空文件恢复备份或暂存内容校验失败");
+          throw new IOException("Falha na verificação do backup ou conteúdo temporário da recuperação de arquivo vazio QD");
         plainPath(destination);
         if (!destination.isFile() || destination.length() != 0 || !staged.renameTo(destination))
-          throw new IOException("QD 空预留文件恢复失败，保留事务以便重试");
+          throw new IOException("Falha na recuperação de arquivo reservado vazio QD, mantendo transação para tentar novamente");
       } else if (!publishNew(staged, destination)) {
-        throw new IOException("QD 文件恢复目标已出现，保留事务以便重试");
+        throw new IOException("O destino da recuperação de arquivos QD apareceu, mantendo transação para tentar novamente");
       }
       if (!destination.isFile() || !expected.equals(sha256(destination)))
-        throw new IOException("QD 文件恢复目标校验失败");
+        throw new IOException("Falha na verificação do destino da recuperação de arquivos QD");
       state.changed = true; state.copied++;
       finishCopy(transaction);
     }
@@ -283,16 +283,16 @@ public final class EkaFirmwareStore {
     for (File child : migrationChildren(transaction)) {
       plainPath(child);
       if (!(child.getName().equals("content") || child.getName().equals("record") || child.getName().equals("ready")))
-        throw new IOException("QD 事务包含未知文件，未清理：" + child);
+        throw new IOException("A transação QD contém arquivos desconhecidos, não limpos:" + child);
       if (child.getName().equals("ready") ? !child.isDirectory() : !child.isFile())
-        throw new IOException("QD 事务文件类型已改变，未清理：" + child);
+        throw new IOException("O tipo de arquivo da transação QD mudou, não limpo:" + child);
     }
     // Retire the committed state first. A kill during cleanup must never leave ready without stage.
     for (String name : new String[] {"ready", "content", "record"}) {
       File child = new File(transaction, name); plainPath(child);
-      if (child.exists() && !child.delete()) throw new IOException("无法清理 QD 已完成文件事务：" + child);
+      if (child.exists() && !child.delete()) throw new IOException("Não foi possível limpar a transação de arquivo concluída do QD:" + child);
     }
-    if (!transaction.delete()) throw new IOException("无法清理 QD 已完成事务目录");
+    if (!transaction.delete()) throw new IOException("Não foi possível limpar o diretório de transações concluídas do QD");
   }
 
   private static boolean sameBytes(File a, File b) throws IOException {
@@ -315,7 +315,7 @@ public final class EkaFirmwareStore {
   private static File[] migrationChildren(File parent) throws IOException {
     plainPath(parent);
     File[] files = parent.listFiles();
-    if (files == null) throw new IOException("无法读取 QD 迁移目录：" + parent);
+    if (files == null) throw new IOException("Não foi possible ler o diretório de migração do QD:" + parent);
     Arrays.sort(files, (a, b) -> a.getName().compareTo(b.getName()));
     return files;
   }
@@ -330,7 +330,7 @@ public final class EkaFirmwareStore {
 
   private static File caseChild(File parent, String name) throws IOException {
     List<File> matches = caseMatches(parent, name);
-    if (matches.size() > 1) throw new IOException("QD 目标存在大小写冲突，保留原文件以便重试：" + parent + "/" + name);
+    if (matches.size() > 1) throw new IOException("Conflito de maiúsculas/minúsculas no destino QD, mantendo arquivo original para tentar novamente:" + parent + "/" + name);
     return matches.isEmpty() ? new File(parent, name) : matches.get(0);
   }
 
@@ -344,7 +344,7 @@ public final class EkaFirmwareStore {
 
   private static void plainPath(File file) throws IOException {
     if (!file.getAbsoluteFile().equals(file.getCanonicalFile()))
-      throw new IOException("QD 迁移拒绝符号链接或路径别名：" + file);
+      throw new IOException("A migração QD recusou link simbólico ou alias de caminho:" + file);
   }
 
   /** Install only absent files; publish device metadata last, before native initialization. */
@@ -363,7 +363,7 @@ public final class EkaFirmwareStore {
       extractMissing(root, preset, true);
     }
     if (!rom.isFile() || rom.length() != 19464192L || !menu.isFile())
-      throw new IOException("N-Gage QD 固件缺少 RH-29 ROM 或系统应用");
+      throw new IOException("O firmware do N-Gage QD não possui ROM RH-29 ou apps do sistema");
     migrateQdSharedDrives(root);
     if (!merged.equals(existing)) atomic(metadata, merged.getBytes(StandardCharsets.UTF_8));
     if (!marker.exists()) atomic(marker, "RH-29 04.24 shared\n".getBytes(StandardCharsets.UTF_8));
@@ -392,7 +392,7 @@ public final class EkaFirmwareStore {
       if (!Character.isWhitespace(line.charAt(0))) {
         boolean header = line.trim().matches("(?i)(?:RH-29|\"RH-29\"|'RH-29'):\\s*(?:#.*)?");
         if (header) {
-          if (start >= 0) throw new IOException("已有多个 RH-29 设备元数据，未改写配置");
+          if (start >= 0) throw new IOException("Múltiplos metadados de dispositivos RH-29 existentes, configuração não sobrescrita");
           start = i;
         } else if (start >= 0 && end == lines.length) end = i;
       }
@@ -403,20 +403,20 @@ public final class EkaFirmwareStore {
       String value = lines[i].trim().split("#", 2)[0].trim();
       if (value.startsWith("platver:")) {
         if (epoc6 || !value.matches("platver:\\s*epoc6"))
-          throw new IOException("已有 RH-29 Symbian 版本不匹配，未改写固件配置");
+          throw new IOException("Versão do Symbian do RH-29 existente não corresponde, configuração de firmware não sobrescrita");
         epoc6 = true;
       } else if (value.startsWith("machine-uid:")) {
         if (machine || !value.matches("machine-uid:\\s*270512817"))
-          throw new IOException("已有 RH-29 机器 UID 不匹配，未改写固件配置");
+          throw new IOException("UID do aparelho RH-29 existente não corresponde, configuração de firmware não sobrescrita");
         machine = true;
       } else if (value.startsWith("isolated-drives:")) {
         if (isolationLine >= 0 || !value.matches("isolated-drives:\\s*(?:true|false)"))
-          throw new IOException("已有 RH-29 驱动器元数据无效，未改写配置");
+          throw new IOException("Metadados da unidade RH-29 existente inválidos, configuração não sobrescrita");
         isolationLine = i;
       }
     }
     if (!epoc6 || !machine)
-      throw new IOException("已有 RH-29 固件身份不完整，未改写其用户驱动器或设备配置");
+      throw new IOException("Identidade do firmware do RH-29 existente incompleta, unidade de usuário ou configuração de dispositivo não sobrescrita");
     if (isolationLine >= 0) {
       lines[isolationLine] = lines[isolationLine].replaceFirst("(isolated-drives:\\s*)true(?=\\s|$)", "$1false");
       return String.join("\n", lines);
@@ -439,14 +439,14 @@ public final class EkaFirmwareStore {
         ZipEntry entry;
         byte[] buffer = new byte[32768];
         while ((entry = zip.getNextEntry()) != null) {
-          if (++entries > 30000) throw new IOException("固件资源文件数量超过限制");
+          if (++entries > 30000) throw new IOException("Quantidade de arquivos de recursos de firmware excede o limite");
           String name = InstallPackagePolicy.normalizeEntry(entry.getName());
-          if (!seen.add(name.toLowerCase(Locale.ROOT))) throw new IOException("固件资源存在重复路径：" + name);
+          if (!seen.add(name.toLowerCase(Locale.ROOT))) throw new IOException("Recurso de firmware contém caminhos duplicados:" + name);
           boolean allowed = qd
               ? name.equals("data/devices.yml") || name.startsWith("data/roms/rh-29/")
                   || name.startsWith("data/drives/z/rh-29/")
               : name.startsWith("data/drives/c/") || name.startsWith("data/drives/e/");
-          if (!allowed) throw new IOException("固件资源包含不允许的设备路径：" + name);
+          if (!allowed) throw new IOException("Recurso de firmware contém caminho de dispositivo não permitido:" + name);
           File staged = contained(stage, name);
           if (entry.isDirectory()) { directory(staged); continue; }
           directory(staged.getParentFile());
@@ -457,7 +457,7 @@ public final class EkaFirmwareStore {
               total += n;
               bytes += n;
               if (bytes > 256L * 1024 * 1024 || total > 512L * 1024 * 1024)
-                throw new IOException("固件资源解压大小超过限制");
+                throw new IOException("Tamanho descompactado dos recursos de firmware excede o limite");
               output.write(buffer, 0, n);
             }
             output.getFD().sync();
@@ -465,43 +465,43 @@ public final class EkaFirmwareStore {
           zip.closeEntry(); // Includes CRC verification before publication.
         }
       }
-      if (entries == 0) throw new IOException("固件资源为空");
+      if (entries == 0) throw new IOException("Recurso de firmware vazio");
       publishMissing(stage, stage, root, qd);
     } finally {
-      if (!deleteTree(stage)) throw new IOException("无法清理固件暂存目录：" + stage);
+      if (!deleteTree(stage)) throw new IOException("Não foi possível limpar diretório temporário do firmware:" + stage);
     }
   }
 
   private static void publishMissing(File base, File directory, File root, boolean qd) throws IOException {
     File[] files = directory.listFiles();
-    if (files == null) throw new IOException("无法读取固件暂存目录");
+    if (files == null) throw new IOException("Não foi possível ler o diretório temporário do firmware");
     for (File file : files) {
       if (file.isDirectory()) { publishMissing(base, file, root, qd); continue; }
       String relative = base.toURI().relativize(file.toURI()).getPath();
       if (qd && relative.equals("data/devices.yml")) continue;
       File destination = contained(root, relative);
       if (destination.exists()) {
-        if (!destination.isFile()) throw new IOException("固件文件目标不是普通文件：" + relative);
+        if (!destination.isFile()) throw new IOException("O destino do arquivo de firmware não é um arquivo comum:" + relative);
         continue;
       }
       directory(destination.getParentFile());
       if (!file.renameTo(destination) && !destination.isFile())
-        throw new IOException("无法发布固件文件：" + relative);
+        throw new IOException("Não foi possível publicar arquivos de firmware:" + relative);
     }
   }
 
   private static File contained(File root, String name) throws IOException {
     File target = new File(root, name);
     if (!target.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator))
-      throw new IOException("固件路径越界：" + name);
+      throw new IOException("Caminho de firmware fora dos limites:" + name);
     return target;
   }
   private static void directory(File directory) throws IOException {
     if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory())
-      throw new IOException("无法创建固件目录：" + directory);
+      throw new IOException("Não foi possível criar diretório de firmware:" + directory);
   }
   private static byte[] read(File file) throws IOException {
-    if (file.length() > 1024 * 1024) throw new IOException("设备元数据大小超过限制");
+    if (file.length() > 1024 * 1024) throw new IOException("O tamanho dos metadados do dispositivo excede o limite");
     try (InputStream input = new FileInputStream(file); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
       byte[] bytes = new byte[8192]; int n;
       while ((n = input.read(bytes)) >= 0) output.write(bytes, 0, n);
@@ -512,7 +512,7 @@ public final class EkaFirmwareStore {
     File temp = new File(target.getParentFile(), ".device-" + UUID.randomUUID());
     try {
       try (FileOutputStream output = new FileOutputStream(temp)) { output.write(bytes); output.getFD().sync(); }
-      if (!temp.renameTo(target)) throw new IOException("无法发布 QD 设备元数据");
+      if (!temp.renameTo(target)) throw new IOException("Não foi possível publicar metadados do dispositivo QD");
     } finally { if (temp.exists()) temp.delete(); }
   }
   private static boolean deleteTree(File file) {
