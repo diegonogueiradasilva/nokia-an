@@ -27,13 +27,13 @@ final class NokiaWave {
   }
 
   static byte[] readBounded(InputStream input) throws IOException {
-    if (input == null) throw new IOException("未选择音频");
+    if (input == null) throw new IOException("Nenhum áudio selecionado");
     ByteArrayOutputStream output = new ByteArrayOutputStream();
     byte[] buffer = new byte[8192];
     int count;
     while ((count = input.read(buffer)) != -1) {
       if (count == 0) continue;
-      if (output.size() + count > MAX_BYTES) throw new IOException("WAV 不能超过 1 MiB");
+      if (output.size() + count > MAX_BYTES) throw new IOException("WAV não pode exceder 1 MiB");
       output.write(buffer, 0, count);
     }
     return output.toByteArray();
@@ -45,7 +45,7 @@ final class NokiaWave {
         || bytes.length < 44
         || !ascii(bytes, 0, "RIFF")
         || !ascii(bytes, 8, "WAVE")
-        || u32(bytes, 4) + 8 != bytes.length) throw new IOException("无效的 RIFF/WAV 文件");
+        || u32(bytes, 4) + 8 != bytes.length) throw new IOException("Arquivo RIFF/WAV inválido");
     int channels = 0, rate = 0, encoding = 0, bits = 0, alignment = 0;
     long byteRate = 0;
     int dataOffset = -1, dataLength = 0;
@@ -55,10 +55,10 @@ final class NokiaWave {
       long sizeLong = u32(bytes, offset + 4);
       int start = offset + 8;
       if (sizeLong > Integer.MAX_VALUE || start + sizeLong > bytes.length)
-        throw new IOException("WAV 数据块超出文件范围");
+        throw new IOException("Bloco de dados WAV fora do intervalo do arquivo");
       int size = (int) sizeLong;
       if (ascii(bytes, offset, "fmt ")) {
-        if (formatSeen || size < 16) throw new IOException("无效/重复的 WAV 格式块");
+        if (formatSeen || size < 16) throw new IOException("Bloco de formato WAV inválido/duplicado");
         formatSeen = true;
         encoding = u16(bytes, start);
         channels = u16(bytes, start + 2);
@@ -67,7 +67,7 @@ final class NokiaWave {
         alignment = u16(bytes, start + 12);
         bits = u16(bytes, start + 14);
       } else if (ascii(bytes, offset, "data")) {
-        if (dataOffset != -1) throw new IOException("WAV 不允许多个音频数据块");
+        if (dataOffset != -1) throw new IOException("WAV não permite múltiplos blocos de áudio");
         dataOffset = start;
         dataLength = size;
       }
@@ -85,16 +85,16 @@ final class NokiaWave {
         || dataOffset < 0
         || dataLength <= 0
         || dataLength % (channels * 2) != 0)
-      throw new IOException("仅支持 8–48 kHz、单/双声道、未压缩 PCM16 WAV");
+      throw new IOException("Suporta apenas 8–48 kHz, mono/estéreo, PCM16 WAV não compactado");
     if (dataLength / (double) (rate * channels * 2) > MAX_SECONDS)
-      throw new IOException("操作音不能超过 2 秒");
+      throw new IOException("O som de operação não pode exceder 2 segundos");
     boolean audible = false;
     for (int i = dataOffset; i < dataOffset + dataLength; i += 2)
       if ((short) u16(bytes, i) != 0) {
         audible = true;
         break;
       }
-    if (!audible) throw new IOException("音频只有静音");
+    if (!audible) throw new IOException("Áudio apenas silencioso");
     byte[] pcm = new byte[dataLength];
     System.arraycopy(bytes, dataOffset, pcm, 0, dataLength);
     return new NokiaWave(rate, channels, pcm);
@@ -102,7 +102,7 @@ final class NokiaWave {
 
   static String safeLabel(String text) {
     String label = text == null ? "" : text.replaceAll("[\\p{Cntrl}]", " ").trim();
-    if (label.isEmpty()) label = "本地音效";
+    if (label.isEmpty()) label = "Efeito sonoro local";
     return label.substring(0, Math.min(80, label.length()));
   }
 
