@@ -47,7 +47,7 @@ public final class InstallPackagePolicy {
     @Override
     public void close() throws IOException {
       if (owned != null && !deleteTree(owned))
-        throw new IOException("无法清理安装暂存目录：" + owned);
+        throw new IOException("Não foi possível limpar diretório temporário de instalação:" + owned);
     }
   }
 
@@ -62,7 +62,7 @@ public final class InstallPackagePolicy {
   }
 
   public static Plan prepare(File source, File stagingParent, Progress progress) throws IOException {
-    if (source == null || !source.exists()) throw new IOException("安装文件不存在");
+    if (source == null || !source.exists()) throw new IOException("Arquivo de instalação não existe");
     source = SafeStoragePaths.normalize(source);
     if (source.isDirectory()) {
       validateDirectory(source, source, new long[] {0, 0}, 0);
@@ -72,19 +72,19 @@ public final class InstallPackagePolicy {
       collect(source, source, packages, new int[] {0}, 0);
       return select(packages, null);
     }
-    if (!source.isFile() || source.length() == 0) throw new IOException("安装文件为空或不可读取");
+    if (!source.isFile() || source.length() == 0) throw new IOException("Arquivo de instalação vazio ou ilegível");
     String lower = source.getName().toLowerCase(Locale.ROOT);
     if (!lower.endsWith(".zip")) {
-      if (source.length() > MAX_ENTRY_BYTES) throw new IOException("安装文件大小超过 256 MB 限制");
+      if (source.length() > MAX_ENTRY_BYTES) throw new IOException("Tamanho do arquivo de instalação excede o limite de 256 MB");
       Kind kind = fileKind(lower);
-      if (kind == null) throw new IOException("请选择 .sis、.sisx、.n-gage 或 .zip 安装文件");
+      if (kind == null) throw new IOException("Selecione um arquivo de instalação .sis, .sisx, .n-gage ou .zip");
       return new Plan(kind, source, null);
     }
-    if (source.length() > MAX_ARCHIVE_BYTES) throw new IOException("安装 ZIP 大小超过 1 GB 限制");
+    if (source.length() > MAX_ARCHIVE_BYTES) throw new IOException("Tamanho do ZIP de instalação excede o limite de 1 GB");
     stagingParent = SafeStoragePaths.normalize(stagingParent);
     ensureDirectory(stagingParent);
     File owned = new File(stagingParent, ".eka-install-" + UUID.randomUUID());
-    if (!owned.mkdir()) throw new IOException("无法创建独立安装暂存目录");
+    if (!owned.mkdir()) throw new IOException("Não foi possível criar diretório temporário de instalação autônoma");
     try {
       extract(source, owned, progress);
       File card = NgageCardInstaller.recognize(owned);
@@ -93,7 +93,7 @@ public final class InstallPackagePolicy {
       collect(owned, owned, packages, new int[] {0}, 0);
       return select(packages, owned);
     } catch (IOException | RuntimeException error) {
-      if (!deleteTree(owned)) error.addSuppressed(new IOException("无法清理安装暂存目录：" + owned));
+      if (!deleteTree(owned)) error.addSuppressed(new IOException("Não foi possível limpar diretório temporário de instalação:" + owned));
       throw error;
     }
   }
@@ -102,12 +102,12 @@ public final class InstallPackagePolicy {
     if (packages.size() == 1) {
       File payload = packages.get(0);
       if (payload.length() == 0 || payload.length() > MAX_ENTRY_BYTES)
-        throw new IOException("安装包为空或大小超过 256 MB 限制");
+        throw new IOException("Pacote de instalação vazio ou tamanho excede o limite de 256 MB");
       return new Plan(fileKind(payload.getName().toLowerCase(Locale.ROOT)), payload, owned);
     }
     if (packages.isEmpty())
-      throw new IOException("未找到 SIS/SISX、.n-gage 或一代 N-Gage 的 System 或 apps 目录");
-    throw new IOException("包含多个 SIS/N-Gage2 安装包，请每次选择一个安装包，避免部分安装");
+      throw new IOException("Diretório System ou apps de SIS/SISX, .n-gage ou N-Gage 1ª geração não encontrado");
+    throw new IOException("Contém vários pacotes SIS/N-Gage2, escolha um pacote por vez para evitar instalação parcial");
   }
 
   private static Kind fileKind(String lower) {
@@ -118,11 +118,11 @@ public final class InstallPackagePolicy {
 
   private static void collect(File base, File directory, List<File> packages,
       int[] count, int depth) throws IOException {
-    if (depth > 64) throw new IOException("安装目录层级超过限制");
+    if (depth > 64) throw new IOException("Nível de diretórios de instalação excede o limite");
     File[] children = directory.listFiles();
-    if (children == null) throw new IOException("无法读取安装目录：" + directory);
+    if (children == null) throw new IOException("Não foi possível ler o diretório de instalação:" + directory);
     for (File child : children) {
-      if (++count[0] > MAX_ARCHIVE_ENTRIES) throw new IOException("安装目录文件数量超过限制");
+      if (++count[0] > MAX_ARCHIVE_ENTRIES) throw new IOException("Quantidade de arquivos no diretório de instalação excede o limite");
       SafeStoragePaths.child(base, child);
       if (child.isDirectory()) {
         collect(base, child, packages, count, depth + 1);
@@ -134,25 +134,25 @@ public final class InstallPackagePolicy {
 
   private static void validateDirectory(File base, File directory, long[] counts, int depth)
       throws IOException {
-    if (depth > 64) throw new IOException("安装目录层级超过限制");
+    if (depth > 64) throw new IOException("Nível de diretórios de instalação excede o limite");
     File[] children = directory.listFiles();
-    if (children == null) throw new IOException("无法读取安装目录：" + directory);
+    if (children == null) throw new IOException("Não foi possível ler o diretório de instalação:" + directory);
     for (File child : children) {
-      if (++counts[0] > MAX_ARCHIVE_ENTRIES) throw new IOException("安装目录文件数量超过限制");
+      if (++counts[0] > MAX_ARCHIVE_ENTRIES) throw new IOException("Quantidade de arquivos no diretório de instalação excede o limite");
       SafeStoragePaths.child(base, child);
       if (child.isDirectory()) validateDirectory(base, child, counts, depth + 1);
       else if (child.isFile()) {
         counts[1] += child.length();
         if (child.length() > MAX_ENTRY_BYTES || counts[1] > MAX_ARCHIVE_BYTES)
-          throw new IOException("安装目录大小超过限制");
-      } else throw new IOException("安装目录包含非常规文件");
+          throw new IOException("Tamanho do diretório de instalação excede o limite");
+      } else throw new IOException("Diretório de instalação contém arquivos não convencionais");
     }
   }
 
   private static void extract(File archive, File destination, Progress progress) throws IOException {
     // ZipFile validates the central directory, unlike a stream that may accept a truncated ZIP.
     try (ZipFile zip = new ZipFile(archive)) {
-      if (zip.size() > MAX_ARCHIVE_ENTRIES) throw new IOException("安装 ZIP 文件数量超过限制");
+      if (zip.size() > MAX_ARCHIVE_ENTRIES) throw new IOException("Quantidade de arquivos no ZIP de instalação excede o limite");
       Enumeration<? extends ZipEntry> entries = zip.entries();
       Map<String, String> paths = new HashMap<>();
       byte[] buffer = new byte[32768];
@@ -169,16 +169,16 @@ public final class InstallPackagePolicy {
           String previous = paths.get(key);
           if (previous == null) paths.put(key, current);
           if (previous != null && !previous.equals(current))
-            throw new IOException("ZIP 含大小写冲突路径：" + name);
+            throw new IOException("O ZIP contém caminhos com conflito de maiúsculas/minúsculas:" + name);
         }
         String key = name.toLowerCase(Locale.ROOT) + "/";
-        if (paths.put(key, name) != null) throw new IOException("ZIP 含重复路径：" + name);
+        if (paths.put(key, name) != null) throw new IOException("O ZIP contém caminhos duplicados:" + name);
         File target = new File(destination, name);
         requireContained(destination, target);
         if (entry.isDirectory() || entry.getName().endsWith("\\")) {
           ensureDirectory(target);
         } else {
-          if (entry.getSize() > MAX_ENTRY_BYTES) throw new IOException("ZIP 单文件大小超过 256 MB 限制");
+          if (entry.getSize() > MAX_ENTRY_BYTES) throw new IOException("O tamanho de um único arquivo ZIP excede o limite de 256 MB");
           ensureDirectory(target.getParentFile());
           long bytes = 0;
           CRC32 crc = new CRC32();
@@ -189,40 +189,40 @@ public final class InstallPackagePolicy {
               bytes += n;
               expanded += n;
               if (bytes > MAX_ENTRY_BYTES || expanded > MAX_ARCHIVE_BYTES)
-                throw new IOException("安装 ZIP 解压大小超过限制");
+                throw new IOException("Tamanho descompactado do ZIP de instalação excede o limite");
               crc.update(buffer, 0, n);
               output.write(buffer, 0, n);
             }
             if (bytes != entry.getSize() || crc.getValue() != entry.getCrc())
-              throw new IOException("ZIP 安装文件校验失败：" + name);
+              throw new IOException("Falha na verificação do arquivo de instalação ZIP:" + name);
             output.getFD().sync();
           }
         }
-        if (progress != null) progress.update("识别并解压安装包", ++count, zip.size());
+        if (progress != null) progress.update("Identificando e descompactando pacote de instalação", ++count, zip.size());
       }
     }
   }
 
   static String normalizeEntry(String entry) throws IOException {
     if (entry == null || entry.isEmpty() || entry.length() > 4096 || entry.indexOf('\0') >= 0)
-      throw new IOException("ZIP 路径为空或过长");
+      throw new IOException("Caminho do ZIP vazio ou muito longo");
     String value = entry.replace('\\', '/');
     if (value.startsWith("/") || value.indexOf(':') >= 0)
-      throw new IOException("ZIP 包含绝对路径：" + entry);
+      throw new IOException("O ZIP contém um caminho absoluto:" + entry);
     String[] parts = value.split("/", -1);
-    if (parts.length > 65) throw new IOException("ZIP 目录层级超过限制");
+    if (parts.length > 65) throw new IOException("O nível de diretório do ZIP excede o limite");
     StringBuilder result = new StringBuilder();
     for (int i = 0; i < parts.length; i++) {
       String part = parts[i];
       if (part.equals(".") || part.equals("..") || (part.isEmpty() && i != parts.length - 1))
-        throw new IOException("ZIP 包含无效或穿越路径：" + entry);
+        throw new IOException("O ZIP contém um caminho inválido ou travessia:" + entry);
       if (part.isEmpty()) continue;
       for (int j = 0; j < part.length(); j++)
-        if (Character.isISOControl(part.charAt(j))) throw new IOException("ZIP 路径包含控制字符");
+        if (Character.isISOControl(part.charAt(j))) throw new IOException("Caminho do ZIP contém caracteres de controle");
       if (result.length() > 0) result.append('/');
       result.append(part);
     }
-    if (result.length() == 0) throw new IOException("ZIP 路径为空");
+    if (result.length() == 0) throw new IOException("Caminho do ZIP vazio");
     return result.toString();
   }
 
@@ -231,17 +231,17 @@ public final class InstallPackagePolicy {
     source = SafeStoragePaths.normalize(source);
     driveE = SafeStoragePaths.normalize(driveE);
     if (!source.isFile() || source.length() == 0 || source.length() > MAX_ENTRY_BYTES)
-      throw new IOException("N-Gage2 安装包为空、不可读取或超过大小限制");
+      throw new IOException("O pacote de instalação N-Gage2 está vazio, ilegível ou excede o limite de tamanho");
     if (!source.getName().toLowerCase(Locale.ROOT).endsWith(".n-gage"))
-      throw new IOException("N-Gage2 安装包必须为 .n-gage 文件");
+      throw new IOException("O pacote de instalação N-Gage2 deve ser um arquivo .n-gage");
     ensureDirectory(driveE);
     File destination = new File(driveE, "n-gage");
     File[] driveChildren = driveE.listFiles();
-    if (driveChildren == null) throw new IOException("无法读取 E: 驱动器");
+    if (driveChildren == null) throw new IOException("Não foi possível ler a unidade E:");
     boolean foundDirectory = false;
     for (File child : driveChildren) {
       if (!child.getName().equalsIgnoreCase("n-gage")) continue;
-      if (foundDirectory) throw new IOException("E: 存在大小写冲突的 N-Gage 目录");
+      if (foundDirectory) throw new IOException("E: O diretório do N-Gage possui conflitos de maiúsculas/minúsculas");
       destination = child;
       foundDirectory = true;
     }
@@ -250,10 +250,10 @@ public final class InstallPackagePolicy {
     File target = new File(destination, source.getName());
     requireContained(destination, target);
     File[] pending = destination.listFiles();
-    if (pending == null) throw new IOException("无法读取 N-Gage2 安装目录");
+    if (pending == null) throw new IOException("Não foi possível ler o diretório de instalação do N-Gage2");
     for (File file : pending)
       if (file.getName().equalsIgnoreCase(source.getName()))
-        throw new IOException("同名 N-Gage2 安装包已在 E:\\n-gage，请先在客户端处理或删除它");
+        throw new IOException("O pacote de instalação N-Gage2 de mesmo nome já está em E:\\n-gage; processe-o ou exclua-o no cliente primeiro");
     File temp = new File(destination, ".ngage-import-" + UUID.randomUUID());
     try {
       long bytes = 0;
@@ -263,22 +263,22 @@ public final class InstallPackagePolicy {
         int n;
         while ((n = input.read(buffer)) != -1) {
           bytes += n;
-          if (bytes > MAX_ENTRY_BYTES) throw new IOException("N-Gage2 安装包大小超过限制");
+          if (bytes > MAX_ENTRY_BYTES) throw new IOException("Tamanho do pacote de instalação N-Gage2 excede o limite");
           output.write(buffer, 0, n);
         }
-        if (bytes == 0 || bytes != source.length()) throw new IOException("N-Gage2 安装包复制不完整");
+        if (bytes == 0 || bytes != source.length()) throw new IOException("Cópia do pacote de instalação N-Gage2 incompleta");
         output.getFD().sync();
       }
-      if (target.exists() || !temp.renameTo(target)) throw new IOException("无法原子导入 N-Gage2 安装包");
+      if (target.exists() || !temp.renameTo(target)) throw new IOException("Não foi possível importar atomicamente o pacote de instalação do N-Gage2");
       return target;
     } finally {
-      if (temp.exists() && !temp.delete()) throw new IOException("无法清理 N-Gage2 导入临时文件");
+      if (temp.exists() && !temp.delete()) throw new IOException("Não foi possível limpar arquivos temporários de importação do N-Gage2");
     }
   }
 
   private static void ensureDirectory(File directory) throws IOException {
     if (directory == null || (!directory.isDirectory() && !directory.mkdirs()))
-      throw new IOException("无法创建安装目录：" + directory);
+      throw new IOException("Não foi possible criar diretório de instalação:" + directory);
   }
 
   private static void requireContained(File base, File target) throws IOException {
