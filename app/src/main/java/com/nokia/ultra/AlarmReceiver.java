@@ -14,7 +14,7 @@ public final class AlarmReceiver extends BroadcastReceiver {
     String channel = "ultra_alarms";
     if (Build.VERSION.SDK_INT >= 26) {
       NotificationChannel config =
-          new NotificationChannel(channel, "Ultra 闹钟", NotificationManager.IMPORTANCE_HIGH);
+          new NotificationChannel(channel, "Ultra Alarme", NotificationManager.IMPORTANCE_HIGH);
       config.setSound(
           RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
           new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
@@ -32,8 +32,8 @@ public final class AlarmReceiver extends BroadcastReceiver {
             ? new Notification.Builder(c, channel)
             : new Notification.Builder(c);
     b.setSmallIcon(com.nokia.ultra.R.drawable.ic_ultra)
-        .setContentTitle("Nokia Ultra 闹钟")
-        .setContentText("时间到了，点按进入机身时钟。")
+        .setContentTitle("Alarme Nokia Ultra")
+        .setContentText("O tempo acabou, toque para entrar no relógio do dispositivo.")
         .setCategory(Notification.CATEGORY_ALARM)
         .setAutoCancel(true)
         .setContentIntent(pending);
