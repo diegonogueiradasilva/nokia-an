@@ -32,8 +32,8 @@ public class TaskPolicyTest {
 
   @Test
   public void inputCannotCrossReplacementSessionsEvenWhenIdsMatch() {
-    TaskSession owner = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
-    TaskSession replacement = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession owner = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
+    TaskSession replacement = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
     long generation = owner.inputGeneration();
     assertTrue(TaskPolicy.canDeliverInput(owner, owner, generation));
     assertFalse(TaskPolicy.canDeliverInput(owner, replacement, generation));
@@ -58,7 +58,7 @@ public class TaskPolicyTest {
 
   @Test
   public void backgroundEnginesDoNotClaimBuiltinOrBrowserInputAndSounds() {
-    TaskSession nativeTask = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession nativeTask = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
     TaskSession browser = new TaskSession("browser", TaskSession.Kind.BROWSER, "网页");
     assertTrue(TaskPolicy.isRuntimeForeground(nativeTask, true, false));
     nativeTask.background();
@@ -71,7 +71,7 @@ public class TaskPolicyTest {
 
   @Test
   public void runtimeAdmissionChecksEveryLiveEngine() {
-    TaskSession nativeTask = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession nativeTask = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
     TaskSession other = new TaskSession("java:game", TaskSession.Kind.JAVA, "Java");
     assertFalse(TaskPolicy.canStartRuntime("sis:17", java.util.Arrays.asList(nativeTask, other)));
     other.finish();
