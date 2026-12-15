@@ -43,7 +43,7 @@ public final class FramelessView extends View {
     super(context); this.layout = layout; this.host = host;
     density = getResources().getDisplayMetrics().density;
     touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-    setContentDescription("无机身虚拟键；拖动设置悬浮球移动位置，点按编辑屏幕和按键布局");
+    setContentDescription("Teclas virtuais sem corpo; arraste a esfera flutuante para mover, toque para editar a tela e o layout das teclas");
     setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
   }
   public boolean isEditing() { return editing; }
@@ -61,14 +61,14 @@ public final class FramelessView extends View {
   }
   public static String label(String key) {
     switch (key) {
-      case "SOFT_LEFT": return "左软键";
-      case "SOFT_RIGHT": return "右软键";
+      case "SOFT_LEFT": return "Tecla de seleção esquerda";
+      case "SOFT_RIGHT": return "Tecla de seleção direita";
       case "UP": return "▲"; case "DOWN": return "▼";
       case "LEFT": return "◀"; case "RIGHT": return "▶";
-      case "OK": return "OK"; case "MENU": return "菜单";
-      case "CALL": return "拨号"; case "END": return "挂机";
-      case "CLEAR": return "删除"; case "POWER": return "电源";
-      case "LCD": return "屏幕";
+      case "OK": return "OK"; case "MENU": return "Menu";
+      case "CALL": return "Discagem"; case "END": return "Desligar";
+      case "CLEAR": return "Excluir"; case "POWER": return "Liga/Desliga";
+      case "LCD": return "Tela";
       default: return key;
     }
   }
@@ -162,12 +162,12 @@ public final class FramelessView extends View {
       paint.setStyle(Paint.Style.STROKE); paint.setColor(0xff65d8ff); paint.setStrokeWidth(2 * density);
       c.drawRect(r, paint); paint.setStyle(Paint.Style.FILL);
       for (int n = 0; n < 4; n++) c.drawCircle(cx(r, n), cy(r, n), 7 * density, paint);
-      text(c, label(selected) + " · 拖动移动 / 四角缩放", getWidth() / 2f,
+      text(c, label(selected) + " · Arraste p/ mover / cantos p/ redimensionar", getWidth() / 2f,
           Math.min(getHeight() - 12 * density, r.bottom + 17 * density), 12 * density, Color.WHITE);
       paint.setColor(0xee172c3b); c.drawRect(0, 0, getWidth(), barHeight(), paint);
-      text(c, "完成", getWidth() / 6f, barHeight() / 2, 14 * density, Color.WHITE);
-      text(c, "按键设置", getWidth() / 2f, barHeight() / 2, 14 * density, Color.WHITE);
-      text(c, "重置", getWidth() * 5 / 6f, barHeight() / 2, 14 * density, Color.WHITE);
+      text(c, "Concluído", getWidth() / 6f, barHeight() / 2, 14 * density, Color.WHITE);
+      text(c, "Configurações de teclas", getWidth() / 2f, barHeight() / 2, 14 * density, Color.WHITE);
+      text(c, "Redefinir", getWidth() * 5 / 6f, barHeight() / 2, 14 * density, Color.WHITE);
     } else if (!host.pureVideoFullscreen()) drawSettingsBall(c);
   }
   private float barHeight() { return 40 * density; }
@@ -238,8 +238,8 @@ public final class FramelessView extends View {
       if (action == MotionEvent.ACTION_UP) {
         if (e.getX() < getWidth() / 3f) setEditing(false);
         else if (e.getX() < getWidth() * 2 / 3f) showSettings();
-        else new AlertDialog.Builder(getContext()).setTitle("恢复默认屏幕和按键布局？")
-            .setNegativeButton("取消", null).setPositiveButton("恢复", (d, w) -> {
+        else new AlertDialog.Builder(getContext()).setTitle("Restaurar layout de tela e teclas padrão?")
+            .setNegativeButton("Cancelar", null).setPositiveButton("Restaurar", (d, w) -> {
               layout.reset(); selected = FramelessLayout.LCD; changed();
             }).show();
         toolbarGesture = false; performClick();
@@ -269,14 +269,14 @@ public final class FramelessView extends View {
   }
   private void changed() { host.geometryChanged(); host.saveLayout(); invalidate(); }
   private void showSettings() {
-    String[] choices = {"选择单个键 / 显示隐藏", "全部显示", "全部隐藏", "当前键透明度", "全部按键透明度"};
-    new AlertDialog.Builder(getContext()).setTitle("虚拟键设置 · " + label(selected))
+    String[] choices = {"Selecionar tecla única / mostrar e ocultar", "Mostrar tudo", "Ocultar tudo", "Transparência atual das teclas", "Transparência de todas as teclas"};
+    new AlertDialog.Builder(getContext()).setTitle("Configurações de teclas virtuais · " + label(selected))
         .setItems(choices, (d, which) -> {
           if (which == 0) chooseKey();
           else if (which == 1 || which == 2) { layout.setAllVisible(which == 1); changed(); }
           else if (which == 3 && FramelessLayout.LCD.equals(selected)) chooseKey();
           else showOpacity(which == 4);
-        }).setNegativeButton("返回编辑", null).show();
+        }).setNegativeButton("Voltar à edição", null).show();
   }
   private void chooseKey() {
     String[] labels = new String[FramelessLayout.KEYS.length];
@@ -284,10 +284,10 @@ public final class FramelessView extends View {
     for (int n = 0; n < labels.length; n++) {
       labels[n] = label(FramelessLayout.KEYS[n]); checked[n] = layout.item(FramelessLayout.KEYS[n]).visible;
     }
-    new AlertDialog.Builder(getContext()).setTitle("勾选显示；选择后可拖动 / 调透明度")
+    new AlertDialog.Builder(getContext()).setTitle("Marque para exibir; selecione para arrastar / ajustar opacidade")
         .setMultiChoiceItems(labels, checked, (d, n, visible) -> {
           selected = FramelessLayout.KEYS[n]; layout.setVisible(selected, visible); changed();
-        }).setPositiveButton("完成", null).show();
+        }).setPositiveButton("Concluído", null).show();
   }
   private void showOpacity(boolean all) {
     LinearLayout body = new LinearLayout(getContext()); body.setOrientation(LinearLayout.VERTICAL);
@@ -295,17 +295,17 @@ public final class FramelessView extends View {
     TextView value = new TextView(getContext()); body.addView(value);
     SeekBar seek = new SeekBar(getContext()); seek.setMax(100);
     seek.setProgress(Math.round(layout.item(all ? "OK" : selected).alpha * 100)); body.addView(seek);
-    value.setText("透明度 " + seek.getProgress() + "%");
+    value.setText("Transparência " + seek.getProgress() + "%");
     seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
       public void onProgressChanged(SeekBar s, int progress, boolean user) {
-        value.setText("透明度 " + progress + "%");
+        value.setText("Transparência " + progress + "%");
         if (user) { if (all) layout.setAllAlpha(progress / 100f); else layout.setAlpha(selected, progress / 100f); changed(); }
       }
       public void onStartTrackingTouch(SeekBar s) { }
       public void onStopTrackingTouch(SeekBar s) { }
     });
-    new AlertDialog.Builder(getContext()).setTitle(all ? "全部按键透明度" : label(selected) + "透明度")
-        .setView(body).setPositiveButton("完成", null).show();
+    new AlertDialog.Builder(getContext()).setTitle(all ? "Transparência de todas as teclas" : label(selected) + "Transparência")
+        .setView(body).setPositiveButton("Concluído", null).show();
   }
   @Override public boolean performClick() { super.performClick(); return true; }
 }
