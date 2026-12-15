@@ -1,0 +1,76 @@
+name: Build APK pt-BR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            **/*.gradle
+            **/gradle-wrapper.properties
+      - name: Prepare runner Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT" ]; then
+            echo "::error::The Ubuntu runner Android SDK is missing."
+            exit 1
+          fi
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          (set +o pipefail; yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null)
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;30.0.16248370"
+      - name: Verify pinned EKA runtime files
+        run: python3 tools/fetch-eka-runtime.py --check
+      - name: Build APK and run unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace --console=plain :app:assembleDebug :app:testDebugUnitTest
+      - name: Rename APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/debug/app-debug.apk nokia-ultra-0.4.3-pt-BR.apk
+          sha256sum nokia-ultra-0.4.3-pt-BR.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nokia-ultra-pt-BR-apk
+          path: nokia-ultra-0.4.3-pt-BR.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.4.3-pt-BR
+          name: nokia ultra 0.4.3 pt-BR
+          body: |
+            Versão em português brasileiro do nokia ultra (fork do afeimod/nokia-an).
+            Interface traduzida para pt-BR e filtros novos no LCD global: presets CRT, NTSC e Cores vivas, controles de saturação, contraste, brilho, gama e NTSC.
+            Instala por cima do original, mantendo jogos e saves.
+          files: nokia-ultra-0.4.3-pt-BR.apk
