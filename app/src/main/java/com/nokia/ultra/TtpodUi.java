@@ -57,7 +57,7 @@ public final class TtpodUi {
     TextView appTitle =
         text(
             context,
-            title == null || title.trim().isEmpty() ? "天天动听" : title,
+            title == null || title.trim().isEmpty() ? "TTPod" : title,
             14,
             FG,
             Gravity.CENTER_VERTICAL,
