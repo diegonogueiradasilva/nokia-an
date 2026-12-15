@@ -103,7 +103,7 @@ public final class BrowserPanel extends LinearLayout {
           + " editor(e)===e&&a.indexOf(e)===i;});s.fields=fields;s.token++;var"
           + " active=editor(document.activeElement)||editor(s.last);return"
           + " {token:s.token,selected:fields.indexOf(active),items:fields.map(function(e,i){var"
-          + " label=(e.labels&&e.labels[0]&&e.labels[0].textContent)||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.name||e.id||('输入框"
+          + " label=(e.labels&&e.labels[0]&&e.labels[0].textContent)||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.name||e.id||('Caixa de texto"
           + " '+(i+1));return String(label).replace(/\\s+/g,' ').slice(0,80);})};})()";
   private static final String WEB_INPUT_EDIT_SCRIPT =
       "(function(index,token){"
@@ -190,7 +190,7 @@ public final class BrowserPanel extends LinearLayout {
   private Runnable pendingJsDialogCancel;
   private View lastControlFocus;
   private View focusBeforeInternalPage;
-  private String currentTitle = "浏览器";
+  private String currentTitle = "Navegador";
   private String mobileUa = "";
   private String pendingMovie = "";
   private String handsetKeyScript;
@@ -268,17 +268,17 @@ public final class BrowserPanel extends LinearLayout {
     LinearLayout navigation = new LinearLayout(uiContext);
     navigation.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
     nav.addView(navigation, new LayoutParams(dp(96), LayoutParams.MATCH_PARENT));
-    addToolbarIcon(navigation, BrowserToolbarButton.Icon.BACK, "后退", 24, this::goBack);
-    addToolbarIcon(navigation, BrowserToolbarButton.Icon.FORWARD, "前进", 24, this::goForward);
-    addToolbarIcon(navigation, BrowserToolbarButton.Icon.RELOAD, "刷新", 24, this::reload);
-    addToolbarIcon(navigation, BrowserToolbarButton.Icon.HOME, "主页", 24, this::openFlashHome);
+    addToolbarIcon(navigation, BrowserToolbarButton.Icon.BACK, "Voltar", 24, this::goBack);
+    addToolbarIcon(navigation, BrowserToolbarButton.Icon.FORWARD, "Avançar", 24, this::goForward);
+    addToolbarIcon(navigation, BrowserToolbarButton.Icon.RELOAD, "Atualizar", 24, this::reload);
+    addToolbarIcon(navigation, BrowserToolbarButton.Icon.HOME, "Início", 24, this::openFlashHome);
     address = new EditText(uiContext);
     address.setSingleLine(true);
     address.setSoundEffectsEnabled(false);
     address.setTextSize(TypedValue.COMPLEX_UNIT_PX, 12);
     address.setTextColor(Color.WHITE);
     address.setHintTextColor(0xffd7e6ff);
-    address.setHint("网址 / 搜索");
+    address.setHint("URL / Pesquisa");
     address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
     address.setImeOptions(
         EditorInfo.IME_ACTION_GO
@@ -294,13 +294,13 @@ public final class BrowserPanel extends LinearLayout {
     address.setBackgroundColor(0x44204173);
     nav.addView(address, new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f));
     address.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-    addToolbarIcon(nav, BrowserToolbarButton.Icon.FORWARD, "前往", 28, this::navigateFromAddress);
+    addToolbarIcon(nav, BrowserToolbarButton.Icon.FORWARD, "Ir para", 28, this::navigateFromAddress);
     LinearLayout actions = new LinearLayout(uiContext);
     actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
     nav.addView(actions, new LayoutParams(dp(56), LayoutParams.MATCH_PARENT));
-    addToolbarIcon(actions, BrowserToolbarButton.Icon.BOOKMARKS, "收藏夹", 28,
+    addToolbarIcon(actions, BrowserToolbarButton.Icon.BOOKMARKS, "Favoritos", 28,
         () -> showSavedPages(true));
-    addToolbarIcon(actions, BrowserToolbarButton.Icon.FULLSCREEN, "LCD 全屏", 28,
+    addToolbarIcon(actions, BrowserToolbarButton.Icon.FULLSCREEN, "LCD Tela cheia", 28,
         this::toggleFullscreenMode);
     address.setOnEditorActionListener(
         (v, actionId, event) -> {
@@ -328,19 +328,19 @@ public final class BrowserPanel extends LinearLayout {
         menuRow,
         new HorizontalScrollView.LayoutParams(
             LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-    addButton(menuRow, "菜单", 1f, this::showMenu);
-    addButton(menuRow, "前往", 1f, this::navigateFromAddress);
-    addButton(menuRow, "本地SWF", 1.2f, this::openLocalFlash);
-    uaButton = makeButton(desktopMode ? "手机版" : "桌面版");
+    addButton(menuRow, "Menu", 1f, this::showMenu);
+    addButton(menuRow, "Ir para", 1f, this::navigateFromAddress);
+    addButton(menuRow, "SWF local", 1.2f, this::openLocalFlash);
+    uaButton = makeButton(desktopMode ? "Versão mobile" : "Versão desktop");
     menuRow.addView(uaButton, new LayoutParams(0, LayoutParams.MATCH_PARENT, 1.2f));
     uaButton.setOnClickListener(v -> performUserOperation(this::toggleUserAgent));
-    addButton(menuRow, "停止", 0.9f, this::stopLoading);
-    addButton(menuRow, "输入法", 1f, this::toggleManualIme);
+    addButton(menuRow, "Parar", 0.9f, this::stopLoading);
+    addButton(menuRow, "Método de entrada", 1f, this::toggleManualIme);
     LinearLayout displayActions = new LinearLayout(uiContext);
     toolbar.addView(displayActions, new LayoutParams(LayoutParams.MATCH_PARENT, dp(27)));
-    addButton(displayActions, "竖屏", 1f, () -> requestOrientation(false));
-    addButton(displayActions, "横屏", 1f, () -> requestOrientation(true));
-    addButton(displayActions, "退出浏览器", 1.4f, this::requestExit);
+    addButton(displayActions, "Modo retrato", 1f, () -> requestOrientation(false));
+    addButton(displayActions, "Modo paisagem", 1f, () -> requestOrientation(true));
+    addButton(displayActions, "Sair do Navegador", 1.4f, this::requestExit);
 
     content = new FrameLayout(uiContext);
     content.setBackgroundColor(Color.BLACK);
@@ -369,7 +369,7 @@ public final class BrowserPanel extends LinearLayout {
     releaseHeldBrowserKeys();
     String normalized = BrowserSafety.normalizeAddress(url);
     if (normalized == null) {
-      message("网址错误", "仅支持 HTTP/HTTPS 地址或普通搜索词。");
+      message("Erro no endereço URL", "Suporta apenas endereços HTTP/HTTPS ou termos de busca simples.");
       return;
     }
     if (isSwfUrl(normalized)) {
@@ -393,24 +393,24 @@ public final class BrowserPanel extends LinearLayout {
     String html =
         "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><meta"
             + " charset='utf-8'><title>Nokia"
-            + " 浏览器</title><style>body{margin:0;padding:14px;background:#071932;color:#eaf6ff;font:14px"
+            + " Navegador</title><style>body{margin:0;padding:14px;background:#071932;color:#eaf6ff;font:14px"
             + " sans-serif}h2{font-size:18px;margin:3px 0"
             + " 10px}p{line-height:1.5;color:#bdd5ec}button{font-size:14px;padding:9px"
             + " 12px;margin:4px;border:0;border-radius:4px;background:#8bd5bc;color:#00346e}a{color:#b9e9ff}small{color:#91abc7}</style><h2>Nokia"
-            + " Ultra · 网页与 Flash</h2><p>网页通过机身内 WebView 打开。Flash 使用随应用打包的 Ruffle WebAssembly"
-            + " 播放器。</p><button onclick=\"location.href='nokia-browser://local-flash'\">选择本地"
-            + " SWF</button><button onclick=\"location.href='nokia-browser://local-files'\">浏览本地"
-            + " HTML / SWF</button><p><a href='https://www.wikipedia.org'>打开"
-            + " Wikipedia</a></p><small>SWF 兼容性取决于 Ruffle 支持的 ActionScript / Stage3D 功能。</small>";
+            + " Ultra · Web e Flash</h2><p>Páginas web abrem via WebView interno. O Flash usa o Ruffle WebAssembly empacotado no app"
+            + " Player.</p><button onclick=\"location.href='nokia-browser://local-flash'\">Selecionar local"
+            + " SWF</button><button onclick=\"location.href='nokia-browser://local-files'\">Navegar pelos arquivos locais"
+            + " HTML / SWF</button><p><a href='https://www.wikipedia.org'>Abrir"
+            + " Wikipedia</a></p><small>A compatibilidade com SWF depende dos recursos ActionScript / Stage3D suportados pelo Ruffle.</small>";
     html +=
         "<p><small>"
             + (documentStartScriptsInstalled
-                ? "Ruffle：已注册页面脚本前注入（含框架）。"
-                : "当前系统 WebView 仅支持页面加载后注入；旧网页的早期 Flash 检测可能受限，请更新系统 WebView。")
-            + "<br>输入法由“输入法”按钮手动开关；点击文本框不会自动弹出。</small></p>";
+                ? "Ruffle: pré-injeção de script de página registrada (incluindo quadros)."
+                : "O WebView atual do sistema suporta apenas injeção após o carregamento da página; a detecção inicial de Flash em páginas antigas pode ser limitada, atualize o WebView do sistema.")
+            + "<br>O método de entrada é alternado pelo botão “Método de entrada”; tocar na caixa de texto não o exibirá automaticamente.</small></p>";
     webView.loadDataWithBaseURL(APP_ORIGIN + "/home", html, "text/html", "UTF-8", null);
-    setAddress("内部主页");
-    setTitle("浏览器");
+    setAddress("Início interno");
+    setTitle("Navegador");
   }
 
   /** Show the in-panel SAF tree browser, filtered to local SWF files. */
@@ -424,32 +424,32 @@ public final class BrowserPanel extends LinearLayout {
     if (destroyed) return;
     if (fileChooserCallback != null) cancelFileChooser();
     showInternalPage(
-        "浏览器菜单",
+        "Menu do navegador",
         new String[] {
-          "输入网址 / 搜索",
-          "前进",
-          "后退",
-          "刷新",
-          "停止加载",
-          "浏览器主页",
-          "书签",
-          "历史记录",
-          "本地 HTML / SWF",
-          "选择 SAF 文件夹",
-          "桌面 / 手机版",
-          "按键映射（逐键设置 · " + (keyMappingEnabled ? "开" : "关") + "）",
-          "Ruffle 性能优先（" + (flashPerformance ? "开" : "关") + "）",
-          fullscreenMode ? "退出 LCD 全屏" : "LCD 全屏",
-          "打开手机输入法",
-          "关闭手机输入法",
-          "网页输入（LCD编辑器）",
-          "放大网页",
-          "缩小网页",
-          "重置网页缩放",
-          "导出浏览器 / Flash 诊断日志",
-          "竖屏",
-          "横屏",
-          "退出浏览器"
+          "Digite o URL / pesquisar",
+          "Avançar",
+          "Voltar",
+          "Atualizar",
+          "Parar carregamento",
+          "Página inicial do navegador",
+          "Favoritos",
+          "Histórico",
+          "HTML / SWF local",
+          "Selecionar pasta SAF",
+          "Desktop / Versão mobile",
+          "Mapeamento de teclas (configuração tecla por tecla · " + (keyMappingEnabled ? "Ligado" : "Desligado") + "）",
+          "Prioridade de desempenho do Ruffle (" + (flashPerformance ? "Ligado" : "Desligado") + "）",
+          fullscreenMode ? "Sair da tela cheia da LCD" : "LCD Tela cheia",
+          "Abrir método de entrada do celular",
+          "Desativar método de entrada do celular",
+          "Entrada web (Editor LCD)",
+          "Ampliar página web",
+          "Reduzir página web",
+          "Redefinir zoom da página",
+          "Exportar log de diagnóstico do Navegador / Flash",
+          "Modo retrato",
+          "Modo paisagem",
+          "Sair do Navegador"
         },
         new Runnable[] {
           this::requestAddressText,
@@ -669,21 +669,21 @@ public final class BrowserPanel extends LinearLayout {
     ArrayList<Runnable> actions = new ArrayList<>();
     for (BrowserKeyMapping.Control control : BrowserKeyMapping.controls()) {
       BrowserKeyboard.Key target = keyMappings.target(control.id);
-      rows.add(control.label + "\n→ " + (target == null ? "手机原功能（不映射）" : target.label));
+      rows.add(control.label + "\n→ " + (target == null ? "Função original do celular (sem mapeamento)" : target.label));
       actions.add(() -> showKeyboardCategories(control.id));
     }
-    rows.add("按键映射：" + (keyMappingEnabled ? "已开启" : "已关闭") + "（点击切换）");
+    rows.add("Mapeamento de teclas:" + (keyMappingEnabled ? "Ativado" : "Desativado") + " (clique para alternar)");
     actions.add(() -> {
       releaseHeldBrowserKeys();
       keyMappingEnabled = !keyMappingEnabled;
       saveKeyMappings();
       showKeyMappingMenu(focusControl);
     });
-    rows.add("恢复默认映射");
+    rows.add("Restaurar mapeamento padrão");
     actions.add(this::confirmResetKeyMappings);
-    rows.add("完成 / 返回网页");
+    rows.add("Concluído / Voltar à página");
     actions.add(this::hideInternalPage);
-    showKeyMappingPage("手机按键 → 电脑键盘", "点击手机按键选择电脑按键。菜单/电源仅映射短按，长按保留任务/电源菜单。",
+    showKeyMappingPage("Teclas do celular → Teclado do PC", "Clique nas teclas do celular para atribuir teclas do PC. Menu/Liga-Desliga só mapeiam toque curto; toque longo retém o menu Tarefas/Energia.",
         rows, actions, this::hideInternalPage);
     if (focusControl != null) focusKeyMappingControl(focusControl);
   }
@@ -691,29 +691,29 @@ public final class BrowserPanel extends LinearLayout {
   private void confirmResetKeyMappings() {
     ArrayList<String> rows = new ArrayList<>();
     ArrayList<Runnable> actions = new ArrayList<>();
-    rows.add("恢复全部默认映射");
+    rows.add("Restaurar todos os mapeamentos padrão");
     actions.add(() -> {
       releaseHeldBrowserKeys(); keyMappings.reset(); keyMappingEnabled = true;
       saveKeyMappings(); showKeyMappingMenu();
     });
-    rows.add("取消"); actions.add(this::showKeyMappingMenu);
-    showKeyMappingPage("恢复按键映射", "将覆盖全部手机按键的当前绑定。", rows, actions, this::showKeyMappingMenu);
+    rows.add("Cancelar"); actions.add(this::showKeyMappingMenu);
+    showKeyMappingPage("Restaurar mapeamento de teclas", "Sobrescreverá todos os mapeamentos atuais das teclas do celular.", rows, actions, this::showKeyMappingMenu);
   }
 
   private void showKeyboardCategories(String control) {
     ArrayList<String> rows = new ArrayList<>();
     ArrayList<Runnable> actions = new ArrayList<>();
-    rows.add("手机原功能（不映射）"); actions.add(() -> setKeyBinding(control, ""));
-    rows.add("搜索电脑按键…"); actions.add(() -> requestText("搜索电脑按键", "", text -> showKeyboardSearch(control, text),
+    rows.add("Função original do celular (sem mapeamento)"); actions.add(() -> setKeyBinding(control, ""));
+    rows.add("Buscar tecla do computador…"); actions.add(() -> requestText("Buscar tecla do computador", "", text -> showKeyboardSearch(control, text),
         () -> showKeyboardCategories(control)));
     for (String category : BrowserKeyboard.categories()) {
       rows.add(category + "（" + BrowserKeyboard.keysInCategory(category).size() + "）");
       actions.add(() -> showKeyboardChoices(control, category, BrowserKeyboard.keysInCategory(category)));
     }
-    rows.add("返回手机按键列表"); actions.add(() -> showKeyMappingMenu(control));
+    rows.add("Voltar à lista de teclas do celular"); actions.add(() -> showKeyMappingMenu(control));
     BrowserKeyboard.Key selected = keyMappings.target(control);
-    showKeyMappingPage(BrowserKeyMapping.label(control) + " → 电脑按键",
-        "当前：" + (selected == null ? "手机原功能" : selected.label), rows, actions, () -> showKeyMappingMenu(control));
+    showKeyMappingPage(BrowserKeyMapping.label(control) + " → Tecla do PC",
+        "Atual:" + (selected == null ? "Função original do celular" : selected.label), rows, actions, () -> showKeyMappingMenu(control));
   }
 
   private void showKeyboardSearch(String control, String query) {
@@ -722,7 +722,7 @@ public final class BrowserPanel extends LinearLayout {
     for (BrowserKeyboard.Key key : BrowserKeyboard.keys())
       if (text.isEmpty() || key.label.toLowerCase(Locale.ROOT).contains(text)
           || key.id.toLowerCase(Locale.ROOT).contains(text) || key.key.toLowerCase(Locale.ROOT).contains(text)) keys.add(key);
-    showKeyboardChoices(control, text.isEmpty() ? "全部电脑按键" : "搜索：" + query, keys);
+    showKeyboardChoices(control, text.isEmpty() ? "Todas as teclas do PC" : "Buscar:" + query, keys);
   }
 
   private void showKeyboardChoices(String control, String title, List<BrowserKeyboard.Key> keys) {
@@ -732,9 +732,9 @@ public final class BrowserPanel extends LinearLayout {
       rows.add((key.id.equals(keyMappings.targetId(control)) ? "✓ " : "") + key.label);
       actions.add(() -> setKeyBinding(control, key.id));
     }
-    rows.add(keys.isEmpty() ? "没有匹配按键，返回重新选择" : "返回按键分类");
+    rows.add(keys.isEmpty() ? "Nenhum botão correspondente, volte e selecione novamente" : "Voltar às categorias de teclas");
     actions.add(() -> showKeyboardCategories(control));
-    showKeyMappingPage(title, BrowserKeyMapping.label(control) + " → 点击即保存", rows, actions,
+    showKeyMappingPage(title, BrowserKeyMapping.label(control) + " → Clique para salvar", rows, actions,
         () -> showKeyboardCategories(control));
   }
 
@@ -792,17 +792,17 @@ public final class BrowserPanel extends LinearLayout {
     if (requestCode == REQUEST_EXPORT_DIAGNOSTICS) {
       if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
         try (java.io.OutputStream output = activity.getContentResolver().openOutputStream(data.getData())) {
-          if (output == null) throw new IOException("无法写入文件");
+          if (output == null) throw new IOException("Não foi possível escrever no arquivo");
           output.write(diagnostics.snapshot().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-          message("诊断日志", "已导出浏览器与 Flash 日志。");
-        } catch (Exception error) { message("日志导出失败", error.getClass().getSimpleName()); }
+          message("Log de diagnóstico", "Logs do navegador e do Flash exportados.");
+        } catch (Exception error) { message("Falha ao exportar log", error.getClass().getSimpleName()); }
       }
       return true;
     }
     if (requestCode != REQUEST_OPEN_TREE) return false;
     if (data == null || data.getData() == null || resultCode != Activity.RESULT_OK) {
       cancelFileChooser();
-      message("本地文件", "没有选择文件夹。");
+      message("Arquivos locais", "Nenhuma pasta selecionada.");
       return true;
     }
     Uri uri = data.getData();
@@ -819,14 +819,14 @@ public final class BrowserPanel extends LinearLayout {
         }
       }
       treeRoot = DocumentFile.fromTreeUri(activity, uri);
-      if (treeRoot == null || !treeRoot.isDirectory()) throw new IOException("所选位置不是文件夹");
+      if (treeRoot == null || !treeRoot.isDirectory()) throw new IOException("O local selecionado não é uma pasta");
       prefs.edit().putString("treeUri", uri.toString()).apply();
       directoryStack.clear();
       directoryStack.add(treeRoot);
       showLocalBrowser(false, fileChooserCallback);
     } catch (Exception error) {
       treeRoot = null;
-      message("无法读取文件夹", error.getMessage() == null ? "SAF 文件访问失败。" : error.getMessage());
+      message("Não foi possível ler a pasta", error.getMessage() == null ? "Falha no acesso ao arquivo SAF." : error.getMessage());
     }
     return true;
   }
@@ -876,7 +876,7 @@ public final class BrowserPanel extends LinearLayout {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
             .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "nokia-browser-diagnostics.json");
         try { activity.startActivityForResult(intent, REQUEST_EXPORT_DIAGNOSTICS); }
-        catch (Exception unavailable) { message("诊断日志", diagnostics.snapshot()); }
+        catch (Exception unavailable) { message("Log de diagnóstico", diagnostics.snapshot()); }
       });
     }, 350));
   }
@@ -1213,9 +1213,9 @@ public final class BrowserPanel extends LinearLayout {
                   && code != ERROR_IO) return;
               progress.setVisibility(GONE);
               message(
-                  "网页加载失败",
+                  "Falha ao carregar página web",
                   error.getDescription() == null
-                      ? "连接失败，可重试或取消。"
+                      ? "Falha na conexão. Tente novamente ou cancele."
                       : error.getDescription().toString());
             }
           }
@@ -1271,7 +1271,7 @@ public final class BrowserPanel extends LinearLayout {
               content.addView(rendererViewport, 0,
                   new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
               progress.setVisibility(GONE);
-              setTitle("网页进程已停止");
+              setTitle("O processo da página web foi interrompido");
               Runnable retry = () -> {
                 if (!failedMovie.isEmpty()) {
                   if (failedMovie.startsWith(APP_ORIGIN + "/local/")) {
@@ -1284,8 +1284,8 @@ public final class BrowserPanel extends LinearLayout {
                 } else if (isWebUrl(failedUrl)) open(failedUrl);
                 else openFlashHome();
               };
-              showInternalPage("网页进程已停止", "原页面状态已丢失。请选择重新载入，或返回浏览器主页。",
-                  new String[] {"重新载入", "浏览器主页"}, new Runnable[] {retry, BrowserPanel.this::openFlashHome}, true);
+              showInternalPage("O processo da página web foi interrompido", "O estado da página original foi perdido. Recarregue ou volte à página inicial do navegador.",
+                  new String[] {"Recarregar", "Página inicial do navegador"}, new Runnable[] {retry, BrowserPanel.this::openFlashHome}, true);
             });
             return true;
           }
@@ -1296,7 +1296,7 @@ public final class BrowserPanel extends LinearLayout {
           public void onProgressChanged(WebView v, int value) {
             progress.setProgress(value);
             progress.setVisibility(value >= 100 ? GONE : VISIBLE);
-            setTitle(value < 100 ? "浏览器 " + value + "%" : v.getTitle());
+            setTitle(value < 100 ? "Navegador " + value + "%" : v.getTitle());
           }
 
           @Override
@@ -1322,9 +1322,9 @@ public final class BrowserPanel extends LinearLayout {
           @Override
           public boolean onJsAlert(WebView v, String url, String message, JsResult result) {
             showConfirm(
-                "网页提示",
+                "Alerta da página web",
                 message,
-                new String[] {"确定"},
+                new String[] {"OK"},
                 new Runnable[] {result::confirm},
                 result::cancel);
             return true;
@@ -1333,9 +1333,9 @@ public final class BrowserPanel extends LinearLayout {
           @Override
           public boolean onJsConfirm(WebView v, String url, String message, JsResult result) {
             showConfirm(
-                "网页确认",
+                "Confirmação da página web",
                 message,
-                new String[] {"确定", "取消"},
+                new String[] {"OK", "Cancelar"},
                 new Runnable[] {result::confirm, result::cancel},
                 result::cancel);
             return true;
@@ -1344,7 +1344,7 @@ public final class BrowserPanel extends LinearLayout {
           @Override
           public boolean onJsPrompt(
               WebView v, String url, String message, String defaultValue, JsPromptResult result) {
-            requestText("网页输入", defaultValue, value -> result.confirm(value), result::cancel);
+            requestText("Entrada da página web", defaultValue, value -> result.confirm(value), result::cancel);
             return true;
           }
 
@@ -1448,7 +1448,7 @@ public final class BrowserPanel extends LinearLayout {
       return true;
     }
     if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
-      message("不支持的链接", "此浏览器只在机身内打开 HTTP / HTTPS 页面。");
+      message("Link não suportado", "Este navegador só abre páginas HTTP / HTTPS no próprio dispositivo.");
       return true;
     }
     if (isSwfUrl(raw)) {
@@ -1513,7 +1513,7 @@ public final class BrowserPanel extends LinearLayout {
     if (file == null || treeRoot == null) return;
     String relative = relativePath(file);
     if (relative == null) {
-      message("Flash", "无法解析 SAF 文件路径。");
+      message("Flash", "Não foi possível analisar o caminho do arquivo SAF.");
       return;
     }
     pendingMovie = localUrl(relative);
@@ -1523,7 +1523,7 @@ public final class BrowserPanel extends LinearLayout {
     String html = playerHtml(pendingMovie);
     webView.loadDataWithBaseURL(
         APP_ORIGIN + "/local-player/", html, "text/html", "UTF-8", pendingMovie);
-    setAddress("本地 Flash · " + file.getName());
+    setAddress("Flash local · " + file.getName());
     setTitle("Flash · " + file.getName());
   }
 
@@ -1535,7 +1535,7 @@ public final class BrowserPanel extends LinearLayout {
     if (file == null) return;
     String relative = relativePath(file);
     if (relative == null) {
-      message("本地网页", "无法解析 SAF 文件路径。");
+      message("Página web local", "Não foi possível analisar o caminho do arquivo SAF.");
       return;
     }
     showingLocalPage = showingSavedPage = false;
@@ -1543,7 +1543,7 @@ public final class BrowserPanel extends LinearLayout {
     hideInternalPage();
     String url = localUrl(relative);
     webView.loadUrl(url);
-    setAddress("本地 · " + file.getName());
+    setAddress("Local · " + file.getName());
   }
 
   private void showLocalBrowser(boolean swfOnly, ValueCallback<Uri[]> callback) {
@@ -1556,11 +1556,11 @@ public final class BrowserPanel extends LinearLayout {
     if (callback != null) fileChooserCallback = callback;
     if (treeRoot == null || !treeRoot.isDirectory()) {
       showInternalPage(
-          "本地文件",
-          new String[] {"选择 SAF 文件夹", "取消"},
+          "Arquivos locais",
+          new String[] {"Selecionar pasta SAF", "Cancelar"},
           new Runnable[] {this::requestTree, this::cancelFileChooser},
           false);
-      message("首次使用", "请通过 SAF 授权一个包含 HTML / SWF 的文件夹；之后可在 LCD 内选择文件。");
+      message("Primeiro uso", "Autorize uma pasta com HTML / SWF via SAF; depois você poderá escolher arquivos na LCD.");
       return;
     }
     if (directoryStack.isEmpty()) directoryStack.add(treeRoot);
@@ -1579,10 +1579,10 @@ public final class BrowserPanel extends LinearLayout {
     head.setBackgroundColor(PALE);
     box.addView(head, new LayoutParams(LayoutParams.MATCH_PARENT, dp(34)));
     addButton(head, "‹", 0.6f, this::localParent);
-    TextView caption = label("本地文件 · SAF", 13, INK);
+    TextView caption = label("Arquivo local · SAF", 13, INK);
     head.addView(caption, new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f));
-    addButton(head, "文件夹", 1f, this::requestTree);
-    addButton(head, "关闭", 0.8f, this::hideInternalPage);
+    addButton(head, "Pasta", 1f, this::requestTree);
+    addButton(head, "Fechar", 0.8f, this::hideInternalPage);
     ScrollView scroller = new ScrollView(uiContext);
     box.addView(scroller, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
     LinearLayout list = new LinearLayout(uiContext);
@@ -1628,7 +1628,7 @@ public final class BrowserPanel extends LinearLayout {
           });
     }
     if (shown == 0) {
-      TextView empty = label("当前文件夹没有可显示的 HTML / SWF。", 13, INK);
+      TextView empty = label("Não há HTML / SWF exibível na pasta atual.", 13, INK);
       empty.setPadding(dp(10), dp(12), dp(10), dp(10));
       list.addView(empty);
     }
@@ -1654,7 +1654,7 @@ public final class BrowserPanel extends LinearLayout {
     if (hasExtension(name, ".swf")
         || "application/x-shockwave-flash".equalsIgnoreCase(file.getType())) openLocalMovie(file);
     else if (hasExtension(name, ".html") || hasExtension(name, ".htm")) openLocalHtml(file);
-    else message("本地文件", "请选择 HTML 或 SWF 文件。");
+    else message("Arquivos locais", "Selecione um arquivo HTML ou SWF.");
   }
 
   private void requestTree() {
@@ -1666,7 +1666,7 @@ public final class BrowserPanel extends LinearLayout {
         intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, treeRoot.getUri());
       activity.startActivityForResult(intent, REQUEST_OPEN_TREE);
     } catch (Exception error) {
-      message("SAF 不可用", "无法打开系统文件夹授权器。");
+      message("SAF indisponível", "Não foi possível abrir o autorizador de pasta do sistema.");
     }
   }
 
@@ -1741,7 +1741,7 @@ public final class BrowserPanel extends LinearLayout {
             open(url);
           });
     }
-    labels.add(bookmarks ? "添加当前页到书签" : "清除历史记录");
+    labels.add(bookmarks ? "Adicionar página aos favoritos" : "Limpar histórico");
     actions.add(
         bookmarks
             ? this::bookmarkCurrent
@@ -1749,10 +1749,10 @@ public final class BrowserPanel extends LinearLayout {
               prefs.edit().remove("history").apply();
               showSavedPages(false);
             });
-    labels.add("关闭");
+    labels.add("Fechar");
     actions.add(this::hideInternalPage);
     showInternalPage(
-        bookmarks ? "书签" : "历史记录", labels.toArray(new String[0]), actions.toArray(new Runnable[0]));
+        bookmarks ? "Favoritos" : "Histórico", labels.toArray(new String[0]), actions.toArray(new Runnable[0]));
     showingSavedPage = true;
   }
 
@@ -1994,7 +1994,7 @@ public final class BrowserPanel extends LinearLayout {
             JSONObject fields = new JSONObject(result);
             JSONArray items = fields.getJSONArray("items");
             if (items.length() == 0) {
-              message("网页输入", "当前页面没有可编辑的文本框。请先点网页输入框，再手动选择“输入法”；跨域框架也需先点选输入框。");
+              message("Entrada da página web", "Não há caixa de texto editável na página atual. Toque no campo de entrada da página web primeiro, depois selecione manualmente \"Método de entrada\"; quadros de domínio cruzado também exigem tocar no campo de entrada primeiro.");
               return;
             }
             int token = fields.getInt("token");
@@ -2007,14 +2007,14 @@ public final class BrowserPanel extends LinearLayout {
             Runnable[] actions = new Runnable[labels.length];
             for (int i = 0; i < items.length(); i++) {
               final int index = i;
-              labels[i] = items.optString(i, "输入框 " + (i + 1));
+              labels[i] = items.optString(i, "Caixa de texto " + (i + 1));
               actions[i] = () -> editWebField(index, token, generation);
             }
-            labels[items.length()] = "取消";
+            labels[items.length()] = "Cancelar";
             actions[items.length()] = () -> {};
-            showInternalPage("选择网页输入框", labels, actions);
+            showInternalPage("Selecionar caixa de texto da página web", labels, actions);
           } catch (JSONException invalid) {
-            message("网页输入", "无法读取此网页的输入框，请先点击网页输入框，再手动选择“输入法”。");
+            message("Entrada da página web", "Não foi possível ler o campo de texto desta página web. Clique no campo primeiro e selecione o \"Método de entrada\" manualmente.");
           }
         });
   }
@@ -2029,7 +2029,7 @@ public final class BrowserPanel extends LinearLayout {
             JSONObject field = new JSONObject(result);
             boolean multiline = field.optBoolean("multiline", false);
             requestText(
-                "网页输入 · 手机输入法",
+                "Entrada web · Método de entrada do celular",
                 field.optString("value", ""),
                 webFieldInputType(field.optString("type", "text"), multiline),
                 multiline,
@@ -2039,12 +2039,12 @@ public final class BrowserPanel extends LinearLayout {
                       WEB_INPUT_APPLY_SCRIPT + "(" + JSONObject.quote(value) + "," + token + ")",
                       applied -> {
                         if (!destroyed && generation == pageGeneration && !"true".equals(applied))
-                          message("网页输入", "输入框已变化，请重新选择后输入。");
+                          message("Entrada da página web", "A caixa de texto mudou, selecione-a novamente antes de digitar.");
                       });
                 },
                 () -> {});
           } catch (JSONException invalid) {
-            message("网页输入", "输入框已变化，请重新选择后输入。");
+            message("Entrada da página web", "A caixa de texto mudou, selecione-a novamente antes de digitar.");
           }
         });
   }
@@ -2162,14 +2162,14 @@ public final class BrowserPanel extends LinearLayout {
         });
     LinearLayout imeRow = new LinearLayout(uiContext);
     box.addView(imeRow, new LayoutParams(LayoutParams.MATCH_PARENT, dp(36)));
-    addButton(imeRow, "打开手机输入法", 1f, this::openManualIme);
-    addButton(imeRow, "关闭手机输入法", 1f, this::closeManualIme);
+    addButton(imeRow, "Abrir método de entrada do celular", 1f, this::openManualIme);
+    addButton(imeRow, "Desativar método de entrada do celular", 1f, this::closeManualIme);
     LinearLayout row = new LinearLayout(uiContext);
     box.addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, dp(36)));
-    addButton(row, "确定", 1f, confirm);
+    addButton(row, "OK", 1f, confirm);
     addButton(
         row,
-        "取消",
+        "Cancelar",
         1f,
         () -> {
           cancelPendingJsDialog();
@@ -2273,10 +2273,10 @@ public final class BrowserPanel extends LinearLayout {
     flashPerformance = !flashPerformance;
     prefs.edit().putBoolean("flashPerformance", flashPerformance).apply();
     String message = flashPerformance
-        ? "已启用性能优先：Flash 绘图分辨率最高为 1.5 倍，初始画质设为低；可能降低细腻度。重新载入后生效，游戏帧率与速度不作限制。"
-        : "已关闭性能优先，恢复设备绘图分辨率和网页画质参数。重新载入后生效。";
-    if (host != null) host.showMessage("Flash 性能模式", message);
-    else message("Flash 性能模式", message);
+        ? "Prioridade de desempenho ativada: Resolução de renderização do Flash é de no máximo 1.5x e qualidade inicial ajustada para baixa; pode reduzir o nível de detalhes. Efetivo após recarregar, sem limite de taxa de quadros ou velocidade do jogo."
+        : "Prioridade de desempenho desativada. Resolução de renderização do dispositivo e qualidade de imagem da web restauradas. Efetivo após recarregar.";
+    if (host != null) host.showMessage("Modo de desempenho Flash", message);
+    else message("Modo de desempenho Flash", message);
   }
 
   private void toggleUserAgent() {
@@ -2287,20 +2287,20 @@ public final class BrowserPanel extends LinearLayout {
       settings.setUserAgentString(desktopMode ? DESKTOP_UA : mobileUa);
       webView.reload();
     }
-    if (uaButton != null) uaButton.setText(desktopMode ? "手机版" : "桌面版");
-    if (host != null) host.showMessage("浏览器", desktopMode ? "已切换桌面版 UA。" : "已切换手机版 UA。");
+    if (uaButton != null) uaButton.setText(desktopMode ? "Versão mobile" : "Versão desktop");
+    if (host != null) host.showMessage("Navegador", desktopMode ? "UA da versão desktop alternado." : "UA da versão móvel alternado.");
   }
 
   private void bookmarkCurrent() {
     String url = webView == null ? "" : webView.getUrl();
     if (url == null || url.isEmpty() || isInternalUrl(url)) {
-      message("书签", "请先打开一个网页。");
+      message("Favoritos", "Abra uma página web primeiro.");
       return;
     }
     JSONArray list = readArray("bookmarks");
     addEntry(list, url, webView.getTitle());
     prefs.edit().putString("bookmarks", list.toString()).apply();
-    message("书签", "已收藏当前网页。");
+    message("Favoritos", "Página web atual favoritada.");
   }
 
   private void recordHistory(String url, String title) {
