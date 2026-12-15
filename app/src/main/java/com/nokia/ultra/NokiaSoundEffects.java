@@ -274,17 +274,17 @@ public final class NokiaSoundEffects implements AutoCloseable {
    */
   public synchronized String importLocalWave(InputStream input, String label, String rightsNote)
       throws IOException {
-    if (released) throw new IOException("音效库已关闭");
+    if (released) throw new IOException("Biblioteca de efeitos sonoros desativada");
     if (NokiaWave.safeRightsNote(rightsNote).isEmpty())
-      throw new IOException("请确认自己有权使用该音频，并填写来源/权利说明");
+      throw new IOException("Confirme se possui permissão para usar este áudio e preencha a origem/direitos");
     byte[] bytes = NokiaWave.readBounded(input);
     NokiaWave.parse(bytes);
     String id = "local-" + digest(bytes).substring(0, 32);
     if (!imported.containsKey(id) && imported.size() >= MAX_IMPORTED_SCHEMES)
-      throw new IOException("最多导入 16 套；请先删除不需要的本地音效");
+      throw new IOException("Importe no máximo 16 conjuntos; exclua os efeitos sonoros locais desnecessários primeiro");
     File file = importedFile(id);
     if (!file.getParentFile().isDirectory() && !file.getParentFile().mkdirs())
-      throw new IOException("无法创建本地音效目录");
+      throw new IOException("Não foi possível criar o diretório de som local");
     // Validate/preload a temporary file, then atomically replace the content-addressed destination.
     // Interrupted imports cannot truncate a previously selected local sample.
     File temporary = File.createTempFile("nokia-sound-", ".wav", file.getParentFile());
@@ -296,9 +296,9 @@ public final class NokiaSoundEffects implements AutoCloseable {
       try {
         track = prepareShortTrack(temporary);
       } catch (RuntimeException error) {
-        throw new IOException("设备无法预载该音频", error);
+        throw new IOException("O dispositivo não pode pré-carregar este áudio", error);
       }
-      if (!temporary.renameTo(file)) throw new IOException("无法保存本地音效");
+      if (!temporary.renameTo(file)) throw new IOException("Não foi possible salvar o efeito sonoro local");
     } catch (IOException error) {
       if (track != null) track.release();
       throw error;
@@ -776,7 +776,7 @@ public final class NokiaSoundEffects implements AutoCloseable {
         array.put(item);
       }
     } catch (JSONException error) {
-      throw new IllegalStateException("无法保存导入音效信息", error);
+      throw new IllegalStateException("Não foi possível salvar informações de efeitos sonoros importados", error);
     }
     preferences.edit().putString(PREF_IMPORTED, array.toString()).apply();
   }
