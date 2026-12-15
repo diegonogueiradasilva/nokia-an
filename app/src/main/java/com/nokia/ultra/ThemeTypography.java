@@ -11,7 +11,7 @@ import java.util.Locale;
 /** Shell-only system, bundled SimHei, and app-private custom font choices. */
 public final class ThemeTypography {
   private static final String[] KEYS = {"system", "simhei", "sans", "serif", "mono", "rounded", "condensed", "custom"};
-  private static final String[] NAMES = {"系统默认", "参考黑体 SimHei", "无衬线黑体", "衬线宋体", "等宽字体", "圆润字体", "紧凑字体", "自定义字体"};
+  private static final String[] NAMES = {"Padrão do sistema", "Referência SimHei", "Sans-serif", "Fonte Serifada (Songti)", "Fonte monoespaçada", "Fonte arredondada", "Fonte compacta", "Fonte personalizada"};
   private static final String[] FAMILIES = {null, null, "sans-serif", "serif", "monospace", "sans-serif-rounded", "sans-serif-condensed", null};
 
   private ThemeTypography() {}
