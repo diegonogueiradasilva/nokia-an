@@ -23,7 +23,7 @@ public class TaskSessionTest {
 
   @Test(expected = IllegalStateException.class)
   public void exitedTaskCannotBeResumed() {
-    TaskSession task = new TaskSession("sis:1", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession task = new TaskSession("sis:1", TaskSession.Kind.SYMBIAN, "Jogos");
     task.finish();
     task.foreground();
   }
@@ -39,7 +39,7 @@ public class TaskSessionTest {
   }
   @Test
   public void surfaceReattachKeepsOneLaunchAcrossBackgroundAndForeground() {
-    TaskSession task = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession task = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
     assertTrue(task.requestLaunch());
     task.background();
     assertFalse(task.requestLaunch());
@@ -50,10 +50,10 @@ public class TaskSessionTest {
 
   @Test
   public void exitedSessionsCannotLaunchAndFreshSameIdSessionsCan() {
-    TaskSession old = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession old = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
     old.finish();
     assertFalse(old.requestLaunch());
-    TaskSession fresh = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "游戏");
+    TaskSession fresh = new TaskSession("sis:17", TaskSession.Kind.SYMBIAN, "Jogos");
     assertTrue(fresh.requestLaunch());
     TaskSession browser = new TaskSession("browser", TaskSession.Kind.BROWSER, "网页");
     assertFalse(browser.requestLaunch());
