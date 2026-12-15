@@ -65,7 +65,7 @@ public final class FlashPanel extends LinearLayout {
   private boolean destroyed;
   private boolean paused;
   private boolean scriptsInstalled;
-  private String title = "Flash 播放器";
+  private String title = "Player Flash";
   private String currentMovie;
   private boolean performance;
 
@@ -86,11 +86,11 @@ public final class FlashPanel extends LinearLayout {
     setBackgroundColor(Color.BLACK);
     LinearLayout actions = new LinearLayout(uiContext);
     addView(actions, new LayoutParams(LayoutParams.MATCH_PARENT, 28));
-    button(actions, "打开 SWF", () -> { releaseInputForOverlay(); if (host != null) host.onOpenLocalRequested(); });
-    button(actions, "菜单", this::showMenu);
-    button(actions, "竖屏", () -> requestOrientation(false));
-    button(actions, "横屏", () -> requestOrientation(true));
-    button(actions, "退出", this::requestExit);
+    button(actions, "Abrir SWF", () -> { releaseInputForOverlay(); if (host != null) host.onOpenLocalRequested(); });
+    button(actions, "Menu", this::showMenu);
+    button(actions, "Modo retrato", () -> requestOrientation(false));
+    button(actions, "Modo paisagem", () -> requestOrientation(true));
+    button(actions, "Sair", this::requestExit);
     content = new FrameLayout(uiContext);
     addView(content, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
     createRenderer();
@@ -182,7 +182,7 @@ public final class FlashPanel extends LinearLayout {
 
   private void showEmpty() {
     TextView empty = new TextView(uiContext);
-    empty.setText("Flash 播放器\n选择本地 SWF 文件开始播放\n使用浏览器相同的离线 Ruffle 引擎");
+    empty.setText("Player Flash\nSelecione um arquivo SWF local para reproduzir\nUsa o mesmo motor offline Ruffle do navegador");
     empty.setTextSize(TypedValue.COMPLEX_UNIT_PX, 14);
     empty.setTextColor(Color.WHITE);
     empty.setGravity(android.view.Gravity.CENTER);
@@ -194,7 +194,7 @@ public final class FlashPanel extends LinearLayout {
   public void openLocal(File movie) {
     if (destroyed) return;
     try {
-      if (movie == null || !movie.isFile() || !FlashPlaybackPolicy.isSwf(movie.getName())) throw new IOException("请选择可读取的 SWF 文件。");
+      if (movie == null || !movie.isFile() || !FlashPlaybackPolicy.isSwf(movie.getName())) throw new IOException("Selecione um arquivo SWF legível.");
       File selected = movie.getCanonicalFile();
       File root = selected.getParentFile();
       resources.setLocalSource(relative -> {
@@ -203,19 +203,19 @@ public final class FlashPanel extends LinearLayout {
         return BrowserFlashResources.localResponse(file.getName(), null, new FileInputStream(file));
       });
       play(FlashPlaybackPolicy.localUrl(selected.getName()), selected.getName());
-    } catch (IOException | SecurityException error) { message("无法打开 SWF", error.getMessage()); }
+    } catch (IOException | SecurityException error) { message("Não foi possível abrir SWF", error.getMessage()); }
   }
 
   /** The caller owns the persisted SAF grant; relativePath is a decoded path within its tree. */
   public void openLocalTree(Uri treeUri, String relativePath) {
     if (destroyed) return;
     if (FlashPlaybackPolicy.localUrl(relativePath) == null || !FlashPlaybackPolicy.isSwf(relativePath)) {
-      message("无法打开 SWF", "SWF 路径无效。"); return;
+      message("Não foi possível abrir SWF", "Caminho do SWF inválido."); return;
     }
     try {
       DocumentFile root = DocumentFile.fromTreeUri(activity, treeUri);
       DocumentFile selected = findDocument(root, relativePath);
-      if (selected == null || !selected.isFile()) throw new IOException("SWF 文件不可读取。");
+      if (selected == null || !selected.isFile()) throw new IOException("O arquivo SWF não pôde ser lido.");
       resources.setLocalSource(relative -> {
         DocumentFile file = findDocument(root, relative);
         if (file == null || !file.isFile()) return null;
@@ -223,16 +223,16 @@ public final class FlashPanel extends LinearLayout {
         return stream == null ? null : BrowserFlashResources.localResponse(file.getName(), file.getType(), stream);
       });
       play(FlashPlaybackPolicy.localUrl(relativePath), selected.getName());
-    } catch (IOException | RuntimeException error) { message("无法打开 SWF", error.getMessage()); }
+    } catch (IOException | RuntimeException error) { message("Não foi possível abrir SWF", error.getMessage()); }
   }
 
   /** Open a picker document directly; standard tree document IDs also retain sibling assets. */
   public void openLocalDocument(Uri documentUri) {
     if (destroyed) return;
     try {
-      if (documentUri == null || !"content".equalsIgnoreCase(documentUri.getScheme())) throw new IOException("文件 URI 无效。");
+      if (documentUri == null || !"content".equalsIgnoreCase(documentUri.getScheme())) throw new IOException("URI de arquivo inválido.");
       DocumentFile selected = DocumentFile.fromSingleUri(activity, documentUri);
-      if (selected == null || !selected.isFile() || !FlashPlaybackPolicy.isSwf(selected.getName())) throw new IOException("请选择 SWF 文件。");
+      if (selected == null || !selected.isFile() || !FlashPlaybackPolicy.isSwf(selected.getName())) throw new IOException("Selecione um arquivo SWF.");
       try {
         String treeId = android.provider.DocumentsContract.getTreeDocumentId(documentUri);
         String documentId = android.provider.DocumentsContract.getDocumentId(documentUri);
@@ -246,14 +246,14 @@ public final class FlashPanel extends LinearLayout {
         }
       } catch (IllegalArgumentException noTreePath) { /* Opaque document provider: stream selected movie only. */ }
       String name = selected.getName();
-      if (FlashPlaybackPolicy.localUrl(name) == null) throw new IOException("文件名无效。");
+      if (FlashPlaybackPolicy.localUrl(name) == null) throw new IOException("Nome de arquivo inválido.");
       resources.setLocalSource(relative -> {
         if (!name.equals(relative)) return null;
         InputStream stream = activity.getContentResolver().openInputStream(documentUri);
         return stream == null ? null : BrowserFlashResources.localResponse(name, selected.getType(), stream);
       });
       play(FlashPlaybackPolicy.localUrl(name), name);
-    } catch (IOException | RuntimeException error) { message("无法打开 SWF", error.getMessage()); }
+    } catch (IOException | RuntimeException error) { message("Não foi possível abrir SWF", error.getMessage()); }
   }
 
   private static DocumentFile findDocument(DocumentFile root, String relative) {
@@ -270,7 +270,7 @@ public final class FlashPanel extends LinearLayout {
   public void open(String url) {
     if (destroyed) return;
     String movie = FlashPlaybackPolicy.remoteMovie(url);
-    if (movie == null) { message("Flash 播放器", "仅支持 HTTP / HTTPS SWF 文件。"); return; }
+    if (movie == null) { message("Player Flash", "Suporta apenas arquivos SWF HTTP / HTTPS."); return; }
     resources.setLocalSource(null);
     play(movie, Uri.parse(movie).getLastPathSegment());
   }
@@ -301,12 +301,12 @@ public final class FlashPanel extends LinearLayout {
     LinearLayout rows = new LinearLayout(uiContext);
     rows.setOrientation(VERTICAL);
     scroll.addView(rows);
-    menuRow(rows, "返回播放器", this::hideOverlay);
-    menuRow(rows, "打开本地 SWF", () -> { hideOverlay(); if (host != null) host.onOpenLocalRequested(); });
-    menuRow(rows, "重新播放", () -> { if (currentMovie != null) play(currentMovie, title.replaceFirst("^Flash · ", "")); });
-    menuRow(rows, "竖屏", () -> { hideOverlay(); requestOrientation(false); });
-    menuRow(rows, "横屏", () -> { hideOverlay(); requestOrientation(true); });
-    menuRow(rows, "退出 Flash 播放器", this::requestExit);
+    menuRow(rows, "Voltar ao Player", this::hideOverlay);
+    menuRow(rows, "Abrir SWF local", () -> { hideOverlay(); if (host != null) host.onOpenLocalRequested(); });
+    menuRow(rows, "Reiniciar reprodução", () -> { if (currentMovie != null) play(currentMovie, title.replaceFirst("^Flash · ", "")); });
+    menuRow(rows, "Modo retrato", () -> { hideOverlay(); requestOrientation(false); });
+    menuRow(rows, "Modo paisagem", () -> { hideOverlay(); requestOrientation(true); });
+    menuRow(rows, "Sair do Flash Player", this::requestExit);
     overlay = scroll;
     content.addView(scroll, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
     for (View control : rows.getFocusables(View.FOCUS_FORWARD)) {
@@ -475,5 +475,5 @@ public final class FlashPanel extends LinearLayout {
     content.removeAllViews();
   }
 
-  private void message(String heading, String detail) { if (host != null) host.showMessage(heading, detail == null ? "文件不可读取。" : detail); }
+  private void message(String heading, String detail) { if (host != null) host.showMessage(heading, detail == null ? "O arquivo não pode ser lido." : detail); }
 }
