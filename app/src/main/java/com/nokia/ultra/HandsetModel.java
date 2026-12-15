@@ -21,7 +21,7 @@ public final class HandsetModel {
       new HandsetModel("n82", "Nokia N82", "nokia-n82-body.png", 705, 1579,
           72, 173, 561, 748, n82Geometry());
   public static final HandsetModel FRAMELESS =
-      new HandsetModel("frameless", "无机身 · 自由屏幕与虚拟键", "nokia-ultra-body.webp", 851, 1847,
+      new HandsetModel("frameless", "Sem corpo · Tela livre e teclas virtuais", "nokia-ultra-body.webp", 851, 1847,
           119, 220, 612, 808, null);
   public static final HandsetModel NGAGE_QD =
       new HandsetModel("ngage-qd", "Nokia N-Gage QD", "nokia-ngage-qd-body.png", 1648, 954,
@@ -236,10 +236,10 @@ public final class HandsetModel {
   }
 
   public String powerHint() {
-    if (isFrameless()) return "长按虚拟电源键约 1 秒开机或打开电源菜单；布局工具栏可调整或显示按键。";
+    if (isFrameless()) return "Mantenha pressionada a tecla de liga/desligar virtual por ~1s para ligar ou abrir o menu; a barra de ferramentas permite ajustar/exibir teclas.";
     return usesEndAsPower()
-        ? label + " 无独立正面电源键；长按红色挂机键 1 秒开机或打开电源菜单，短按待机/挂机。"
-        : "长按方向键右侧方形大键约1秒开机或打开电源菜单。";
+        ? label + " Sem tecla Liga/Desliga frontal dedicada; mantenha pressionada a tecla vermelha de Desligar por 1s para ligar ou abrir o menu de energia; pressione brevemente p/ Tela inicial/Desconectar."
+        : "Mantenha pressionado o botão quadrado grande à direita do D-pad por ~1s para ligar ou abrir o menu.";
   }
 
   private float[] directionBounds(String key) {
