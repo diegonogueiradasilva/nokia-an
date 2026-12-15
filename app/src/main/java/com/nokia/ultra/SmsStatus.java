@@ -7,19 +7,19 @@ final class SmsStatus {
   static String label(int type) {
     switch (type) {
       case 1:
-        return "收到";
+        return "Recebido";
       case 2:
-        return "已发送";
+        return "Enviado";
       case 3:
-        return "草稿";
+        return "Rascunho";
       case 4:
-        return "待发送";
+        return "Pendente";
       case 5:
-        return "发送失败";
+        return "Falha ao enviar";
       case 6:
-        return "排队中";
+        return "Na fila";
       default:
-        return "未知状态";
+        return "Estado desconhecido";
     }
   }
 }
