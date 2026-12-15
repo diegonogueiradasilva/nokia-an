@@ -81,7 +81,7 @@ public final class PortableGameStore {
           payloadSize = payload.length(); digest = sha256(payload);
         }
       } else {
-        if (!"zip".equals(ext)) throw new IOException("韩版 WIE 游戏必须是原始 ZIP 文件");
+        if (!"zip".equals(ext)) throw new IOException("Jogos WIE da versão coreana devem ser o arquivo ZIP original");
         validateZip(source, true);
         system = "WIE"; payload = source; payloadSize = sourceSize; digest = sha256(payload);
       }
@@ -98,14 +98,14 @@ public final class PortableGameStore {
       String storedName = CONSOLE.equals(category) ? "rom." + extension(payload.getName()) : "package.zip";
       if (!payload.getName().equals(storedName)) {
         File normalized = child(temp, storedName);
-        if (!payload.renameTo(normalized)) throw new IOException("无法整理游戏文件");
+        if (!payload.renameTo(normalized)) throw new IOException("Não foi possível organizar os arquivos do jogo");
         payload = normalized;
       }
       metadata.setProperty("file", storedName);
       writePropertiesAtomic(child(temp, "entry.properties"), metadata);
-      if (!source.equals(payload) && source.exists() && !source.delete()) throw new IOException("无法清理临时文件");
+      if (!source.equals(payload) && source.exists() && !source.delete()) throw new IOException("Não foi possível limpar arquivos temporários");
       if (existing.exists()) { deleteTree(temp); return readEntry(existing); }
-      if (!temp.renameTo(existing)) throw new IOException("无法提交游戏文件");
+      if (!temp.renameTo(existing)) throw new IOException("Não foi possível enviar os arquivos do jogo");
       return readEntry(existing);
     } finally { if (temp.exists()) deleteTree(temp); }
   }
@@ -113,11 +113,11 @@ public final class PortableGameStore {
   public synchronized List<Entry> list() throws IOException {
     verifyRoots();
     File[] dirs = items.listFiles();
-    if (dirs == null) throw new IOException("无法读取游戏目录");
+    if (dirs == null) throw new IOException("Não foi possible ler o diretório do jogo");
     List<Entry> result = new ArrayList<>();
     for (File dir : dirs) {
       requirePlain(dir);
-      if (!dir.isDirectory()) throw new IOException("游戏目录损坏");
+      if (!dir.isDirectory()) throw new IOException("Diretório de jogos corrompido");
       result.add(readEntry(dir));
     }
     Collections.sort(result, (left, right) -> {
@@ -134,8 +134,8 @@ public final class PortableGameStore {
     File save = child(saves, entry.id);
     validateTree(item);
     if (save.exists()) validateTree(save);
-    if (!deleteTree(item)) throw new IOException("无法删除游戏文件");
-    if (save.exists() && !deleteTree(save)) throw new IOException("无法删除游戏存档");
+    if (!deleteTree(item)) throw new IOException("Não foi possível excluir os arquivos do jogo");
+    if (save.exists() && !deleteTree(save)) throw new IOException("Não foi possível excluir o save do jogo");
   }
 
   /** Returns/creates this game's private save directory. */
@@ -148,7 +148,7 @@ public final class PortableGameStore {
     verifyRoots();
     checkedId(id);
     File dir = child(items, id);
-    if (!dir.isDirectory()) throw new IOException("游戏不存在");
+    if (!dir.isDirectory()) throw new IOException("O jogo não existe");
     return readEntry(dir);
   }
 
@@ -157,12 +157,12 @@ public final class PortableGameStore {
     File record = child(dir, "entry.properties"); requirePlain(record);
     Properties p = new Properties();
     try (InputStream in = new FileInputStream(record)) { p.load(in); }
-    if (!id.equals(p.getProperty("id"))) throw new IOException("游戏索引损坏");
+    if (!id.equals(p.getProperty("id"))) throw new IOException("Índice de jogos corrompido");
     String filename = p.getProperty("file", "");
     if (!filename.matches("(?:rom\\.(?:nes|fds|sfc|smc|gb|gbc|gba|md|gen|bin|pce)|package\\.zip)"))
-      throw new IOException("游戏文件索引无效");
+      throw new IOException("Índice de arquivo do jogo inválido");
     File payload = child(dir, filename); requirePlain(payload);
-    if (!payload.isFile() || payload.length() != parseSize(p.getProperty("size"))) throw new IOException("游戏文件缺失或大小不符");
+    if (!payload.isFile() || payload.length() != parseSize(p.getProperty("size"))) throw new IOException("Arquivos do jogo ausentes ou com tamanho incorreto");
     String title = p.getProperty("title", "");
     String system = p.getProperty("system", "");
     boolean consoleItem = CONSOLE.equals(category);
@@ -171,7 +171,7 @@ public final class PortableGameStore {
         || "MD".equals(system) || "PCE".equals(system);
     if (consoleItem != filename.startsWith("rom.") || title.isEmpty()
         || (consoleItem && !knownConsoleSystem)
-        || (!consoleItem && !"WIE".equals(system))) throw new IOException("游戏信息无效");
+        || (!consoleItem && !"WIE".equals(system))) throw new IOException("Informações do jogo inválidas");
     return new Entry(id, title, system, consoleItem ? payload : null, consoleItem ? null : payload, payload.length());
   }
 
@@ -182,13 +182,13 @@ public final class PortableGameStore {
     try (ZipInputStream zin = new ZipInputStream(new FileInputStream(archive))) {
       ZipEntry ze;
       while ((ze = zin.getNextEntry()) != null) {
-        if (++entries > MAX_ZIP_ENTRIES) throw new IOException("ZIP 文件条目过多");
+        if (++entries > MAX_ZIP_ENTRIES) throw new IOException("Muitas entradas no arquivo ZIP");
         validateEntryName(ze.getName());
         if (ze.isDirectory()) {
           byte[] buffer = new byte[32768]; int n;
           while ((n = zin.read(buffer)) != -1) {
             if (n == 0) continue;
-            if (n > MAX_BYTES - total) throw new IOException("ZIP 解压总大小超过 128 MB");
+            if (n > MAX_BYTES - total) throw new IOException("Tamanho total descompactado do ZIP excede 128 MB");
             total += n;
           }
           zin.closeEntry();
@@ -198,14 +198,14 @@ public final class PortableGameStore {
         boolean candidate = isConsoleExtension(e);
         File out = null; FileOutputStream output = null;
         if (candidate) {
-          if (++count > 1) throw new IOException("ZIP 中包含多个 ROM，请每次只导入一个游戏");
+          if (++count > 1) throw new IOException("O ZIP contém múltiplas ROMs, importe apenas um jogo por vez");
           ext = e; selectedName = zipBaseName(ze.getName()); out = child(temp, "payload." + e); output = new FileOutputStream(out);
         }
         try {
           byte[] buffer = new byte[32768]; int n;
           while ((n = zin.read(buffer)) != -1) {
             if (n == 0) continue;
-            if (n > MAX_BYTES - total) throw new IOException("ZIP 解压总大小超过 128 MB");
+            if (n > MAX_BYTES - total) throw new IOException("Tamanho total descompactado do ZIP excede 128 MB");
             total += n;
             if (output != null) { size += n; output.write(buffer,0,n); }
           }
@@ -213,7 +213,7 @@ public final class PortableGameStore {
         zin.closeEntry();
       }
     }
-    if (count != 1) throw new IOException("ZIP 中未找到支持的 ROM 文件");
+    if (count != 1) throw new IOException("Nenhum arquivo ROM suportado foi encontrado no ZIP");
     return new ZipChoice(child(temp, "payload." + ext), ext, selectedName, size);
   }
 
@@ -224,32 +224,32 @@ public final class PortableGameStore {
       java.util.Enumeration<? extends ZipEntry> all = zip.entries();
       while (all.hasMoreElements()) {
         ZipEntry entry = all.nextElement();
-        if (++count > MAX_ZIP_ENTRIES) throw new IOException("ZIP 文件条目过多");
+        if (++count > MAX_ZIP_ENTRIES) throw new IOException("Muitas entradas no arquivo ZIP");
         validateEntryName(entry.getName());
         try (InputStream in = zip.getInputStream(entry)) {
           byte[] buffer = new byte[32768]; int n;
           while ((n=in.read(buffer))!=-1) {
             if (n==0) continue;
-            if (n > MAX_BYTES - total) throw new IOException("ZIP 解压总大小超过 128 MB");
+            if (n > MAX_BYTES - total) throw new IOException("Tamanho total descompactado do ZIP excede 128 MB");
             total += n;
           }
         }
       }
-    } catch (java.util.zip.ZipException e) { throw new IOException("ZIP 文件损坏或格式无效", e); }
-    if (requireNonEmpty && count == 0) throw new IOException("WIE ZIP 包为空");
+    } catch (java.util.zip.ZipException e) { throw new IOException("Arquivo ZIP corrompido ou formato inválido", e); }
+    if (requireNonEmpty && count == 0) throw new IOException("Pacote ZIP WIE está vazio");
   }
 
   private static void validateEntryName(String name) throws IOException {
     if (name == null || name.isEmpty() || name.length() > 4096 || name.indexOf('\0') >= 0 || name.indexOf(':') >= 0)
-      throw new IOException("ZIP 路径无效");
+      throw new IOException("Caminho do ZIP inválido");
     String normalized = name.replace('\\','/');
-    if (normalized.startsWith("/") || normalized.matches("(?i)^[a-z]:.*")) throw new IOException("ZIP 路径越界");
+    if (normalized.startsWith("/") || normalized.matches("(?i)^[a-z]:.*")) throw new IOException("Caminho do ZIP fora dos limites");
     String[] parts = normalized.split("/", -1);
     for (int i = 0; i < parts.length; i++) {
       String part = parts[i];
       boolean trailingDirectorySeparator = i == parts.length - 1 && part.isEmpty();
       if (part.equals("..") || part.equals(".") || (part.isEmpty() && !trailingDirectorySeparator))
-        throw new IOException("ZIP 路径越界或格式无效");
+        throw new IOException("Caminho do ZIP fora dos limites ou formato inválido");
     }
   }
 
@@ -262,7 +262,7 @@ public final class PortableGameStore {
       case "gba": return "GBA";
       case "md": case "gen": case "bin": return "MD";
       case "pce": return "PCE";
-      default: throw new IOException("不支持的主机 ROM 格式: " + ext);
+      default: throw new IOException("Formato de ROM de console não suportado: " + ext);
     }
   }
   private static boolean isConsoleExtension(String e) { for (String allowed:CONSOLE_EXTENSIONS) if (allowed.equals(e)) return true; return false; }
@@ -271,32 +271,32 @@ public final class PortableGameStore {
   private static String baseName(String name) throws IOException {
     if (name == null || name.length() > 4096 || name.matches("(?s).*\\p{Cntrl}.*")
         || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0)
-      throw new IOException("文件名无效");
-    if (name.isEmpty() || name.equals(".") || name.equals("..")) throw new IOException("文件名无效");
+      throw new IOException("Nome de arquivo inválido");
+    if (name.isEmpty() || name.equals(".") || name.equals("..")) throw new IOException("Nome de arquivo inválido");
     return name;
   }
   private static String zipBaseName(String name) throws IOException {
     String normalized = name.replace('\\', '/');
     String base = normalized.substring(normalized.lastIndexOf('/') + 1);
-    if (base.isEmpty() || base.equals(".") || base.equals("..")) throw new IOException("ZIP 文件名无效");
+    if (base.isEmpty() || base.equals(".") || base.equals("..")) throw new IOException("Nome de arquivo ZIP inválido");
     return base;
   }
-  private static String checkedId(String id) throws IOException { if (id==null || !id.matches("[0-9a-f]{64}")) throw new IOException("游戏 ID 无效"); return id; }
-  private static long parseSize(String s) throws IOException { try { long n=Long.parseLong(s); if(n<0||n>MAX_BYTES) throw new Exception(); return n; } catch(Exception e){ throw new IOException("游戏大小索引无效",e); } }
+  private static String checkedId(String id) throws IOException { if (id==null || !id.matches("[0-9a-f]{64}")) throw new IOException("ID do jogo inválido"); return id; }
+  private static long parseSize(String s) throws IOException { try { long n=Long.parseLong(s); if(n<0||n>MAX_BYTES) throw new Exception(); return n; } catch(Exception e){ throw new IOException("Índice do tamanho do jogo inválido",e); } }
   private static String sha256(File f) throws IOException {
     try { MessageDigest md=MessageDigest.getInstance("SHA-256"); try(InputStream in=new FileInputStream(f)){ byte[] b=new byte[32768]; int n; while((n=in.read(b))!=-1) md.update(b,0,n); } StringBuilder out=new StringBuilder(); for(byte v:md.digest()) out.append(String.format(Locale.ROOT,"%02x",v&255)); return out.toString(); }
     catch(NoSuchAlgorithmException e){ throw new IOException(e); }
   }
-  private static long copyBounded(InputStream in,File out,long max) throws IOException { long total=0; try(FileOutputStream os=new FileOutputStream(out)){ byte[] b=new byte[32768]; int n; while((n=in.read(b))!=-1){ if(n==0) continue; total+=n; if(total>max) throw new IOException("输入文件超过 128 MB"); os.write(b,0,n); } os.getFD().sync(); } return total; }
+  private static long copyBounded(InputStream in,File out,long max) throws IOException { long total=0; try(FileOutputStream os=new FileOutputStream(out)){ byte[] b=new byte[32768]; int n; while((n=in.read(b))!=-1){ if(n==0) continue; total+=n; if(total>max) throw new IOException("Arquivo de entrada excede 128 MB"); os.write(b,0,n); } os.getFD().sync(); } return total; }
   private static void copyFile(File from,File to,long max) throws IOException { try(InputStream in=new FileInputStream(from)){ copyBounded(in,to,max); } }
-  private static void writePropertiesAtomic(File file,Properties p) throws IOException { File temp=new File(file.getParentFile(),"meta-"+UUID.randomUUID()+".tmp"); try(FileOutputStream out=new FileOutputStream(temp)){p.store(out,"portable game");out.getFD().sync();} if(!temp.renameTo(file)) throw new IOException("无法保存游戏索引"); }
+  private static void writePropertiesAtomic(File file,Properties p) throws IOException { File temp=new File(file.getParentFile(),"meta-"+UUID.randomUUID()+".tmp"); try(FileOutputStream out=new FileOutputStream(temp)){p.store(out,"portable game");out.getFD().sync();} if(!temp.renameTo(file)) throw new IOException("Não foi possível salvar o índice do jogo"); }
   private void verifyRoots() throws IOException {
     ensureDir(root); ensureDir(items); ensureDir(saves); ensureDir(staging);
     requirePlain(root); requirePlain(items); requirePlain(saves); requirePlain(staging);
   }
-  private static File child(File parent,String name) throws IOException { if(name.contains("/")||name.contains("\\")||name.equals(".")||name.equals("..")) throw new IOException("存储路径无效"); File f=new File(parent,name); if(!f.getCanonicalFile().equals(f.getAbsoluteFile())) throw new IOException("存储路径包含符号链接"); return f; }
-  private static void ensureDir(File f) throws IOException { requirePlain(f); if(!f.exists()&&!f.mkdirs()) throw new IOException("无法创建游戏目录"); if(!f.isDirectory()) throw new IOException("游戏路径不是目录"); }
-  private static void requirePlain(File f) throws IOException { if(!f.getAbsoluteFile().equals(f.getCanonicalFile())) throw new IOException("存储路径包含符号链接"); }
+  private static File child(File parent,String name) throws IOException { if(name.contains("/")||name.contains("\\")||name.equals(".")||name.equals("..")) throw new IOException("Caminho de armazenamento inválido"); File f=new File(parent,name); if(!f.getCanonicalFile().equals(f.getAbsoluteFile())) throw new IOException("Caminho de armazenamento contém link simbólico"); return f; }
+  private static void ensureDir(File f) throws IOException { requirePlain(f); if(!f.exists()&&!f.mkdirs()) throw new IOException("Não foi possível criar o diretório do jogo"); if(!f.isDirectory()) throw new IOException("O caminho do jogo não é um diretório"); }
+  private static void requirePlain(File f) throws IOException { if(!f.getAbsoluteFile().equals(f.getCanonicalFile())) throw new IOException("Caminho de armazenamento contém link simbólico"); }
   private static boolean deleteTree(File f) { if(!f.exists()) return true; File[] children=f.listFiles(); if(children!=null) for(File c:children) if(!deleteTree(c)) return false; return f.delete(); }
-  private static void validateTree(File f) throws IOException { requirePlain(f); if(f.isDirectory()){ File[] c=f.listFiles(); if(c==null) throw new IOException("无法检查游戏目录"); for(File x:c) validateTree(x); } }
+  private static void validateTree(File f) throws IOException { requirePlain(f); if(f.isDirectory()){ File[] c=f.listFiles(); if(c==null) throw new IOException("Não foi possível verificar o diretório do jogo"); for(File x:c) validateTree(x); } }
 }
