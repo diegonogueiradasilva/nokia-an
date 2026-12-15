@@ -78,11 +78,11 @@ public final class SisPackageRegistry {
       validatePackageList(remainingPackages);
       for (Package installed : packages) {
         if (containsPackage(remainingPackages, installed.uid, installed.index))
-          throw failure("SIS 内核未能删除软件包：" + installed.name);
+          throw failure("O núcleo SIS não pôde excluir o pacote:" + installed.name);
       }
       for (File registry : registryFiles) {
         SafeStoragePaths.child(drives, registry);
-        if (registry.exists()) throw failure("SIS 软件包注册文件尚未删除");
+        if (registry.exists()) throw failure("O arquivo de registro do pacote SIS ainda não foi excluído");
       }
       removal.delete();
     }
@@ -221,7 +221,7 @@ public final class SisPackageRegistry {
       throws IOException {
     Set<Long> uids = Collections.singleton(unsigned(appUid));
     List<File> trees = NgageCardInstaller.applicationDirectories(drives, uids);
-    if (trees.size() != 1) throw failure("找不到 UID 对应的唯一旧版应用目录，未删除任何文件");
+    if (trees.size() != 1) throw failure("Diretório único de aplicativo antigo correspondente ao UID não encontrado; nenhum arquivo foi excluído");
     List<File> registrations = applicationRegistrations(drives, uids);
     rejectSharedCleanup(drives, registries, null, uids, trees, registrations);
     return new Plan(drives, null, uids, registrations, trees, Collections.emptyList());
