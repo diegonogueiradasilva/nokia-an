@@ -42,7 +42,7 @@ public final class MrpPackageStore {
   public static final class ConflictException extends IOException {
     public final String existingId;
     private ConflictException(String existingId) {
-      super("MRP 应用已存在，请明确选择替换");
+      super("O aplicativo MRP já existe, confirme para substituir");
       this.existingId = existingId;
     }
   }
@@ -119,15 +119,15 @@ public final class MrpPackageStore {
     if (relativePath == null || relativePath.length() > 2048 || relativePath.isEmpty()
         || relativePath.startsWith("/") || relativePath.startsWith("\\")
         || relativePath.indexOf(':') >= 0 || relativePath.matches("(?s).*[\\p{Cntrl}].*"))
-      throw new IOException("mythroad 资源路径无效");
+      throw new IOException("Caminho de recursos mythroad inválido");
     String normalized = relativePath.replace('\\', '/');
     if (normalized.regionMatches(true, 0, "mythroad/", 0, 9)) normalized = normalized.substring(9);
     String[] parts = normalized.split("/", -1);
-    if (parts.length > 32) throw new IOException("mythroad 资源目录过深");
+    if (parts.length > 32) throw new IOException("Diretório de recursos mythroad muito profundo");
     for (String part : parts) {
       if (part.isEmpty() || part.equals(".") || part.equals("..")
           || part.getBytes(UTF8).length > 255 || part.startsWith(".nokia-mrp-"))
-        throw new IOException("mythroad 资源路径无效");
+        throw new IOException("Caminho de recursos mythroad inválido");
     }
     File directory = mythroadRoot(id);
     long[] usage = new long[2];
@@ -138,7 +138,7 @@ public final class MrpPackageStore {
     }
     File destination = caseChild(directory, parts[parts.length - 1]);
     if (destination.exists()) return false;
-    if (usage[1] >= MAX_MYTHROAD_FILES) throw new IOException("mythroad 资源文件数超过限制");
+    if (usage[1] >= MAX_MYTHROAD_FILES) throw new IOException("Número de arquivos de recursos mythroad excede o limite");
     File temporary = File.createTempFile(".nokia-mrp-import-", ".tmp", directory);
     try {
       long size = 0;
@@ -151,21 +151,21 @@ public final class MrpPackageStore {
           }
           size += count;
           if (size > MAX_MYTHROAD_FILE_BYTES || size > MAX_MYTHROAD_BYTES - usage[0])
-            throw new IOException("mythroad 资源容量超过限制");
+            throw new IOException("Capacidade de recursos mythroad excede o limite");
           output.write(buffer, 0, count);
         }
         output.getFD().sync();
       }
       requirePlain(destination);
       if (destination.exists()) return false;
-      if (!temporary.renameTo(destination)) throw new IOException("无法保存 mythroad 资源");
+      if (!temporary.renameTo(destination)) throw new IOException("Não foi possível salvar os recursos do mythroad");
       return true;
     } finally { if (temporary.exists() && !temporary.delete()) temporary.deleteOnExit(); }
   }
 
   private static File caseChild(File directory, String name) throws IOException {
     File[] children = directory.listFiles();
-    if (children == null) throw new IOException("无法读取 mythroad 目录");
+    if (children == null) throw new IOException("Não foi possível ler o diretório mythroad");
     for (File existing : children) {
       if (existing.getName().equalsIgnoreCase(name)) { requirePlain(existing); return existing; }
     }
@@ -173,16 +173,16 @@ public final class MrpPackageStore {
   }
   private static void mythroadUsage(File file, int depth, long[] usage) throws IOException {
     requirePlain(file);
-    if (depth > 32) throw new IOException("mythroad 资源目录过深");
+    if (depth > 32) throw new IOException("Diretório de recursos mythroad muito profundo");
     if (file.isDirectory()) {
       File[] files = file.listFiles();
-      if (files == null) throw new IOException("无法读取 mythroad 目录");
+      if (files == null) throw new IOException("Não foi possível ler o diretório mythroad");
       for (File nested : files) mythroadUsage(nested, depth + 1, usage);
     } else {
-      if (!file.isFile()) throw new IOException("mythroad 路径不是普通文件");
+      if (!file.isFile()) throw new IOException("O caminho mythroad não é um arquivo comum");
       usage[0] += file.length(); usage[1]++;
       if (usage[0] > MAX_MYTHROAD_BYTES || usage[1] > MAX_MYTHROAD_FILES)
-        throw new IOException("mythroad 资源容量或数量超过限制");
+        throw new IOException("Capacidade ou quantidade de recursos mythroad excede o limite");
     }
   }
 
@@ -212,12 +212,12 @@ public final class MrpPackageStore {
   public synchronized List<Entry> list() throws IOException {
     verifyRoots();
     File[] directories = packages.listFiles();
-    if (directories == null) throw new IOException("无法读取 MRP 安装目录");
+    if (directories == null) throw new IOException("Não foi possible ler o diretório de instalação do MRP");
     List<Entry> result = new ArrayList<>();
     for (File directory : directories) {
       checkedId(directory.getName());
       requirePlain(directory);
-      if (!directory.isDirectory()) throw new IOException("MRP 安装目录损坏");
+      if (!directory.isDirectory()) throw new IOException("Diretório de instalação MRP corrompido");
       result.add(readEntry(directory));
     }
     Collections.sort(result, (left, right) -> {
@@ -230,7 +230,7 @@ public final class MrpPackageStore {
   public synchronized Entry find(String id) throws IOException {
     verifyRoots();
     File directory = child(packages, checkedId(id));
-    if (!directory.isDirectory()) throw new IOException("MRP 应用不存在");
+    if (!directory.isDirectory()) throw new IOException("O aplicativo MRP não existe");
     return readEntry(directory);
   }
 
@@ -242,7 +242,7 @@ public final class MrpPackageStore {
     validateTree(directory, 0);
     if (save.exists()) validateTree(save, 0);
     File tombstone = child(staging, "remove-" + UUID.randomUUID());
-    if (!directory.renameTo(tombstone)) throw new IOException("无法卸载 MRP 应用");
+    if (!directory.renameTo(tombstone)) throw new IOException("Não foi possível desinstalar o aplicativo MRP");
     // The installed entry disappears atomically. A failed cleanup never touches another id.
     deleteTree(tombstone);
     if (save.exists()) deleteTree(save);
@@ -254,7 +254,7 @@ public final class MrpPackageStore {
     verifyRoots();
     String safeName = sourceName(name);
     if (source == null) source = safeName;
-    if (source.length() > 4096) throw new IOException("MRP 来源名称过长");
+    if (source.length() > 4096) throw new IOException("Nome da origem MRP muito longo");
     File temporary = child(staging, "import-" + UUID.randomUUID());
     ensureDirectory(temporary);
     File payload = child(temporary, "payload-" + UUID.randomUUID() + ".mrp");
@@ -270,11 +270,11 @@ public final class MrpPackageStore {
           if (count == 0) {
             int one = input.read();
             if (one == -1) break;
-            if (++size > maximumBytes) throw new IOException("MRP 文件超过大小限制");
+            if (++size > maximumBytes) throw new IOException("O arquivo MRP excede o limite de tamanho");
             output.write(one); digest.update((byte) one);
           } else {
             size += count;
-            if (size > maximumBytes) throw new IOException("MRP 文件超过大小限制");
+            if (size > maximumBytes) throw new IOException("O arquivo MRP excede o limite de tamanho");
             output.write(buffer, 0, count); digest.update(buffer, 0, count);
           }
         }
@@ -303,14 +303,14 @@ public final class MrpPackageStore {
       File destination = child(packages, id);
       if (replaceId == null) {
         if (destination.exists() || !temporary.renameTo(destination))
-          throw new IOException("无法原子保存 MRP 应用");
+          throw new IOException("Não foi possible salvar atomicamente o aplicativo MRP");
       } else {
         Entry previous = readEntry(destination);
         copied = child(destination, payload.getName());
-        if (copied.exists() || !payload.renameTo(copied)) throw new IOException("无法保存替换 MRP");
+        if (copied.exists() || !payload.renameTo(copied)) throw new IOException("Não foi possível salvar o substituto do MRP");
         // Same-filesystem POSIX rename replaces the index in one step on Android/Linux.
         File index = child(destination, "entry.properties");
-        if (!manifest.renameTo(index)) throw new IOException("无法原子替换 MRP 索引");
+        if (!manifest.renameTo(index)) throw new IOException("Não foi possível substituir atomicamente o índice MRP");
         committed = true;
         // Old generation is unreferenced after commit; failure to remove it cannot roll back commit.
         if (previous.file.exists()) previous.file.delete();
@@ -326,26 +326,26 @@ public final class MrpPackageStore {
   private Entry readEntry(File directory) throws IOException {
     requirePlain(directory);
     File manifest = child(directory, "entry.properties");
-    if (!manifest.isFile() || manifest.length() > 32768) throw new IOException("MRP 索引缺失或损坏");
+    if (!manifest.isFile() || manifest.length() > 32768) throw new IOException("Índice MRP ausente ou corrompido");
     Properties record = new Properties();
     try (InputStream input = new BufferedInputStream(new FileInputStream(manifest))) {
       record.load(input);
-    } catch (IllegalArgumentException error) { throw new IOException("MRP 索引损坏", error); }
+    } catch (IllegalArgumentException error) { throw new IOException("Índice MRP corrompido", error); }
     String payloadName = record.getProperty("payload", "");
     if (!"1".equals(record.getProperty("format"))
         || !payloadName.matches("payload-[a-f0-9-]{36}\\.mrp")
         || !record.getProperty("sha256", "").matches("[a-f0-9]{64}"))
-      throw new IOException("MRP 索引格式无效");
+      throw new IOException("Formato do índice MRP inválido");
     sourceName(record.getProperty("sourceName"));
     File payload = child(directory, payloadName);
     Metadata metadata = readMetadata(payload, maximumBytes);
     try {
       if (Long.parseLong(record.getProperty("size")) != payload.length())
-        throw new IOException("MRP 文件大小已改变");
+        throw new IOException("Tamanho do arquivo MRP alterado");
       Long.parseLong(record.getProperty("installedAt"));
       return new Entry(directory.getName(), payload, payload.length(), metadata, record);
     } catch (NumberFormatException | NullPointerException error) {
-      throw new IOException("MRP 索引数字无效", error);
+      throw new IOException("Número do índice MRP inválido", error);
     }
   }
 
@@ -358,16 +358,16 @@ public final class MrpPackageStore {
     requirePlain(file);
     long size = file.length();
     if (!file.isFile() || size < HEADER_BYTES || size > maximumBytes)
-      throw new IOException("MRP 文件为空、截断或超过大小限制");
+      throw new IOException("O arquivo MRP está vazio, truncado ou excede o limite de tamanho");
     byte[] header = new byte[HEADER_BYTES];
     try (RandomAccessFile input = new RandomAccessFile(file, "r")) {
       input.readFully(header);
       if (header[0] != 'M' || header[1] != 'R' || header[2] != 'P' || header[3] != 'G')
-        throw new IOException("不是有效的 MRPG 文件");
+        throw new IOException("Não é um arquivo MRPG válido");
       long dataStart = unsigned(header, 4) + 8;
       long declaredSize = unsigned(header, 8), listStart = unsigned(header, 12);
       if (declaredSize != size || listStart < HEADER_BYTES || dataStart <= listStart
-          || dataStart > size) throw new IOException("MRPG 头部长度或偏移无效");
+          || dataStart > size) throw new IOException("Comprimento do cabeçalho ou deslocamento do MRPG inválido");
       validateIndex(input, listStart, dataStart, size);
     }
     return new Metadata(text(header, 28, 22), text(header, 16, 12), text(header, 88, 38),
@@ -388,14 +388,14 @@ public final class MrpPackageStore {
     int entries = 0;
     while (position < dataStart) {
       if (++entries > MAX_INDEX_ENTRIES || dataStart - position < 4)
-        throw new IOException("MRPG 文件索引过多或截断");
+        throw new IOException("Índices de arquivos MRPG em excesso ou truncados");
       input.seek(position);
       input.readFully(word);
       long nameLength = unsigned(word, 0);
       position += 4;
       if (nameLength == 0 || nameLength > MAX_INTERNAL_NAME_BYTES
           || dataStart - position < nameLength + 12)
-        throw new IOException("MRPG 文件索引名称或记录长度无效");
+        throw new IOException("Nome de índice de arquivo MRPG ou comprimento de registro inválido");
       position += nameLength;
       input.seek(position);
       input.readFully(word);
@@ -404,11 +404,11 @@ public final class MrpPackageStore {
       long dataLength = unsigned(word, 0);
       // Subtraction avoids overflow even if a future container allows larger bounds.
       if (dataOffset < dataStart || dataOffset > size || dataLength > size - dataOffset)
-        throw new IOException("MRPG 文件索引数据越界");
+        throw new IOException("Dados do índice de arquivos MRPG fora dos limites");
       position += 12;
     }
     if (entries == 0 || position != dataStart)
-      throw new IOException("MRPG 文件索引为空或长度无效");
+      throw new IOException("Índice de arquivos MRPG vazio ou com comprimento inválido");
   }
 
   private static long unsigned(byte[] bytes, int offset) {
@@ -429,51 +429,51 @@ public final class MrpPackageStore {
     if (name == null || name.trim().isEmpty() || name.length() > 255 || name.equals(".")
         || name.equals("..") || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0
         || name.indexOf(':') >= 0 || name.matches(".*[\\p{Cntrl}].*"))
-      throw new IOException("MRP 来源文件名无效");
+      throw new IOException("Nome de arquivo da origem MRP inválido");
     return name;
   }
   private static String checkedId(String id) throws IOException {
     if (id == null || !id.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))
-      throw new IOException("MRP 应用标识无效");
+      throw new IOException("Identificador de aplicativo MRP inválido");
     return id;
   }
   private void verifyRoots() throws IOException {
     requirePlain(root); requirePlain(packages); requirePlain(saves); requirePlain(staging);
     if (!root.isDirectory() || !packages.isDirectory() || !saves.isDirectory() || !staging.isDirectory())
-      throw new IOException("MRP 私有目录不可用");
+      throw new IOException("Diretório privado MRP indisponível");
   }
   private static File child(File parent, String name) throws IOException {
     File file = new File(parent, name).getAbsoluteFile();
     if (!parent.getCanonicalFile().equals(file.getCanonicalFile().getParentFile()))
-      throw new IOException("MRP 路径越界");
+      throw new IOException("Caminho MRP fora dos limites");
     requirePlain(file);
     return file;
   }
   private static void requirePlain(File file) throws IOException {
     if (!file.getAbsoluteFile().equals(file.getCanonicalFile()))
-      throw new IOException("MRP 路径包含符号链接");
+      throw new IOException("O caminho MRP contém links simbólicos");
   }
   private static void ensureDirectory(File directory) throws IOException {
     requirePlain(directory);
-    if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("无法创建 MRP 私有目录");
+    if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Não foi possível criar o diretório privado do MRP");
   }
   private static void validateTree(File file, int depth) throws IOException {
     requirePlain(file);
-    if (depth > 64) throw new IOException("MRP 保存目录过深");
+    if (depth > 64) throw new IOException("Diretório de salvamento MRP muito profundo");
     if (file.isDirectory()) {
       File[] children = file.listFiles();
-      if (children == null) throw new IOException("无法读取 MRP 私有目录");
+      if (children == null) throw new IOException("Não foi possível ler o diretório privado do MRP");
       for (File child : children) validateTree(child, depth + 1);
-    } else if (!file.isFile()) throw new IOException("MRP 路径不是普通文件");
+    } else if (!file.isFile()) throw new IOException("O caminho MRP não é um arquivo comum");
   }
   private static void deleteTree(File file) throws IOException {
     requirePlain(file);
     if (file.isDirectory()) {
       File[] children = file.listFiles();
-      if (children == null) throw new IOException("无法读取 MRP 私有目录");
+      if (children == null) throw new IOException("Não foi possível ler o diretório privado do MRP");
       for (File child : children) deleteTree(child);
     }
-    if (file.exists() && !file.delete()) throw new IOException("无法删除 MRP 私有文件");
+    if (file.exists() && !file.delete()) throw new IOException("Não foi possível excluir arquivo privado MRP");
   }
   private static MessageDigest digest() {
     try { return MessageDigest.getInstance("SHA-256"); }
