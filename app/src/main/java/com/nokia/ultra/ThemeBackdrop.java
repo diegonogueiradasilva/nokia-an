@@ -91,15 +91,15 @@ final class ThemeBackdrop extends FrameLayout {
               options.inJustDecodeBounds = true;
               BitmapFactory.decodeFile(source.getAbsolutePath(), options);
               if (options.outWidth <= 0 || options.outHeight <= 0)
-                throw new IllegalArgumentException("图片无法解码");
+                throw new IllegalArgumentException("Não foi possível decodificar a imagem");
               options.inSampleSize = 1;
               while (Math.max(options.outWidth, options.outHeight) / options.inSampleSize > 1536)
                 options.inSampleSize *= 2;
               options.inJustDecodeBounds = false;
               loaded = BitmapFactory.decodeFile(source.getAbsolutePath(), options);
-              if (loaded == null) throw new IllegalArgumentException("图片格式不受支持");
+              if (loaded == null) throw new IllegalArgumentException("Formato de imagem não suportado");
             } catch (RuntimeException | OutOfMemoryError failure) {
-              error = "背景图片无法读取，请选择较小的 JPEG / PNG / WebP 图片。";
+              error = "Imagem de fundo ilegível, escolha uma imagem JPEG / PNG / WebP menor.";
             }
             Bitmap bitmap = loaded;
             String message = error;
@@ -189,7 +189,7 @@ final class ThemeBackdrop extends FrameLayout {
   private void failVideo() {
     failed = true;
     releaseVideo();
-    listener.onError("背景视频无法播放，请改选本机支持的 MP4 / H.264 视频，或恢复默认背景。");
+    listener.onError("O vídeo de fundo não pode ser reproduzido, escolha um vídeo MP4 / H.264 suportado pelo dispositivo ou restaure o fundo padrão.");
   }
 
   private void releaseVideo() {
