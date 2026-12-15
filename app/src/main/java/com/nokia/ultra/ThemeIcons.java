@@ -22,7 +22,7 @@ public final class ThemeIcons {
   public static final String DEEP_BLUE = "deep-blue";
   public static final String VIOLET = "violet";
   private static final String[] STYLE_KEYS = {CLASSIC, DEEP_BLUE, VIOLET};
-  private static final String[] DISPLAY_NAMES = {"经典原色", "冰蓝钢色", "紫晶铜色"};
+  private static final String[] DISPLAY_NAMES = {"Cores originais clássicas", "Aço azul gélido", "Cobre ametista"};
   private static final String TAG = "ThemeIcons";
   private static final Map<String, String> iconFiles = new HashMap<>();
   private static final Map<String, String> knownFiles = new HashMap<>();
@@ -58,7 +58,7 @@ public final class ThemeIcons {
   }
 
   /**
-   * Accepts a Chinese manifest key ("信息"), canonical slug ("messages"), or filename
+   * Accepts a Chinese manifest key ("Mensagens"), canonical slug ("messages"), or filename
    * ("messages.png"). Returns the requested style, then the untouched original, then null so the
    * caller can retain its existing glyph fallback. Unknown keys and paths never open arbitrary
    * assets. Cached bitmaps are shared: callers must not mutate or recycle them.
