@@ -36,30 +36,30 @@ final class PortableKeyMapping {
   private static final Map<String, List<Target>> TARGETS;
   static {
     List<Control> controls = new ArrayList<>();
-    control(controls, "UP", "方向上 ↑");
-    control(controls, "DOWN", "方向下 ↓");
-    control(controls, "LEFT", "方向左 ←");
-    control(controls, "RIGHT", "方向右 →");
-    control(controls, "OK", "确认 / OK");
-    control(controls, "SOFT_LEFT", "左软键");
-    control(controls, "SOFT_RIGHT", "右软键");
-    control(controls, "CALL", "拨号 / 接听键");
-    control(controls, "END", "挂机键（短按）");
-    control(controls, "CLEAR", "删除 / C 键");
-    control(controls, "MENU", "菜单键（短按）");
-    control(controls, "POWER", "电源键（短按）");
-    control(controls, "EDIT", "编辑 / 笔形键");
+    control(controls, "UP", "Direção cima ↑");
+    control(controls, "DOWN", "Direção baixo ↓");
+    control(controls, "LEFT", "Direção esquerda ←");
+    control(controls, "RIGHT", "Direção direita →");
+    control(controls, "OK", "OK / OK");
+    control(controls, "SOFT_LEFT", "Tecla de seleção esquerda");
+    control(controls, "SOFT_RIGHT", "Tecla de seleção direita");
+    control(controls, "CALL", "Tecla Discar / Atender");
+    control(controls, "END", "Tecla Desligar (pressionar brevemente)");
+    control(controls, "CLEAR", "Excluir / Tecla C");
+    control(controls, "MENU", "Tecla Menu (toque curto)");
+    control(controls, "POWER", "Tecla Liga/Desliga (toque curto)");
+    control(controls, "EDIT", "Editar / Tecla Lápis");
     for (char digit : "1234567890".toCharArray())
-      control(controls, String.valueOf(digit), "数字 " + digit);
-    control(controls, "*", "星号 *");
-    control(controls, "#", "井号 #");
-    control(controls, "CAMERA", "拍照键");
-    control(controls, "PROFILE", "情景模式键");
-    control(controls, "MEDIA", "音乐 / 播放键");
-    control(controls, "MEDIA_PREVIOUS", "上一曲键");
-    control(controls, "MEDIA_NEXT", "下一曲键");
-    control(controls, "VOLUME_UP", "音量 +");
-    control(controls, "VOLUME_DOWN", "音量 −");
+      control(controls, String.valueOf(digit), "Números " + digit);
+    control(controls, "*", "Asterisco *");
+    control(controls, "#", "Cerquilha #");
+    control(controls, "CAMERA", "Tecla da câmera");
+    control(controls, "PROFILE", "Tecla de perfil");
+    control(controls, "MEDIA", "Música / Tecla Play");
+    control(controls, "MEDIA_PREVIOUS", "Tecla Faixa Anterior");
+    control(controls, "MEDIA_NEXT", "Tecla Próxima Faixa");
+    control(controls, "VOLUME_UP", "Volume +");
+    control(controls, "VOLUME_DOWN", "Volume −");
     CONTROLS = Collections.unmodifiableList(controls);
 
     Map<String, List<Target>> platforms = new LinkedHashMap<>();
@@ -70,10 +70,10 @@ final class PortableKeyMapping {
     platforms.put("KOREAN", Collections.unmodifiableList(korean));
     for (String platform : new String[] {"FC", "SFC", "GB", "GBC", "GBA", "MD", "PCE"}) {
       List<Target> targets = specialTargets();
-      target(targets, "UP", "上 ↑", 4);
-      target(targets, "DOWN", "下 ↓", 5);
-      target(targets, "LEFT", "左 ←", 6);
-      target(targets, "RIGHT", "右 →", 7);
+      target(targets, "UP", "Cima ↑", 4);
+      target(targets, "DOWN", "Baixo ↓", 5);
+      target(targets, "LEFT", "← esquerdo", 6);
+      target(targets, "RIGHT", "Direita →", 7);
       if (platform.equals("MD")) {
         // Actual Genesis Plus GX descriptors: Y/A, B/B, A/C, L/X, X/Y, R/Z.
         target(targets, "A", "A", 1);
@@ -118,16 +118,16 @@ final class PortableKeyMapping {
     Map<String, Integer> bits = new LinkedHashMap<>();
     for (Target target : targets) if (target.bits != 0) bits.put(target.id, target.bits);
     if (platform.equals("MD")) {
-      combination(targets, bits, "A+B+C", "A + B + C 同时按下", "A", "B", "C");
-      combination(targets, bits, "X+Y+Z", "X + Y + Z 同时按下", "X", "Y", "Z");
+      combination(targets, bits, "A+B+C", "A + B + C pressionados juntos", "A", "B", "C");
+      combination(targets, bits, "X+Y+Z", "X + Y + Z pressionados juntos", "X", "Y", "Z");
     } else if (platform.equals("PCE")) {
-      combination(targets, bits, "I+II", "I + II 同时按下", "I", "II");
+      combination(targets, bits, "I+II", "I + II pressionados juntos", "I", "II");
     } else {
-      combination(targets, bits, "A+B", "A + B 同时按下", "A", "B");
+      combination(targets, bits, "A+B", "A + B pressionados juntos", "A", "B");
       if (platform.equals("SFC") || platform.equals("GBA"))
-        combination(targets, bits, "L+R", "L + R 同时按下", "L", "R");
+        combination(targets, bits, "L+R", "L + R pressionados juntos", "L", "R");
       if (platform.equals("SFC"))
-        combination(targets, bits, "X+Y", "X + Y 同时按下", "X", "Y");
+        combination(targets, bits, "X+Y", "X + Y pressionados juntos", "X", "Y");
     }
   }
 
@@ -148,8 +148,8 @@ final class PortableKeyMapping {
 
   private static List<Target> specialTargets() {
     List<Target> result = new ArrayList<>();
-    result.add(new Target("NONE", "不绑定", 0));
-    result.add(new Target("MENU", "游戏设置菜单", 0));
+    result.add(new Target("NONE", "Não vincular", 0));
+    result.add(new Target("MENU", "Menu de configurações do jogo", 0));
     return result;
   }
 
