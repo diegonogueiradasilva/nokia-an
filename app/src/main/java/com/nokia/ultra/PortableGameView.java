@@ -160,7 +160,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
       nativeAudioChunkFrames = 0;
     }
     setOpaque(true);
-    setContentDescription("掌机游戏画面；使用机身方向键、确认键和游戏按键操作");
+    setContentDescription("Tela de jogo portátil; use os direcionais, a tecla de confirmação e as teclas de jogo do dispositivo");
     setSurfaceTextureListener(this);
     rendererThread.start();
     renderer = new Handler(rendererThread.getLooper());
@@ -178,7 +178,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
       try {
         CORE_LEASE.acquire(); ownsCore = true;
         if (stopped) { cleanup(); return; }
-        if (!engine.load()) throw new IllegalStateException("核心拒绝加载此游戏；请检查格式与所需 BIOS");
+        if (!engine.load()) throw new IllegalStateException("O núcleo recusou carregar este jogo; verifique o formato e o BIOS necessário");
         loaded = true;
         engine.setSimulationSpeed(simulationSpeed);
         hz = engine.refreshRate();
@@ -269,7 +269,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
     releaseNativeAudioTrack();
     int minimum = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO,
         AudioFormat.ENCODING_PCM_16BIT);
-    if (minimum <= 0) throw new IllegalStateException("WIE 输出采样率不受支持: " + rate);
+    if (minimum <= 0) throw new IllegalStateException("Taxa de amostragem de saída WIE não suportada: " + rate);
     int bufferBytes = PortableAudioPumpPolicy.trackBufferBytes(minimum);
     if (android.os.Build.VERSION.SDK_INT >= 26) {
       android.media.AudioAttributes attributes = new android.media.AudioAttributes.Builder()
@@ -288,7 +288,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
     }
     if (nativeAudioTrack.getState() != AudioTrack.STATE_INITIALIZED) {
       releaseNativeAudioTrack();
-      throw new IllegalStateException("WIE 专用音频轨初始化失败");
+      throw new IllegalStateException("Falha na inicialização da faixa de áudio dedicada WIE");
     }
     nativeAudioRate = rate;
     nativeAudioFramesQueued = 0;
@@ -387,14 +387,14 @@ public final class PortableGameView extends TextureView implements TextureView.S
     if (rate == 0 || stopped) return;
     try {
       int minimum = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
-      if (minimum <= 0) throw new IllegalStateException("不支持的音频采样率 " + rate);
+      if (minimum <= 0) throw new IllegalStateException("Taxa de amostragem de áudio não suportada " + rate);
       audio = new AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_STEREO,
           AudioFormat.ENCODING_PCM_16BIT, Math.max(minimum * 2, rate / 20 * 4), AudioTrack.MODE_STREAM);
-      if (audio.getState() != AudioTrack.STATE_INITIALIZED) throw new IllegalStateException("音频输出初始化失败");
+      if (audio.getState() != AudioTrack.STATE_INITIALIZED) throw new IllegalStateException("Falha na inicialização da saída de áudio");
       if (!paused && sound && speed == 1) audio.play();
     } catch (RuntimeException failure) {
       if (audio != null) { audio.release(); audio = null; }
-      android.util.Log.w("PortableGame", "音频输出不可用；游戏继续运行", failure);
+      android.util.Log.w("PortableGame", "Saída de áudio indisponível; o jogo continua executando", failure);
     }
   }
 
@@ -475,7 +475,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
     emulation.post(() -> {
       boolean ok = false;
       try { if (loaded && !stopped) ok = engine.state(save, slot, path); }
-      catch (Throwable failure) { android.util.Log.w("PortableGame", "存档操作失败", failure); }
+      catch (Throwable failure) { android.util.Log.w("PortableGame", "Falha na operação de salvamento", failure); }
       final boolean result = ok; main.post(() -> listener.stateResult(result));
     });
   }
@@ -489,7 +489,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
           ok = action == DISK_QUERY || (action == DISK_INSERT ? engine.diskInserted(value != 0) : action == DISK_SIDE && engine.diskSide(value));
           count = engine.diskCount(); side = engine.diskSide(); inserted = engine.diskInserted();
         }
-      } catch (Throwable failure) { android.util.Log.w("PortableGame", "磁碟机操作失败", failure); }
+      } catch (Throwable failure) { android.util.Log.w("PortableGame", "Falha na operação do leitor de disco", failure); }
       final boolean done = ok, present = inserted; final int sides = count, selected = side;
       main.post(() -> callback.result(done, sides, selected, present));
     });
@@ -523,11 +523,11 @@ public final class PortableGameView extends TextureView implements TextureView.S
   }
   private void cleanup() {
     try { if (ownsCore) { try { if (loaded) engine.input(0); } finally { engine.close(); } } }
-    catch (Throwable failure) { android.util.Log.w("PortableGame", "关闭核心失败", failure); }
+    catch (Throwable failure) { android.util.Log.w("PortableGame", "Falha ao fechar o núcleo", failure); }
     finally {
       loaded = false;
       try { if (audio != null) audio.release(); }
-      catch (RuntimeException failure) { android.util.Log.w("PortableGame", "释放音频失败", failure); }
+      catch (RuntimeException failure) { android.util.Log.w("PortableGame", "Falha ao liberar áudio", failure); }
       audio = null; audioRate = 0;
       synchronized (mailbox) {
         if (picture != null && !picture.isRecycled()) picture.recycle();
@@ -677,7 +677,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
     }
 
     private IllegalStateException eglFailure(String operation) {
-      return new IllegalStateException("游戏画面 EGL " + operation + " failed: 0x"
+      return new IllegalStateException("Tela do jogo EGL " + operation + " failed: 0x"
           + Integer.toHexString(EGL14.eglGetError()));
     }
 
@@ -689,7 +689,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
             && window != EGL14.EGL_NO_SURFACE
             && EGL14.eglMakeCurrent(display, window, window, context)) releaseRenderer();
       } catch (Throwable failure) {
-        android.util.Log.w("PortableGame", "释放游戏 GL 资源失败", failure);
+        android.util.Log.w("PortableGame", "Falha ao liberar recursos GL do jogo", failure);
       } finally {
         if (display != EGL14.EGL_NO_DISPLAY) {
           EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
@@ -795,7 +795,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
           logFallback(processor.getFallbackReason());
           return;
         }
-        android.util.Log.w("PortableGame", "高清呈现 GL 错误 0x" + Integer.toHexString(error) + "；改用原生画面直接呈现");
+        android.util.Log.w("PortableGame", "Erro GL de renderização HD 0x" + Integer.toHexString(error) + "; usando renderização direta da tela nativa");
         deletePresentation(); // Keep the attempt key: do not retry a failing allocation every frame.
       }
       if (!requested.equals(directKey)) {
@@ -818,7 +818,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
       if (key.equals(presentationKey)) return presentationFramebuffer != 0;
       presentationKey = key;
       if ((long) textureWidth * upscale != size[0] || (long) textureHeight * upscale != size[1])
-        android.util.Log.w("PortableGame", "高清呈现 " + upscale + "× 超过 GPU/4MP 限制；实际 " + size[0] + "×" + size[1]);
+        android.util.Log.w("PortableGame", "Renderização HD " + upscale + "× excede limite de GPU/4MP; real " + size[0] + "×" + size[1]);
       if (presentationFramebuffer != 0 && presentationWidth == size[0] && presentationHeight == size[1]) return true;
       deletePresentation();
       // Isolate allocation errors from previous upload/filter calls.
@@ -843,11 +843,11 @@ public final class PortableGameView extends TextureView implements TextureView.S
       GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture);
       if (!ok) {
         deletePresentation();
-        android.util.Log.w("PortableGame", "高清呈现缓冲分配失败；改用原生画面直接呈现");
+        android.util.Log.w("PortableGame", "Falha na alocação do buffer de renderização HD; usando renderização direta da tela nativa");
         return false;
       }
       presentationWidth = size[0]; presentationHeight = size[1];
-      android.util.Log.i("PortableGame", "高清呈现 " + upscale + "×：原生 " + textureWidth + "×" + textureHeight
+      android.util.Log.i("PortableGame", "Renderização HD " + upscale + "×: Nativo " + textureWidth + "×" + textureHeight
           + " → SurfaceTexture " + presentationWidth + "×" + presentationHeight);
       return true;
     }
@@ -855,7 +855,7 @@ public final class PortableGameView extends TextureView implements TextureView.S
     private void logFallback(String reason) {
       if (!reason.equals(loggedFallback)) {
         loggedFallback = reason;
-        if (!reason.isEmpty()) android.util.Log.w("PortableGame", "滤镜降级：" + reason);
+        if (!reason.isEmpty()) android.util.Log.w("PortableGame", "Redução do filtro:" + reason);
       }
     }
 
