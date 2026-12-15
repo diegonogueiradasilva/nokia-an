@@ -52,7 +52,7 @@ final class MediaImportScanner {
       result.directories++;
       try {
         List<Item> children = source.children(parent);
-        if (children == null) throw new IllegalStateException("目录不可读");
+        if (children == null) throw new IllegalStateException("Diretório ilegível");
         for (Item child : children) {
           if (child.directory) {
             if (pending.size() < DIRECTORY_LIMIT) pending.addLast(child);
