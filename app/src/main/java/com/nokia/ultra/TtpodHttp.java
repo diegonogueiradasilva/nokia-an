@@ -24,17 +24,17 @@ final class TtpodHttp {
   }
   static long deadline(int millis) { return System.nanoTime() + millis * 1_000_000L; }
   private static int remaining(long deadline, int limit) throws InterruptedIOException {
-    if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("音乐请求已取消");
+    if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException("Solicitação de música cancelada");
     long millis=(deadline-System.nanoTime())/1_000_000L;
-    if(millis<=0) throw new InterruptedIOException("音乐源响应超时，请重试或切换音源");
+    if(millis<=0) throw new InterruptedIOException("Tempo limite de resposta da fonte de música; tente novamente ou mude a fonte");
     return (int)Math.min(millis,limit);
   }
   static HttpURLConnection openFollowing(String address, long deadline, Map<String,String> headers) throws IOException {
     URL url=new URL(address);
     for(int redirect=0;redirect<=5;redirect++) {
       remaining(deadline,10000);
-      if(!"http".equals(url.getProtocol()) && !"https".equals(url.getProtocol())) throw new IOException("音乐源仅支持 HTTP/HTTPS");
-      if(url.getUserInfo()!=null) throw new IOException("音乐源地址不能包含登录凭据");
+      if(!"http".equals(url.getProtocol()) && !"https".equals(url.getProtocol())) throw new IOException("Fonte de música suporta apenas HTTP/HTTPS");
+      if(url.getUserInfo()!=null) throw new IOException("O endereço da fonte de música não pode conter credenciais de login");
       HttpURLConnection connection=(HttpURLConnection)url.openConnection();
       connection.setInstanceFollowRedirects(false);
       connection.setConnectTimeout(remaining(deadline,12000));
@@ -47,14 +47,14 @@ final class TtpodHttp {
         int status=connection.getResponseCode();
         if(status>=300 && status<400) {
           String location=connection.getHeaderField("Location");
-          if(location==null || location.trim().isEmpty()) throw new IOException("音乐源重定向缺少地址");
+          if(location==null || location.trim().isEmpty()) throw new IOException("Redirecionamento da fonte de música sem endereço");
           url=new URL(url,location);continue;
         }
-        if(status<200 || status>=300) throw new IOException("音乐源 HTTP "+status);
+        if(status<200 || status>=300) throw new IOException("Fonte de música HTTP "+status);
         keep=true;return connection;
       } finally { if(!keep)connection.disconnect(); }
     }
-    throw new IOException("音乐源重定向过多");
+    throw new IOException("Muitos redirecionamentos na fonte de música");
   }
   static Response load(String address, boolean allowAudio, long deadline) throws IOException {
     return load(address,allowAudio,deadline,Collections.emptyMap());
@@ -71,20 +71,20 @@ final class TtpodHttp {
           if(read<0)break;
           count+=read;
         }
-        if(count==0) throw new IOException("音乐源返回空响应");
+        if(count==0) throw new IOException("A fonte de música retornou uma resposta vazia");
         boolean audio=TtpodSourcePolicy.audioHeader(prefix,count);
         if(audio) {
-          if(!allowAudio) throw new IOException("音乐源返回音频流，当前操作需要文本响应");
+          if(!allowAudio) throw new IOException("A fonte de música retornou um fluxo de áudio, mas a operação atual exige resposta em texto");
           return new Response(connection.getURL().toString(),mime,"",true);
         }
-        if(mime.startsWith("audio/")) throw new IOException("播放地址返回的内容不是有效音频");
+        if(mime.startsWith("audio/")) throw new IOException("O conteúdo retornado do endereço de reprodução não é um áudio válido");
         ByteArrayOutputStream out=new ByteArrayOutputStream();out.write(prefix,0,count);
         byte[] buffer=new byte[4096];int read;
         while(true) {
           connection.setReadTimeout(remaining(deadline,10000));
           read=in.read(buffer);
           if(read<0)break;
-          if(out.size()+read>MAX_TEXT_BYTES) throw new IOException("歌词或接口文本超过 1 MB");
+          if(out.size()+read>MAX_TEXT_BYTES) throw new IOException("A letra ou o texto da interface excede 1 MB");
           out.write(buffer,0,read);
         }
         return new Response(connection.getURL().toString(),mime,new String(out.toByteArray(),StandardCharsets.UTF_8),false);
@@ -99,7 +99,7 @@ final class TtpodHttp {
       String contentType=connection.getContentType();
       boolean stillOnMeting=finalUrl.contains("api.qijieya.cn/meting") || finalUrl.contains("type=url") || finalUrl.equals(address);
       if(!stillOnMeting || (contentType!=null && contentType.toLowerCase(Locale.ROOT).startsWith("audio/"))) return finalUrl;
-      throw new IOException("Meting 端点未返回有效音频直链");
+      throw new IOException("O endpoint Meting não retornou um link direto de áudio válido");
     } finally { connection.disconnect(); }
   }
   private TtpodHttp() {}
