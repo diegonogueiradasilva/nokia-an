@@ -186,8 +186,8 @@ public class HandsetModelTest {
       HandsetModel model = S60[i];
       assertEquals(radii[i], model.directionPadRadius(), 0f);
       assertTrue(model.usesEndAsPower());
-      assertTrue(model.powerHint().contains("1 秒"));
-      assertTrue(model.powerHint().contains("短按"));
+      assertTrue(model.powerHint().contains("1s"));
+      assertTrue(model.powerHint().contains("pressione brevemente"));
       float[] ok = model.keyBounds("OK", 0, 0);
       assertCornersHit(model, "OK", ok);
       for (String direction : DIRECTIONS) {
