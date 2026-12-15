@@ -146,7 +146,7 @@ public class GameGraphicsSettingsTest {
     assertEquals(4, restored.getUpscale(true));
     assertEquals(2, restored.getUpscale(false));
     assertEquals(2, GameGraphicsPolicy.filterScale(restored.getFilter(true)));
-    assertEquals("HQX 2× → 清晰锐化 → CRT 细栅格", GameGraphicsPolicy.filterLabel(restored.getFilter(true)));
+    assertEquals("HQX 2× → Nitidez clara → Grade fina CRT", GameGraphicsPolicy.filterLabel(restored.getFilter(true)));
     assertEquals(4, GameGraphicsPolicy.filterScale("hq2x+xbr4x"));
     assertNotEquals(GameGraphicsPolicy.filterLabel("sharp+linear"),
         GameGraphicsPolicy.filterLabel("linear+sharp"));
@@ -162,7 +162,7 @@ public class GameGraphicsSettingsTest {
     for (String preset : GameGraphicsPolicy.compositePresets()) {
       settings.setFilter(true, preset);
       assertEquals(preset, settings.getFilter(true));
-      assertTrue(GameGraphicsPolicy.filterDescription(preset).contains("层"));
+      assertTrue(GameGraphicsPolicy.filterDescription(preset).contains("camadas"));
     }
   }
 
