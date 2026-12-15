@@ -68,7 +68,7 @@ public final class QdShellView extends View {
   private final Bitmap wallpaper;
   private byte[] font;
   private Entry[] entries = new Entry[0];
-  private String time = "", date = "", operator = "", folderTitle = "功能表";
+  private String time = "", date = "", operator = "", folderTitle = "Menu";
   private int signalBars = -1, batteryBars = -1;
   private int touchTarget = -1;
   private String touchKey;
@@ -91,7 +91,7 @@ public final class QdShellView extends View {
     paint.setFilterBitmap(false);
     setFocusable(true);
     setFocusableInTouchMode(true);
-    setContentDescription("N-Gage QD，方向键选择功能，确认打开，菜单键切换待机和功能表");
+    setContentDescription("N-Gage QD, teclas direcionais para selecionar, confirme para abrir, tecla Menu alterna entre Tela inicial e Menu");
   }
 
   /** Snapshot a complete ordered catalogue. Empty/duplicate keys and null entries are ignored. */
@@ -124,7 +124,7 @@ public final class QdShellView extends View {
   }
 
   public void showStandby() { navigation.showStandby(); cancelTouch(); invalidate(); }
-  public void showMenu() { showFolder("功能表"); }
+  public void showMenu() { showFolder("Menu"); }
   /** Reuse the same S60v1 grid for a host-owned subfolder without changing routing. */
   public void showFolder(String title) {
     folderTitle = clean(title); navigation.showMenu(); cancelTouch(); invalidate();
@@ -191,7 +191,7 @@ public final class QdShellView extends View {
         (getHeight() - LOGICAL_HEIGHT * scale) / 2f);
     canvas.scale(scale, scale);
     if (navigation.menu) {
-      drawChrome(canvas, folderTitle, "选项", "退出");
+      drawChrome(canvas, folderTitle, "Opções", "Sair");
       drawGrid(canvas);
     } else drawStandby(canvas);
     canvas.restoreToCount(save);
@@ -226,7 +226,7 @@ public final class QdShellView extends View {
     canvas.drawBitmap(wallpaper, null, bounds, paint);
     border(canvas, 2, 59, 175, 192, 0xfff4edff);
     drawWordmark(canvas, 12, 120);
-    drawFooter(canvas, "名片夹", "信息", true);
+    drawFooter(canvas, "Contatos", "Mensagens", true);
   }
 
   private void drawStatusStrip(Canvas canvas, int top) {
@@ -273,7 +273,7 @@ public final class QdShellView extends View {
       if (!ARENA.equals(entry.key)) text(canvas, fitted(clean(entry.title), 55, 11),
           x + 29, y + 46, 11, INK, false, Paint.Align.CENTER);
     }
-    if (entries.length == 0) text(canvas, "无应用程序", 88, 119, 12, INK, false, Paint.Align.CENTER);
+    if (entries.length == 0) text(canvas, "Nenhum aplicativo", 88, 119, 12, INK, false, Paint.Align.CENTER);
     if (navigation.rowCount() > 3) {
       fill(canvas, 173, 46, 175, 189, 0xffb4a9c6);
       float height = 143f * 3 / navigation.rowCount();
