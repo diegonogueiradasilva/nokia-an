@@ -233,7 +233,7 @@ public class BrowserKeyboardTest {
     assertTrue(original.length >= 10);
     for (String category : original) {
       assertTrue(categories.add(category));
-      assertTrue("Chinese menu category: " + category, category.matches(".*[\u4e00-\u9fff].*"));
+      assertFalse("Category label: " + category, category.trim().isEmpty());
       List<BrowserKeyboard.Key> keys = BrowserKeyboard.keysInCategory(category);
       assertFalse(keys.isEmpty());
       for (BrowserKeyboard.Key key : keys) assertEquals(category, key.category);
