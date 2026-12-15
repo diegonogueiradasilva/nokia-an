@@ -19,7 +19,7 @@ public final class PhoneStorage {
   @SuppressWarnings("deprecation")
   public static File primaryRoot() throws IOException {
     File root = Environment.getExternalStorageDirectory();
-    if (root == null) throw new IOException("手机存储不可用");
+    if (root == null) throw new IOException("Armazenamento do celular indisponível");
     return SafeStoragePaths.normalizeUnder(root, root);
   }
 
@@ -36,7 +36,7 @@ public final class PhoneStorage {
 
   /** API 30+ only. The activity handles devices without an app-specific settings page. */
   public static Intent accessSettingsIntent(Context context) {
-    if (Build.VERSION.SDK_INT < 30) throw new IllegalStateException("旧版 Android 使用运行时存储授权");
+    if (Build.VERSION.SDK_INT < 30) throw new IllegalStateException("Versões antigas do Android usam permissão de armazenamento em tempo de execução");
     return new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
         Uri.parse("package:" + context.getPackageName()));
   }
