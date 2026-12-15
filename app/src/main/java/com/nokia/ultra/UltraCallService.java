@@ -56,26 +56,26 @@ public final class UltraCallService extends InCallService {
 
   static String number() {
     return active == null || active.getDetails().getHandle() == null
-        ? "未知号码"
+        ? "Número desconhecido"
         : active.getDetails().getHandle().getSchemeSpecificPart();
   }
 
   static String state() {
-    if (active == null) return "通话已结束";
+    if (active == null) return "Chamada encerrada";
     switch (active.getState()) {
       case Call.STATE_RINGING:
-        return "来电";
+        return "Chamada recebida";
       case Call.STATE_DIALING:
       case Call.STATE_CONNECTING:
-        return "正在呼叫";
+        return "Chamando";
       case Call.STATE_ACTIVE:
-        return "通话中";
+        return "Em chamada";
       case Call.STATE_HOLDING:
-        return "已保持";
+        return "Mantido";
       case Call.STATE_DISCONNECTED:
-        return "通话已结束";
+        return "Chamada encerrada";
       default:
-        return "正在连接";
+        return "Conectando";
     }
   }
 }
