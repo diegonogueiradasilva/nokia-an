@@ -291,7 +291,7 @@ public class MrpResourceImporterTest {
     Node failing = file("bad", "x");
     failing.nullOpen = true;
     RecordingSink sink = new RecordingSink();
-    assertIo("无法打开资源文件：nested/bad",
+    assertIo("Não foi possível abrir arquivo de recurso:nested/bad",
         () -> MrpResourceImporter.copy(dir("mythroad", dir("nested", failing)), sink));
     assertEquals(1, failing.opens);
     assertTrue(sink.attempted.isEmpty());
