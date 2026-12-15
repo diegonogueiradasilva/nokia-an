@@ -48,20 +48,20 @@ public final class ChineseLunarCalendar {
   };
 
   private static final String[] MONTH_NAMES = {
-      "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"
+      "Primeiro mês lunar", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "11º mês lunar", "Último mês lunar"
   };
   private static final String[] DAY_NAMES = {
-      "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
-      "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
-      "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+      "1º Lunar", "2º Lunar", "3º Lunar", "4º Lunar", "5º Lunar", "6º Lunar", "7º Lunar", "8º Lunar", "9º Lunar", "10º Lunar",
+      "11º Lunar", "12º Lunar", "13º Lunar", "14º Lunar", "15º Lunar", "16º Lunar", "17º Lunar", "18º Lunar", "19º Lunar", "20",
+      "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"
   };
-  private static final String[] DIGITS = {"〇", "一", "二", "三", "四", "五", "六", "七", "八", "九"};
+  private static final String[] DIGITS = {"〇", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
   private static final long START_UTC = utcMillis(1900, 1, 31);
   private static final int[] YEAR_DAYS = createYearDays();
   private static final long SUPPORTED_DAYS = sum(YEAR_DAYS);
   private static final String[] FESTIVALS = {
-      "1:1:春节", "1:15:元宵节", "5:5:端午节", "7:7:七夕", "7:15:中元节",
-      "8:15:中秋节", "9:9:重阳节", "12:8:腊八节", "12:23:小年"
+      "1:1:Ano Novo Chinês", "1:15:Festival das Lanternas", "5:5:Festival do Barco do Dragão", "7:7:Qixi", "7:15:Festival dos Fantasmas",
+      "8:15:Festival do Meio do Outono", "9:9:Festival Chongyang", "12:8:Laba", "12:23:Xiaonian"
   };
 
   private ChineseLunarCalendar() {}
@@ -164,8 +164,8 @@ public final class ChineseLunarCalendar {
       this.day = day;
       this.leap = leap;
       this.dayLabel = DAY_NAMES[day - 1];
-      this.fullText = "农历" + chineseYear(year) + "年" + (leap ? "闰" : "")
-          + MONTH_NAMES[month - 1] + dayLabel;
+      this.fullText = "Calendário lunar " + year + (leap ? " (mês bissexto) " : " ")
+          + MONTH_NAMES[month - 1] + " " + dayLabel;
       this.festival = festivalFor(month, day, leap, year);
     }
 
@@ -193,7 +193,7 @@ public final class ChineseLunarCalendar {
       int leapMonth = YEAR_INFO[year - FIRST_LUNAR_YEAR] & 0xf;
       boolean lastLunarMonth = month == 12 && (leap ? leapMonth == 12 : leapMonth != 12);
       if (lastLunarMonth && day == monthDays(YEAR_INFO[year - FIRST_LUNAR_YEAR], 12, leap)) {
-        return "除夕";
+        return "Véspera de Ano Novo Chinês";
       }
       return "";
     }
