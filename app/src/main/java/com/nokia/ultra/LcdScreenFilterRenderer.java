@@ -35,9 +35,9 @@ import android.graphics.Shader;
 public final class LcdScreenFilterRenderer {
   public static final int NO_CONTENT_LAYER = -1;
   private LcdScreenFilter filter = LcdScreenFilter.defaults();
-  private Paint solidPaint, gridPaint, scanlinePaint, vignettePaint, glarePaint, frostPaint, noisePaint;
+  private Paint solidPaint, gridPaint, scanlinePaint, vignettePaint, glarePaint, frostPaint, noisePaint, ntscPaint;
   private Paint glassTopPaint, glassBottomPaint, glassLeftPaint, glassRightPaint, contentPaint;
-  private Bitmap gridTile, scanlineTile, frostTile, noiseTile;
+  private Bitmap gridTile, scanlineTile, frostTile, noiseTile, ntscTile;
   private ColorMatrixColorFilter contentColorFilter;
   private LcdScreenFilter cachedFilter, cachedContentFilter;
   private int cachedWidth, cachedHeight, backlightColor, warmthColor;
@@ -103,6 +103,7 @@ public final class LcdScreenFilterRenderer {
       if (scanlineTile != null) canvas.drawRect(0, 0, width, height, scanlinePaint);
       if (frostTile != null) canvas.drawRect(0, 0, width, height, frostPaint);
       if (noiseTile != null) canvas.drawRect(0, 0, width, height, noisePaint);
+      if (ntscTile != null) canvas.drawRect(0, 0, width, height, ntscPaint);
       if (current.alpha(LcdScreenFilter.Control.VIGNETTE) != 0)
         canvas.drawRect(0, 0, width, height, vignettePaint);
       if (current.alpha(LcdScreenFilter.Control.GLARE) != 0)
@@ -126,6 +127,7 @@ public final class LcdScreenFilterRenderer {
       scanlinePaint = new Paint();
       frostPaint = new Paint();
       noisePaint = new Paint();
+      ntscPaint = new Paint();
       vignettePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
       glarePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
       glassTopPaint = new Paint(); glassBottomPaint = new Paint();
@@ -159,6 +161,13 @@ public final class LcdScreenFilterRenderer {
         for (int y = 0; y < size; y++)
           for (int x = 0; x < size; x++) pixels[y * size + x] = current.noiseArgb(x, y);
         noiseTile = tile(pixels, size, size, noisePaint);
+      }
+      if (current.alpha(LcdScreenFilter.Control.NTSC) != 0) {
+        int w = current.texturePeriod(), h = 2;
+        int[] pixels = new int[w * h];
+        for (int y = 0; y < h; y++)
+          for (int x = 0; x < w; x++) pixels[y * w + x] = current.ntscArgb(x, y);
+        ntscTile = tile(pixels, w, h, ntscPaint);
       }
       backlightColor = (current.alpha(LcdScreenFilter.Control.BACKLIGHT) << 24)
           | current.opticalRgb(0xfff9e8);
@@ -233,6 +242,7 @@ public final class LcdScreenFilterRenderer {
     if (scanlinePaint != null) scanlinePaint.setShader(null);
     if (frostPaint != null) frostPaint.setShader(null);
     if (noisePaint != null) noisePaint.setShader(null);
-    gridTile = scanlineTile = frostTile = noiseTile = null;
+    if (ntscPaint != null) ntscPaint.setShader(null);
+    gridTile = scanlineTile = frostTile = noiseTile = ntscTile = null;
   }
 }
