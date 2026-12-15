@@ -13,7 +13,7 @@ public final class MediaPresentationPolicy {
   }
 
   public String title() {
-    return videoMode ? "RealPlayer" : "天天动听";
+    return videoMode ? "RealPlayer" : "TTPod";
   }
 
   public String playbackModePreferenceKey() {
@@ -26,7 +26,7 @@ public final class MediaPresentationPolicy {
 
   public String modeLabel(PlaybackPolicy.Mode mode) {
     PlaybackPolicy.Mode selected = mode == null ? defaultPlaybackMode() : mode;
-    if (videoMode && selected == PlaybackPolicy.Mode.SINGLE_LOOP) return "单个循环";
+    if (videoMode && selected == PlaybackPolicy.Mode.SINGLE_LOOP) return "Repetir um";
     return selected.label();
   }
 
