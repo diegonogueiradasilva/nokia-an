@@ -51,19 +51,19 @@ final class LcdFilePicker {
     ArrayList<String> labels = new ArrayList<>();
     ArrayList<Runnable> actions = new ArrayList<>();
     for (MediaImportPicker.Root location : roots) {
-      labels.add(location.title + (location.shared && !PhoneStorage.isGranted(context) ? "（未授权）" : ""));
+      labels.add(location.title + (location.shared && !PhoneStorage.isGranted(context) ? " (não autorizado)" : ""));
       actions.add(() -> {
         if (location.shared && !PhoneStorage.isGranted(context)) {
-          showMessage("手机存储未授权", "请先在文件管理 → F: 手机存储授予访问权限。\n也可选择应用文件、模拟盘或已有授权目录。", this::open);
+          showMessage("Armazenamento do celular não autorizado", "Conceda permissão de acesso em Arquivos → F: Armazenamento do celular.\nVocê também pode escolher arquivos do app, disco emulado ou diretório já autorizado.", this::open);
           return;
         }
         root = location;
-        navigate(new DeviceServices.Row(location.title, "文件夹", location.key));
+        navigate(new DeviceServices.Row(location.title, "Pasta", location.key));
       });
     }
-    labels.add("取消");
+    labels.add("Cancelar");
     actions.add(this::close);
-    show("选择 " + extension.toUpperCase(Locale.ROOT) + " 文件", "选择存储位置", labels, actions, this::close);
+    show("Selecionar " + extension.toUpperCase(Locale.ROOT) + " Arquivo", "Selecionar local de armazenamento", labels, actions, this::close);
   }
 
   private void navigate(DeviceServices.Row directory) {
@@ -82,18 +82,18 @@ final class LcdFilePicker {
     DeviceServices.Row directory = parents.get(parents.size() - 1);
     MediaImportPicker.Root location = root;
     int request = ++generation;
-    showMessage("读取目录", directory.title, this::up);
+    showMessage("Lendo diretório", directory.title, this::up);
     worker.execute(() -> {
       try {
         checkAccess(location, directory.key);
         List<DeviceServices.Row> rows = directory.key.startsWith("content:")
             ? device.documents(directory.key) : device.files(localFile(location, directory.key));
-        if (!directory.key.startsWith("content:") && !localFile(location, directory.key).canRead()) throw new IOException("目录不可读取");
+        if (!directory.key.startsWith("content:") && !localFile(location, directory.key).canRead()) throw new IOException("Diretório não pode ser lido");
         ArrayList<DeviceServices.Row> entries = new ArrayList<>();
         for (DeviceServices.Row row : rows) {
           try {
             checkAccess(location, row.key);
-            if (row.detail.equals("文件夹") || matches(row.title, extension)) entries.add(row);
+            if (row.detail.equals("Pasta") || matches(row.title, extension)) entries.add(row);
           } catch (IOException | SecurityException denied) {
             // Skip inaccessible children and aliases outside the root.
           }
@@ -102,19 +102,19 @@ final class LcdFilePicker {
           if (!current(request)) return;
           ArrayList<String> labels = new ArrayList<>();
           ArrayList<Runnable> actions = new ArrayList<>();
-          labels.add("↑ 上一级"); actions.add(this::up);
+          labels.add("↑ Nível acima"); actions.add(this::up);
           for (DeviceServices.Row entry : entries) {
-            boolean folder = entry.detail.equals("文件夹");
+            boolean folder = entry.detail.equals("Pasta");
             labels.add((folder ? "▸ " : "") + entry.title);
             actions.add(() -> { if (folder) navigate(entry); else select(location, entry); });
           }
           if (entries.isEmpty()) {
-            labels.add("此目录没有匹配的文件"); actions.add(this::browse);
+            labels.add("Nenhum arquivo correspondente neste diretório"); actions.add(this::browse);
           }
-          show("选择文件", directory.title + (rows.size() >= 1000 ? "\n仅显示前 1000 项。" : ""), labels, actions, this::up);
+          show("Selecionar arquivo", directory.title + (rows.size() >= 1000 ? "\nExibindo apenas os primeiros 1000 itens." : ""), labels, actions, this::up);
         });
       } catch (Exception denied) {
-        handler.post(() -> { if (current(request)) showMessage("目录不可用", "无法读取目录，权限可能已撤销。\n" + directory.title, this::up); });
+        handler.post(() -> { if (current(request)) showMessage("Diretório indisponível", "Não foi possível ler o diretório, a permissão pode ter sido revogada.\n" + directory.title, this::up); });
       }
     });
   }
@@ -125,13 +125,13 @@ final class LcdFilePicker {
 
   private void select(MediaImportPicker.Root location, DeviceServices.Row entry) {
     int request = ++generation;
-    showMessage("打开文件", "正在检查 " + entry.title, this::up);
+    showMessage("Abrir arquivo", "Verificando " + entry.title, this::up);
     worker.execute(() -> {
       try {
         checkAccess(location, entry.key);
-        if (!matches(entry.title, extension)) throw new IOException("文件类型不匹配");
+        if (!matches(entry.title, extension)) throw new IOException("Tipo de arquivo não corresponde");
         try (InputStream input = device.open(entry.key)) {
-          if (input == null) throw new IOException("文件不可读取");
+          if (input == null) throw new IOException("O arquivo não pode ser lido");
         }
         handler.post(() -> {
           if (!current(request)) return;
@@ -140,7 +140,7 @@ final class LcdFilePicker {
           selection.onSelected(entry.title, entry.key);
         });
       } catch (Exception denied) {
-        handler.post(() -> { if (current(request)) showMessage("文件不可用", "文件不可读取或目录授权已撤销。", this::browse); });
+        handler.post(() -> { if (current(request)) showMessage("Arquivo indisponível", "O arquivo não pode ser lido ou a autorização do diretório foi revogada.", this::browse); });
       }
     });
   }
@@ -150,22 +150,22 @@ final class LcdFilePicker {
   }
 
   private void checkAccess(MediaImportPicker.Root location, String key) throws IOException {
-    if (location == null || (location.shared && !PhoneStorage.isGranted(context))) throw new IOException("手机存储未授权");
-    if (key.startsWith("content:") != location.key.startsWith("content:")) throw new IOException("存储类型不符");
+    if (location == null || (location.shared && !PhoneStorage.isGranted(context))) throw new IOException("Armazenamento do celular não autorizado");
+    if (key.startsWith("content:") != location.key.startsWith("content:")) throw new IOException("Tipo de armazenamento incompatível");
     if (!key.startsWith("content:")) { localFile(location, key); return; }
     Uri uri = Uri.parse(key), rootUri = Uri.parse(location.key);
     String tree = DocumentsContract.getTreeDocumentId(uri);
     if (!java.util.Objects.equals(uri.getAuthority(), rootUri.getAuthority())
-        || !tree.equals(DocumentsContract.getTreeDocumentId(rootUri))) throw new IOException("目录越界");
+        || !tree.equals(DocumentsContract.getTreeDocumentId(rootUri))) throw new IOException("Diretório fora dos limites");
     for (UriPermission grant : context.getContentResolver().getPersistedUriPermissions()) {
       if (grant.isReadPermission() && grant.getUri().equals(rootUri)) return;
     }
-    throw new IOException("目录授权已撤销");
+    throw new IOException("Autorização de diretório revogada");
   }
 
   private boolean current(int request) { return !closed && generation == request && host.isCurrent(); }
   private void showMessage(String title, String message, Runnable back) {
-    if (!closed && host.isCurrent()) host.show(title, message, new String[] {"返回"}, new Runnable[] {back}, back, this::invalidate);
+    if (!closed && host.isCurrent()) host.show(title, message, new String[] {"Voltar"}, new Runnable[] {back}, back, this::invalidate);
   }
   private void show(String title, String path, List<String> labels, List<Runnable> actions, Runnable back) {
     if (!closed && host.isCurrent()) host.show(title, path, labels.toArray(new String[0]), actions.toArray(new Runnable[0]), back, this::invalidate);
