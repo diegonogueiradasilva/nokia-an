@@ -19,27 +19,27 @@ public class ChineseLunarCalendarTest {
     assertEquals(2023, eve.year);
     assertEquals(12, eve.month);
     assertEquals(30, eve.day);
-    assertEquals("除夕", eve.festival);
+    assertEquals("Véspera de Ano Novo Chinês", eve.festival);
 
     ChineseLunarCalendar.LunarDate newYear = lunar(2024, 2, 10);
     assertEquals(2024, newYear.year);
     assertEquals(1, newYear.month);
     assertEquals(1, newYear.day);
     assertFalse(newYear.leap);
-    assertEquals("春节", newYear.festival);
-    assertEquals("初一", newYear.dayLabel);
-    assertEquals("农历二〇二四年正月初一", newYear.fullText);
+    assertEquals("Ano Novo Chinês", newYear.festival);
+    assertEquals("1º Lunar", newYear.dayLabel);
+    assertEquals("Calendário lunar 2024 Primeiro mês lunar 1º Lunar", newYear.fullText);
   }
 
   @Test
   public void festivalsUseLunarDatesAndExcludeLeapMonthDuplicates() {
-    assertEquals("元宵节", lunar(2024, 2, 24).festival);
-    assertEquals("端午节", lunar(2024, 6, 10).festival);
+    assertEquals("Festival das Lanternas", lunar(2024, 2, 24).festival);
+    assertEquals("Festival do Barco do Dragão", lunar(2024, 6, 10).festival);
     ChineseLunarCalendar.LunarDate midAutumn = lunar(2024, 9, 17);
     assertEquals(8, midAutumn.month);
     assertEquals(15, midAutumn.day);
-    assertEquals("中秋节", midAutumn.festival);
-    assertEquals("重阳节", lunar(2024, 10, 11).festival);
+    assertEquals("Festival do Meio do Outono", midAutumn.festival);
+    assertEquals("Festival Chongyang", lunar(2024, 10, 11).festival);
 
     ChineseLunarCalendar.LunarDate leapMidMonth = lunar(2023, 4, 5);
     assertEquals(2, leapMidMonth.month);
@@ -55,7 +55,7 @@ public class ChineseLunarCalendarTest {
     assertEquals(2, leapStart.month);
     assertEquals(1, leapStart.day);
     assertTrue(leapStart.leap);
-    assertEquals("农历二〇二三年闰二月初一", leapStart.fullText);
+    assertEquals("Calendário lunar 2023 (mês bissexto) Fevereiro 1º Lunar", leapStart.fullText);
 
     ChineseLunarCalendar.LunarDate regularStart = lunar(2023, 2, 20);
     assertEquals(2, regularStart.month);
