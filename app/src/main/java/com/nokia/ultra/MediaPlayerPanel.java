@@ -89,7 +89,7 @@ public final class MediaPlayerPanel extends FrameLayout
         Uri artworkUri,
         String artist,
         String album) {
-      this.title = clean(title, "未命名媒体");
+      this.title = clean(title, "Mídia sem nome");
       this.key = key == null ? "" : key;
       this.uri = uri;
       this.mime = clean(mime, "application/octet-stream");
@@ -155,7 +155,7 @@ public final class MediaPlayerPanel extends FrameLayout
   private final ExecutorService lyricWorker = Executors.newSingleThreadExecutor();
   private TextView lyricText;
   private List<TtpodLyrics.Line> lyricLines = Collections.emptyList();
-  private String lyricPlain = "", lyricStatus = "暂无歌词";
+  private String lyricPlain = "", lyricStatus = "Sem letra";
   private int lyricGeneration, lyricIndex = -2;
   private boolean fullscreen, videoLandscape;
   private TextView fullscreenButton, videoRestoreButton;
@@ -294,11 +294,11 @@ public final class MediaPlayerPanel extends FrameLayout
       audioArt = null;
       vinylView = null;
       coverView = null;
-      trackTitle = makeText("选择本地视频", 15, FG, Gravity.CENTER_VERTICAL | Gravity.LEFT, false);
+      trackTitle = makeText("Selecionar vídeo local", 15, FG, Gravity.CENTER_VERTICAL | Gravity.LEFT, false);
       trackTitle.setSingleLine(true);
-      trackDetail = makeText("本地视频", 11, MUTED_FG, Gravity.CENTER_VERTICAL | Gravity.RIGHT, false);
+      trackDetail = makeText("Vídeo local", 11, MUTED_FG, Gravity.CENTER_VERTICAL | Gravity.RIGHT, false);
       trackDetail.setSingleLine(true);
-      statusText = makeText("请从视频媒体库选择文件", 14, FG, Gravity.CENTER, false);
+      statusText = makeText("Selecione um arquivo da biblioteca de vídeos", 14, FG, Gravity.CENTER, false);
       statusText.setBackgroundColor(0xcc000000);
       FrameLayout.LayoutParams statusParams =
           new FrameLayout.LayoutParams(
@@ -328,8 +328,8 @@ public final class MediaPlayerPanel extends FrameLayout
     LinearLayout tabs = new LinearLayout(context);
     tabs.setGravity(Gravity.CENTER_VERTICAL);
     tabs.setBackground(roundRect(PANEL, 5));
-    TextView playingTab = tabLabel("正在播放", true);
-    TextView listTab = tabLabel("播放列表", false);
+    TextView playingTab = tabLabel("Reproduzindo", true);
+    TextView listTab = tabLabel("Lista de reprodução", false);
     tabs.addView(playingTab, new LinearLayout.LayoutParams(0, 26, 1));
     tabs.addView(listTab, new LinearLayout.LayoutParams(0, 26, 1));
     playingTab.setOnClickListener(v -> userAction(null));
@@ -367,9 +367,9 @@ public final class MediaPlayerPanel extends FrameLayout
     LinearLayout.LayoutParams coverParams = new LinearLayout.LayoutParams(128, 128);
     coverParams.gravity = Gravity.CENTER;
     audioArt.addView(coverView, coverParams);
-    trackTitle = makeText("选择本地音乐或视频", 18, FG, Gravity.CENTER, true);
+    trackTitle = makeText("Selecionar música ou vídeo local", 18, FG, Gravity.CENTER, true);
     trackTitle.setMaxLines(1);
-    trackDetail = makeText("本地音乐 · 天天动听", 13, MUTED_FG, Gravity.CENTER, false);
+    trackDetail = makeText("Música local · TTPod", 13, MUTED_FG, Gravity.CENTER, false);
     trackDetail.setMaxLines(1);
     LinearLayout.LayoutParams titleParams =
         new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 22);
@@ -382,7 +382,7 @@ public final class MediaPlayerPanel extends FrameLayout
         audioArt,
         new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-    statusText = makeText("请从本地媒体库选择文件", 14, ACCENT, Gravity.CENTER, false);
+    statusText = makeText("Selecione um arquivo da biblioteca de mídia local", 14, ACCENT, Gravity.CENTER, false);
     statusText.setBackground(roundRect(0xaa080b0e, 4));
     FrameLayout.LayoutParams statusParams =
         new FrameLayout.LayoutParams(
@@ -414,11 +414,11 @@ public final class MediaPlayerPanel extends FrameLayout
     LinearLayout transport = new LinearLayout(context);
     transport.setGravity(Gravity.CENTER);
     transport.addView(controlButton("−10", 14, () -> seekBy(-SEEK_STEP_MS)), weightedButton());
-    transport.addView(controlButton("上首", 13, this::previous), weightedButton());
-    toggleText = controlButton("播放", 14, this::toggle);
+    transport.addView(controlButton("Anterior", 13, this::previous), weightedButton());
+    toggleText = controlButton("Reproduzir", 14, this::toggle);
     toggleText.setTextColor(ACCENT);
     transport.addView(toggleText, weightedButton());
-    transport.addView(controlButton("下首", 13, this::next), weightedButton());
+    transport.addView(controlButton("Próxima", 13, this::next), weightedButton());
     transport.addView(controlButton("+10", 14, () -> seekBy(SEEK_STEP_MS)), weightedButton());
     LinearLayout.LayoutParams transportParams =
         new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 34);
@@ -432,18 +432,18 @@ public final class MediaPlayerPanel extends FrameLayout
     View optionSpacer = new View(context);
     options.addView(optionSpacer, new LinearLayout.LayoutParams(0, 1, 1));
     options.addView(
-        controlButton("音量−", 11, () -> adjustVolume(-0.1f)), new LinearLayout.LayoutParams(42, 25));
+        controlButton("Volume−", 11, () -> adjustVolume(-0.1f)), new LinearLayout.LayoutParams(42, 25));
     volumeText = makeText("100%", 11, MUTED_FG, Gravity.CENTER, false);
     options.addView(volumeText, new LinearLayout.LayoutParams(42, 25));
     options.addView(
-        controlButton("音量+", 11, () -> adjustVolume(0.1f)), new LinearLayout.LayoutParams(42, 25));
+        controlButton("Volume+", 11, () -> adjustVolume(0.1f)), new LinearLayout.LayoutParams(42, 25));
     column.addView(options, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 27));
 
     LinearLayout softKeys = new LinearLayout(context);
     softKeys.setGravity(Gravity.CENTER_VERTICAL);
     softKeys.setBackground(roundRect(0xff12202a, 4));
-    TextView open = tabLabel("打开文件", false);
-    TextView list = tabLabel("列表/目录", false);
+    TextView open = tabLabel("Abrir arquivo", false);
+    TextView list = tabLabel("Lista/Diretório", false);
     open.setOnClickListener(v -> userAction(() -> host.onOpenLibrary()));
     list.setOnClickListener(v -> userAction(() -> host.onOpenList()));
     softKeys.addView(open, new LinearLayout.LayoutParams(0, 27, 1));
@@ -491,7 +491,7 @@ public final class MediaPlayerPanel extends FrameLayout
     refreshLabels();
     refreshTimeAndCallback();
     if (state == State.ERROR && beforeState != State.ERROR) {
-      statusText.setText("播放失败\n" + service.error());
+      statusText.setText("Falha na reprodução\n" + service.error());
       try { host.onError(getCurrentTrack(), service.error()); } catch (RuntimeException ignored) {}
     }
   }
@@ -582,11 +582,11 @@ public final class MediaPlayerPanel extends FrameLayout
     LinearLayout transport = new LinearLayout(context);
     transport.setGravity(Gravity.CENTER);
     transport.addView(playerButton("−10s", 12, () -> seekBy(-SEEK_STEP_MS)), weightedButton());
-    transport.addView(playerButton("上个文件", 12, this::previous), weightedButton());
+    transport.addView(playerButton("Arquivo anterior", 12, this::previous), weightedButton());
     toggleText = playerButton("▶", 18, this::toggle);
-    toggleText.setContentDescription("播放");
+    toggleText.setContentDescription("Reproduzir");
     transport.addView(toggleText, weightedButton());
-    transport.addView(playerButton("下个文件", 12, this::next), weightedButton());
+    transport.addView(playerButton("Próximo arquivo", 12, this::next), weightedButton());
     transport.addView(playerButton("+10s", 12, () -> seekBy(SEEK_STEP_MS)), weightedButton());
     screen.addView(transport, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 34));
 
@@ -602,21 +602,21 @@ public final class MediaPlayerPanel extends FrameLayout
     playerButtons.add(modeText);
     options.addView(modeText, new LinearLayout.LayoutParams(0, 26, 1f));
     options.addView(
-        playerButton("音量−", 12, () -> adjustVolume(-0.1f)), new LinearLayout.LayoutParams(56, 26));
+        playerButton("Volume−", 12, () -> adjustVolume(-0.1f)), new LinearLayout.LayoutParams(56, 26));
     options.addView(volumeText, new LinearLayout.LayoutParams(44, 26));
     options.addView(
-        playerButton("音量+", 12, () -> adjustVolume(0.1f)), new LinearLayout.LayoutParams(56, 26));
+        playerButton("Volume+", 12, () -> adjustVolume(0.1f)), new LinearLayout.LayoutParams(56, 26));
     screen.addView(options, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 26));
 
     LinearLayout softKeys = new LinearLayout(context);
     softKeys.setBackgroundColor(0xff293a4b);
-    softKeys.addView(playerButton("选项", 13, () -> host.onOptions()), weightedButton());
-    softKeys.addView(playerButton("返回", 13, this::backFromPlayer), weightedButton());
-    fullscreenButton = playerButton("全屏", 13, () -> host.onToggleFullscreen());
+    softKeys.addView(playerButton("Opções", 13, () -> host.onOptions()), weightedButton());
+    softKeys.addView(playerButton("Voltar", 13, this::backFromPlayer), weightedButton());
+    fullscreenButton = playerButton("Tela cheia", 13, () -> host.onToggleFullscreen());
     softKeys.addView(fullscreenButton, weightedButton());
-    softKeys.addView(playerButton("横/竖屏", 13, () -> host.onToggleOrientation()), weightedButton());
+    softKeys.addView(playerButton("Horizontal/Vertical", 13, () -> host.onToggleOrientation()), weightedButton());
     screen.addView(softKeys, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 28));
-    videoRestoreButton = makeText("恢复窗口", 10, FG, Gravity.CENTER, false);
+    videoRestoreButton = makeText("Restaurar janela", 10, FG, Gravity.CENTER, false);
     videoRestoreButton.setMinWidth(0);
     videoRestoreButton.setMinHeight(0);
     videoRestoreButton.setMinimumWidth(0);
@@ -624,7 +624,7 @@ public final class MediaPlayerPanel extends FrameLayout
     videoRestoreButton.setSingleLine(true);
     videoRestoreButton.setPadding(4, 2, 4, 2);
     videoRestoreButton.setBackground(videoButtonBackground(false));
-    videoRestoreButton.setContentDescription("退出LCD全屏，恢复视频菜单");
+    videoRestoreButton.setContentDescription("Sair da tela cheia da LCD e restaurar menu de vídeo");
     videoRestoreButton.setOnClickListener(v -> userAction(this::backFromPlayer));
     videoRestoreButton.setVisibility(View.GONE);
     FrameLayout.LayoutParams restoreParams = new FrameLayout.LayoutParams(
@@ -656,7 +656,7 @@ public final class MediaPlayerPanel extends FrameLayout
         screen, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
     screen.addView(
-        TtpodUi.createStatusBar(context, "天天动听"),
+        TtpodUi.createStatusBar(context, "TTPod"),
         new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 34));
 
     detach(mediaViewport);
@@ -667,7 +667,7 @@ public final class MediaPlayerPanel extends FrameLayout
         new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f);
     viewportParams.topMargin = 2;
     viewportParams.bottomMargin = 1;
-    lyricText = makeText("选择歌曲后显示同步歌词", 16, TtpodUi.FG, Gravity.CENTER, false);
+    lyricText = makeText("Exibe letras sincronizadas após selecionar uma música", 16, TtpodUi.FG, Gravity.CENTER, false);
     lyricText.setPadding(8, 4, 8, 4);
     lyricText.setBackgroundColor(0xee102632);
     lyricText.setOnClickListener(v -> userAction(this::toggle));
@@ -726,13 +726,13 @@ public final class MediaPlayerPanel extends FrameLayout
     View optionGap = new View(context);
     options.addView(optionGap, new LinearLayout.LayoutParams(0, 1, 1f));
     TextView volumeDown = playerButton("−", 16, () -> adjustVolume(-0.1f));
-    volumeDown.setText("音量−");
+    volumeDown.setText("Volume−");
     volumeDown.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 11);
     options.addView(volumeDown, new LinearLayout.LayoutParams(54, 24));
     volumeText.setTextColor(TtpodUi.MUTED);
     options.addView(volumeText, new LinearLayout.LayoutParams(46, 24));
     TextView volumeUp = playerButton("+", 16, () -> adjustVolume(0.1f));
-    volumeUp.setText("音量+");
+    volumeUp.setText("Volume+");
     volumeUp.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 11);
     options.addView(volumeUp, new LinearLayout.LayoutParams(54, 24));
     LinearLayout.LayoutParams optionsParams =
@@ -743,8 +743,8 @@ public final class MediaPlayerPanel extends FrameLayout
     LinearLayout softKeys =
         TtpodUi.createSoftKeys(
             context,
-            "选项",
-            "返回",
+            "Opções",
+            "Voltar",
             () -> userAction(() -> host.onOptions()),
             () -> userAction(() -> host.onBack()));
     TextView optionsSoftKey = (TextView) softKeys.getChildAt(0);
@@ -1320,7 +1320,7 @@ public final class MediaPlayerPanel extends FrameLayout
         created.setAudioAttributes(attributes);
       }
       Uri uri = resolveUri(track);
-      if (uri == null) throw new IllegalArgumentException("媒体文件地址无效");
+      if (uri == null) throw new IllegalArgumentException("Endereço do arquivo de mídia inválido");
       created.setDataSource(context, uri);
       created.setOnPreparedListener(
           mp -> {
@@ -1557,7 +1557,7 @@ public final class MediaPlayerPanel extends FrameLayout
                           ? resolvedArtist
                           : (!empty(resolvedAlbum)
                               ? resolvedAlbum
-                              : (track.isVideo() ? "本地视频" : "本地音乐"));
+                              : (track.isVideo() ? "Vídeo local" : "Música local"));
                   trackDetail.setText(detail);
                   if (resolvedBitmap != null) {
                     coverView.setImageBitmap(resolvedBitmap);
@@ -1606,11 +1606,11 @@ public final class MediaPlayerPanel extends FrameLayout
   private void fail(Track track, int generation, Exception error) {
     if (generation != playerGeneration || destroyed) return;
     String message =
-        error == null || empty(error.getMessage()) ? "无法解码或读取此本地媒体文件" : error.getMessage();
+        error == null || empty(error.getMessage()) ? "Não foi possível decodificar ou ler este arquivo de mídia local" : error.getMessage();
     wantedPlaying = false;
     releasePlayer();
     setState(State.ERROR);
-    statusText.setText("播放失败\n" + message);
+    statusText.setText("Falha na reprodução\n" + message);
     try {
       host.onError(track, message);
     } catch (RuntimeException ignored) {
@@ -1632,7 +1632,7 @@ public final class MediaPlayerPanel extends FrameLayout
       }
     }
     statusText.setVisibility(fullscreen || state == State.PLAYING ? View.GONE : View.VISIBLE);
-    if (fullscreenButton != null) fullscreenButton.setText(fullscreen ? "恢复窗口" : "全屏");
+    if (fullscreenButton != null) fullscreenButton.setText(fullscreen ? "Restaurar janela" : "Tela cheia");
     if (fullscreen && videoRestoreButton != null) {
       videoRestoreButton.setVisibility(View.VISIBLE);
       main.postDelayed(hideVideoRestore, 3000);
@@ -1706,17 +1706,17 @@ public final class MediaPlayerPanel extends FrameLayout
     int token = ++lyricGeneration;
     lyricWorker.execute(() -> {
       try (InputStream input = context.getContentResolver().openInputStream(uri)) {
-        if (input == null) throw new java.io.IOException("无法读取歌词文件");
+        if (input == null) throw new java.io.IOException("Não foi possible ler o arquivo de letra");
         String text = TtpodMusicApi.readText(input);
-        if (text.trim().isEmpty()) throw new java.io.IOException("歌词文件为空");
+        if (text.trim().isEmpty()) throw new java.io.IOException("O arquivo de letra está vazio");
         main.post(() -> {
           if (destroyed || token != lyricGeneration || getCurrentTrack() != track) return;
           new TtpodPreferences(context).importedLyrics(track.key, text);
-          acceptLyrics(text, "已导入歌词");
+          acceptLyrics(text, "Letras importadas");
           showLyrics();
         });
       } catch (Exception error) {
-        main.post(() -> { if (!destroyed && token == lyricGeneration) { lyricLines = Collections.emptyList(); lyricPlain = ""; lyricStatus = "导入失败：" + TtpodMusicApi.message(error); lyricIndex = -2; showLyrics(); } });
+        main.post(() -> { if (!destroyed && token == lyricGeneration) { lyricLines = Collections.emptyList(); lyricPlain = ""; lyricStatus = "Falha ao importar:" + TtpodMusicApi.message(error); lyricIndex = -2; showLyrics(); } });
       }
     });
   }
@@ -1733,11 +1733,11 @@ public final class MediaPlayerPanel extends FrameLayout
   private void loadLyrics(Track track) {
     if (isVideoMode() || destroyed) return;
     int token = ++lyricGeneration;
-    lyricLines = Collections.emptyList(); lyricPlain = ""; lyricStatus = track == null ? "请选择歌曲" : "正在读取歌词…"; lyricIndex = -2;
+    lyricLines = Collections.emptyList(); lyricPlain = ""; lyricStatus = track == null ? "Selecione uma música" : "Lendo letra…"; lyricIndex = -2;
     updateLyrics(0);
     if (track == null) return;
     lyricWorker.execute(() -> {
-      String text = "", status = "暂无歌词 · 可导入同名 .lrc 文件";
+      String text = "", status = "Sem letra · Você pode importar um arquivo .lrc de mesmo nome";
       try {
         text = new TtpodPreferences(context).importedLyrics(track.key);
         if (text.isEmpty()) {
@@ -1750,7 +1750,7 @@ public final class MediaPlayerPanel extends FrameLayout
           }
         }
         if (text.isEmpty() && track.key.startsWith("online:")) text = new TtpodMusicApi(new TtpodPreferences(context)).lyrics(track.key);
-      } catch (Exception error) { status = "歌词读取失败：" + TtpodMusicApi.message(error) + " · 可导入本地歌词"; }
+      } catch (Exception error) { status = "Falha ao ler a letra:" + TtpodMusicApi.message(error) + " · Letras locais importáveis"; }
       String loaded = text, resultStatus = status;
       main.post(() -> { if (!destroyed && token == lyricGeneration && getCurrentTrack() == track) acceptLyrics(loaded, resultStatus); });
     });
@@ -1769,7 +1769,7 @@ public final class MediaPlayerPanel extends FrameLayout
     if (index == lyricIndex) return;
     lyricIndex = index;
     Track track = getCurrentTrack();
-    String heading = track == null ? "天天动听" : track.title;
+    String heading = track == null ? "TTPod" : track.title;
     if (lyricLines.isEmpty()) { lyricText.setText(heading + "\n\n" + (lyricPlain.isEmpty() ? lyricStatus : lyricPlain)); return; }
     android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder(heading + "\n\n");
     int center = Math.max(0, index), from = Math.max(0, center - 2), to = Math.min(lyricLines.size(), center + 3);
@@ -1798,9 +1798,9 @@ public final class MediaPlayerPanel extends FrameLayout
     if (track == null) {
       videoView.setVisibility(View.GONE);
       audioArt.setVisibility(View.VISIBLE);
-      trackTitle.setText("选择本地音乐或视频");
-      trackDetail.setText("本地音乐 · 天天动听");
-      statusText.setText("请从本地媒体库选择文件");
+      trackTitle.setText("Selecionar música ou vídeo local");
+      trackDetail.setText("Música local · TTPod");
+      statusText.setText("Selecione um arquivo da biblioteca de mídia local");
       statusText.setVisibility(View.VISIBLE);
       elapsedText.setText("0:00");
       durationText.setText("--:--");
@@ -1811,11 +1811,11 @@ public final class MediaPlayerPanel extends FrameLayout
       return;
     }
     trackTitle.setText(track.title);
-    trackDetail.setText(!empty(track.artist) ? track.artist : (track.isVideo() ? "本地视频" : "本地音乐"));
+    trackDetail.setText(!empty(track.artist) ? track.artist : (track.isVideo() ? "Vídeo local" : "Música local"));
     videoView.setVisibility(track.isVideo() ? View.VISIBLE : View.GONE);
     audioArt.setVisibility(track.isVideo() ? View.GONE : View.VISIBLE);
     statusText.setVisibility(View.VISIBLE);
-    statusText.setText("正在加载媒体…");
+    statusText.setText("Carregando mídia…");
     elapsedText.setText("0:00");
     durationText.setText("--:--");
     seekBar.setMax(0);
@@ -1827,9 +1827,9 @@ public final class MediaPlayerPanel extends FrameLayout
   private void renderVideoTrack() {
     Track track = getCurrentTrack();
     videoView.setVisibility(View.VISIBLE);
-    trackTitle.setText(track == null ? "选择本地视频" : track.title);
+    trackTitle.setText(track == null ? "Selecionar vídeo local" : track.title);
     trackDetail.setText(track == null ? "" : (queueIndex + 1) + "/" + queue.size());
-    statusText.setText(track == null ? "请从视频媒体库选择文件" : "正在加载视频…");
+    statusText.setText(track == null ? "Selecione um arquivo da biblioteca de vídeos" : "Carregando vídeo…");
     statusText.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
     elapsedText.setText("0:00");
     durationText.setText("--:--");
@@ -1837,23 +1837,23 @@ public final class MediaPlayerPanel extends FrameLayout
     seekBar.setProgress(0);
     seekBar.setSecondaryProgress(0);
     toggleText.setText("▶");
-    toggleText.setContentDescription("播放");
+    toggleText.setContentDescription("Reproduzir");
   }
 
   private void setState(State value) {
     state = value;
-    if (value == State.LOADING) statusText.setText(isVideoMode() ? "正在加载视频…" : "正在加载媒体…");
-    else if (value == State.BUFFERING) statusText.setText("正在缓冲…");
-    else if (value == State.ERROR) statusText.setText("播放失败");
-    else if (value == State.COMPLETED) statusText.setText("播放完成");
-    else if (value == State.PAUSED) statusText.setText("已暂停");
+    if (value == State.LOADING) statusText.setText(isVideoMode() ? "Carregando vídeo…" : "Carregando mídia…");
+    else if (value == State.BUFFERING) statusText.setText("Carregando buffer…");
+    else if (value == State.ERROR) statusText.setText("Falha na reprodução");
+    else if (value == State.COMPLETED) statusText.setText("Reprodução concluída");
+    else if (value == State.PAUSED) statusText.setText("Pausado");
     else if (value == State.PLAYING) statusText.setText("");
     statusText.setVisibility(isVideoMode() && fullscreen || value == State.PLAYING
         ? View.GONE : View.VISIBLE);
     toggleText.setText(value == State.PLAYING || value == State.BUFFERING ? "Ⅱ" : "▶");
     if (isVideoMode())
       toggleText.setContentDescription(
-          value == State.PLAYING || value == State.BUFFERING ? "暂停" : "播放");
+          value == State.PLAYING || value == State.BUFFERING ? "Pausar" : "Reproduzir");
     if (vinylView != null) vinylView.setPlaying(value == State.PLAYING || value == State.BUFFERING);
     if (value == State.PLAYING || value == State.BUFFERING) startTicker();
     notifyState();
@@ -1887,7 +1887,7 @@ public final class MediaPlayerPanel extends FrameLayout
 
   private void refreshLabels() {
     if (modeText != null) modeText.setText(getModeLabel());
-    if (volumeText != null) volumeText.setText(muted ? "静音" : Math.round(volume * 100) + "%");
+    if (volumeText != null) volumeText.setText(muted ? "Silencioso" : Math.round(volume * 100) + "%");
   }
 
   private void adjustVolume(float delta) {
