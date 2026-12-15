@@ -17,7 +17,7 @@ public class MrpPresentationPolicyTest {
       assertEquals(240 * scale, choice.width);
       assertEquals(320 * scale, choice.height);
       assertTrue((long) choice.width * choice.height <= 1_228_800L);
-      assertTrue(choice.description().contains("不增加游戏原生细节"));
+      assertTrue(choice.description().contains("sem aumentar detalhes nativos do jogo"));
       assertTrue(choice.description().contains(choice.width + "×" + choice.height));
     }
   }
