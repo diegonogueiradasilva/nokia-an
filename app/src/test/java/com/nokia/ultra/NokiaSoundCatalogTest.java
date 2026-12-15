@@ -28,8 +28,8 @@ public class NokiaSoundCatalogTest {
       }
       if (!NokiaSoundCatalog.SYNTHETIC.equals(scheme.id)) {
         assertTrue(scheme.sample(NokiaSoundCatalog.Cue.KEY).fallback);
-        assertTrue(scheme.sample(NokiaSoundCatalog.Cue.KEY).mappingNote.contains("非原机按键音"));
-        assertTrue(scheme.rights.contains("专有"));
+        assertTrue(scheme.sample(NokiaSoundCatalog.Cue.KEY).mappingNote.contains("não o som original"));
+        assertTrue(scheme.rights.contains("proprietário"));
       }
     }
     assertEquals(9, originalAssets.size());
@@ -46,7 +46,7 @@ public class NokiaSoundCatalogTest {
     assertTrue(scheme.imported);
     for (NokiaSoundCatalog.Cue cue : NokiaSoundCatalog.Cue.values()) {
       assertFalse(scheme.sample(cue).originalFirmwareAudio);
-      assertTrue(scheme.sample(cue).mappingNote.contains("未经应用鉴定"));
+      assertTrue(scheme.sample(cue).mappingNote.contains("origem não verificada pelo app"));
     }
     assertFalse(NokiaSoundCatalog.isSafeImportedId("../../secret"));
     assertFalse(NokiaSoundCatalog.isSafeImportedId("local-"));
@@ -125,7 +125,7 @@ public class NokiaSoundCatalogTest {
     put32(bytes, 4, bytes.length - 8);
     assertEquals(2, NokiaWave.parse(bytes).channels);
     assertEquals("title test", NokiaWave.safeLabel("\n title\ttest \r"));
-    assertEquals("本地音效", NokiaWave.safeLabel("\n\t"));
+    assertEquals("Efeito sonoro local", NokiaWave.safeLabel("\n\t"));
     assertEquals(80, NokiaWave.safeLabel(new String(new char[200]).replace('\0', 'x')).length());
   }
 
