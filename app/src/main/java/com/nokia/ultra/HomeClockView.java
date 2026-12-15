@@ -34,7 +34,7 @@ public final class HomeClockView extends View {
     this.style = normalizeStyle(style);
     this.foreground = foreground;
     this.accent = accent;
-    setContentDescription("主页时钟");
+    setContentDescription("Relógio da tela inicial");
     setWillNotDraw(false);
   }
 
@@ -160,8 +160,8 @@ public final class HomeClockView extends View {
   private static String normalizeStyle(String style) {
     if (style == null) return STYLE_DIGITAL;
     String value = style.trim().toLowerCase(Locale.ROOT);
-    if ("模拟".equals(value) || "analog".equals(value)) return STYLE_ANALOG;
-    if ("混合".equals(value) || "classic".equals(value) || "hybrid".equals(value)) return STYLE_HYBRID;
+    if ("Simular".equals(value) || "analog".equals(value)) return STYLE_ANALOG;
+    if ("Misto".equals(value) || "classic".equals(value) || "hybrid".equals(value)) return STYLE_HYBRID;
     return STYLE_DIGITAL;
   }
 }
