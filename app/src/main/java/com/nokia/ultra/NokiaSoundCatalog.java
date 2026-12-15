@@ -18,7 +18,7 @@ public final class NokiaSoundCatalog {
   public static final String SYNTHETIC = "synthetic-v1";
   public static final String DEFAULT_SCHEME = "5320-system";
   public static final String COVERAGE_NOTICE =
-      "已核实 Nokia 5320 的 9 个短操作音；不覆盖所有 Nokia 型号。未找到独立原版按键 WAV，按键映射为明确标注的场景复用。可导入自己有权使用的短 WAV 扩充。";
+      "Verificados 9 sons curtos de operação do Nokia 5320; não cobre todos os modelos Nokia. Não foi encontrado WAV original independente de tecla, o mapeamento de teclas reutiliza cenários claramente rotulados. É possível importar arquivos WAV curtos autorizados para expansão.";
 
   public static final class Sample {
     public final String assetPath;
@@ -91,11 +91,11 @@ public final class NokiaSoundCatalog {
   }
 
   private static final String FIRMWARE_SOURCE =
-      "项目既有 Nokia 5320 RM-409 固件 assets/presets/nokia-5320.zip.000…003；"
+      "Firmware existente Nokia 5320 RM-409 do projeto em assets/presets/nokia-5320.zip.000…003;"
           + "SHA-256 e32aa3a1b630d9206ed04b1127145f5e9b085d55dc22930f93f520ee061f78e9；"
-          + "原路径 z:/system/sounds/digital/；详见 sounds/nokia-5320/provenance.json";
+          + "Caminho original z:/system/sounds/digital/; veja detalhes em sounds/nokia-5320/provenance.json";
   private static final String FIRMWARE_RIGHTS =
-      "Nokia 专有固件音频；仅从用户项目既有固件提取，未声称开放授权或获得新增再分发许可。分发 APK 前需核实固件/音频权利。";
+      "Áudio de firmware proprietário Nokia; extraído apenas de firmwares existentes no projeto do usuário, sem reivindicação de licença aberta ou permissão de redistribuição. Verifique os direitos de firmware/áudio antes de distribuir o APK.";
   private static final List<Scheme> BUILT_INS = createBuiltIns();
 
   private NokiaSoundCatalog() {}
@@ -121,9 +121,9 @@ public final class NokiaSoundCatalog {
       map.put(
           cue,
           new Sample(
-              null, title, "用户本地音频", false, true, "用户导入的同一短音用于 " + cue + "；来源未经应用鉴定，不声称 Nokia 原音"));
+              null, title, "Áudio local do usuário", false, true, "O mesmo som curto importado pelo usuário é usado para " + cue + "; origem não verificada pelo app, não alegado som original Nokia"));
     return new Scheme(
-        id, title, "本地导入 · 同一 WAV 映射五类操作", "用户选择的本地 PCM16 WAV", rightsNote, true, map);
+        id, title, "Importação local · Mesmo WAV mapeado para 5 tipos de operações", "WAV PCM16 local selecionado pelo usuário", rightsNote, true, map);
   }
 
   private static Sample original(String file, String title, boolean repurposed, String note) {
@@ -134,35 +134,35 @@ public final class NokiaSoundCatalog {
     List<Scheme> schemes = new ArrayList<>();
     EnumMap<Cue, Sample> system = new EnumMap<>(Cue.class);
     system.put(
-        Cue.KEY, original("basic_tone", "5320 基本提示音", true, "未找到独立按键音；复用原始 basic_tone，非原机按键音"));
+        Cue.KEY, original("basic_tone", "5320 Tom de alerta básico", true, "Tom de tecla independente não encontrado; usando basic_tone original, não o som original"));
     system.put(
-        Cue.MOVE, original("basic_tone", "5320 基本提示音", true, "导航场景复用原始 basic_tone，非已证实原机导航映射"));
+        Cue.MOVE, original("basic_tone", "5320 Tom de alerta básico", true, "A cena de navegação reusa o basic_tone original, não um mapeamento de navegação original verificado"));
     system.put(
-        Cue.CONFIRM, original("namediallerconfirmtone", "5320 语音确认", true, "确认场景复用原始语音拨号确认音"));
-    system.put(Cue.BACK, original("stopping_tone", "5320 停止提示", true, "返回场景复用原始 stopping_tone"));
-    system.put(Cue.ERROR, original("error_tone", "5320 错误提示", false, "原始 error_tone；错误提示用途，未合成"));
+        Cue.CONFIRM, original("namediallerconfirmtone", "5320 Confirmação de voz", true, "Confirmar reutilização do som original de confirmação de discagem por voz no cenário"));
+    system.put(Cue.BACK, original("stopping_tone", "5320 Aviso de parada", true, "Cenário de retorno reusa stopping_tone original"));
+    system.put(Cue.ERROR, original("error_tone", "5320 Aviso de erro", false, "error_tone original; para aviso de erro, não sintetizado"));
     schemes.add(
         new Scheme(
             DEFAULT_SCHEME,
-            "Nokia 5320 · 系统原音",
-            "系统提示原音组合，部分场景复用已明确标注。",
+            "Nokia 5320 · Som original do sistema",
+            "Combinação de sons originais do sistema; a reutilização em cenários específicos é claramente indicada.",
             FIRMWARE_SOURCE,
             FIRMWARE_RIGHTS,
             false,
             system));
 
     EnumMap<Cue, Sample> camera = new EnumMap<>(Cue.class);
-    camera.put(Cue.KEY, original("camcorderstart", "5320 相机启动", true, "未找到独立按键音；复用原始相机启动音，非原机按键音"));
-    camera.put(Cue.MOVE, original("camcorderstart", "5320 相机启动", true, "导航场景复用原始相机启动音"));
-    camera.put(Cue.CONFIRM, original("camcordercapture", "5320 相机快门", true, "确认场景复用原始相机快门音"));
-    camera.put(Cue.BACK, original("camcorderstop", "5320 相机停止", true, "返回场景复用原始相机停止音"));
+    camera.put(Cue.KEY, original("camcorderstart", "5320 Início de câmera", true, "Tom de tecla independente não encontrado; usando som de início de câmera original, não o som original"));
+    camera.put(Cue.MOVE, original("camcorderstart", "5320 Início de câmera", true, "A cena de navegação reusa o som de inicialização de câmera original"));
+    camera.put(Cue.CONFIRM, original("camcordercapture", "5320 Obturador de câmera", true, "Confirmar reutilização do som original do obturador da câmera no cenário"));
+    camera.put(Cue.BACK, original("camcorderstop", "5320 Parada de câmera", true, "Cenário de retorno reusa som de parada de câmera original"));
     camera.put(
-        Cue.ERROR, original("error_tone", "5320 错误提示", true, "相机方案缺少错误专用音；回退到5320系统原始 error_tone"));
+        Cue.ERROR, original("error_tone", "5320 Aviso de erro", true, "O esquema da câmera carece de som de erro dedicado; revertendo para o error_tone original do sistema 5320"));
     schemes.add(
         new Scheme(
             "5320-camera",
-            "Nokia 5320 · 相机原音",
-            "相机启动/快门/停止原音；PCM8 音仅无损展开为 PCM16。",
+            "Nokia 5320 · Som original da câmera",
+            "Som original de início/obturador/parada da câmera; áudio PCM8 apenas expandido sem perdas para PCM16.",
             FIRMWARE_SOURCE,
             FIRMWARE_RIGHTS,
             false,
@@ -170,22 +170,22 @@ public final class NokiaSoundCatalog {
 
     EnumMap<Cue, Sample> voice = new EnumMap<>(Cue.class);
     voice.put(
-        Cue.KEY, original("namediallerconfirmtone", "5320 语音确认", true, "未找到独立按键音；复用语音确认音，非原机按键音"));
-    voice.put(Cue.MOVE, original("namediallerstarttone", "5320 语音启动", true, "导航场景复用原始语音拨号启动音"));
+        Cue.KEY, original("namediallerconfirmtone", "5320 Confirmação de voz", true, "Tom de tecla independente não encontrado; usando som de confirmação de voz original, não o som original"));
+    voice.put(Cue.MOVE, original("namediallerstarttone", "5320 Início de voz", true, "A cena de navegação reusa o som de discagem por voz original"));
     voice.put(
-        Cue.CONFIRM, original("namediallerconfirmtone", "5320 语音确认", true, "确认场景复用原始语音拨号确认音"));
+        Cue.CONFIRM, original("namediallerconfirmtone", "5320 Confirmação de voz", true, "Confirmar reutilização do som original de confirmação de discagem por voz no cenário"));
     voice.put(
         Cue.BACK,
-        original("stopping_tone", "5320 停止提示", true, "语音方案缺少返回专用音；回退到5320系统 stopping_tone"));
+        original("stopping_tone", "5320 Aviso de parada", true, "Esquema de voz sem som de voltar dedicado; fallback para stopping_tone do sistema 5320"));
     voice.put(
         Cue.ERROR,
         original(
-            "camcorderjavacapture", "5320 Java 相机快门", true, "语音方案缺少错误专用音；复用原始 Java 相机快门，非原机错误映射"));
+            "camcorderjavacapture", "5320 Obturador de câmera Java", true, "Esquema de voz sem som de erro dedicado; reusando obturador da câmera Java original, não mapeamento de erro original"));
     schemes.add(
         new Scheme(
             "5320-voice",
-            "Nokia 5320 · 语音原音",
-            "语音启动/确认原音；缺失场景使用明示的5320原音回退。",
+            "Nokia 5320 · Som original da voz",
+            "Som original de ativação/confirmação de voz; fallback para som original do 5320 quando ausente.",
             FIRMWARE_SOURCE,
             FIRMWARE_RIGHTS,
             false,
@@ -198,18 +198,18 @@ public final class NokiaSoundCatalog {
           cue,
           new Sample(
               "sounds/" + files[cue.ordinal()] + ".wav",
-              "原创合成 " + cue,
-              "项目自合成",
+              "Sintetizado original " + cue,
+              "Sintetizado pelo próprio projeto",
               false,
               false,
-              "原创程序合成，非 Nokia 原版录音"));
+              "Sintetizado via código original, gravação não original Nokia"));
     schemes.add(
         new Scheme(
             SYNTHETIC,
-            "原创复古合成 · 非 Nokia 原音",
-            "保留原有合成音效作为独立方案。",
+            "Sintetizado retrô original · Som não original Nokia",
+            "Manter efeitos sonoros sintetizados originais como esquema independente.",
             "tools/generate-nokia-sounds.py",
-            "项目原创程序合成；不含 Nokia 设备采样。",
+            "Sintetizado por programa original do projeto; não contém amostras de dispositivos Nokia.",
             false,
             synthetic));
     return Collections.unmodifiableList(schemes);
