@@ -47,6 +47,6 @@ public final class JavaResolutionPolicy {
   }
 
   private static IllegalArgumentException invalidDimension() {
-    return new IllegalArgumentException("请输入 64..1280 的整数。");
+    return new IllegalArgumentException("Digite um número inteiro de 64..1280.");
   }
 }
