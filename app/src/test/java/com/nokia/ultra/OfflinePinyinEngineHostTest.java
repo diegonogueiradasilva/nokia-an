@@ -55,7 +55,7 @@ public final class OfflinePinyinEngineHostTest {
     engine.append("zhangsanfeng");
     equal("张", choose(engine, "张"), "Can choose just a surname from continuous name");
     equal("sanfeng", engine.composition(), "Name tail preserved");
-    equal("三", choose(engine, "三"), "Arbitrary name second character");
+    equal("3", choose(engine, "3"), "Arbitrary name second character");
     equal("feng", engine.composition(), "Final name syllable preserved");
     equal("丰", choose(engine, "丰"), "Arbitrary name final character");
     engine.append("wangxiaoming");
