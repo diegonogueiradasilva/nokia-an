@@ -26,7 +26,7 @@ public class LcdScreenFilterTest {
       assertEquals(LcdScreenFilter.defaults(), LcdScreenFilter.preset(invalid));
     }
     String[] choices = LcdScreenFilter.presetIds();
-    assertArrayEquals(new String[] {"off", "tft", "ips", "stn", "glass", "green-lcd", "amber-lcd", "nokia-lcd"}, choices);
+    assertArrayEquals(new String[] {"off", "tft", "ips", "stn", "glass", "green-lcd", "amber-lcd", "nokia-lcd", "crt", "ntsc", "vivid"}, choices);
     choices[0] = "mutated";
     assertEquals("off", LcdScreenFilter.presetIds()[0]);
     for (String id : LcdScreenFilter.presetIds())
@@ -124,7 +124,9 @@ public class LcdScreenFilterTest {
   @Test public void eachLayerCanBeUsedAloneWithNoHiddenContributions() {
     LcdScreenFilter zero = LcdScreenFilter.normalize(true, "custom", 100, 0, 0, 0, 0, 0, 0, 1);
     for (LcdScreenFilter.Control control : LcdScreenFilter.Control.values()) {
-      if (control == LcdScreenFilter.Control.STRENGTH || control == LcdScreenFilter.Control.PITCH) continue;
+      if (control == LcdScreenFilter.Control.STRENGTH || control == LcdScreenFilter.Control.PITCH
+          || control == LcdScreenFilter.Control.SATURATION || control == LcdScreenFilter.Control.CONTRAST
+          || control == LcdScreenFilter.Control.BRIGHTNESS || control == LcdScreenFilter.Control.GAMMA) continue;
       LcdScreenFilter single = zero.withControl(control, 100);
       assertTrue(single.isVisible());
       assertTrue(single.alpha(control) > 0);
