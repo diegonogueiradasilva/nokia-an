@@ -90,7 +90,7 @@ final class MrpPresentationView extends FrameLayout {
             requestRetainedFrame();
           }
           @Override public void onRenderError(String message) {
-            fallbackReason = message == null ? "复合滤镜暂不可用" : message.replace("SIS", "MRP");
+            fallbackReason = message == null ? "Filtro composto indisponível no momento" : message.replace("SIS", "MRP");
           }
           @Override public void onRenderFatal(String message) {
             if (released || plainFallback) return;
@@ -131,8 +131,8 @@ final class MrpPresentationView extends FrameLayout {
   }
 
   String getGraphicsStatus() {
-    if (plainFallback) return "游戏逻辑240×320；请求呈现缓冲" + policy.width + "×"
-        + policy.height + "；实际兼容画面240×320，nearest；不增加游戏原生细节；" + fallbackReason;
+    if (plainFallback) return "Lógica do jogo 240×320; solicitar buffer de renderização" + policy.width + "×"
+        + policy.height + "; tela de compatibilidade real 240×320, nearest; não aumenta detalhes nativos do jogo;" + fallbackReason;
     return policy.description() + "；" + graphics.getGraphicsStatus();
   }
 
