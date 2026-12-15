@@ -41,7 +41,7 @@ final class PortableGamesPage extends FrameLayout {
     void requestPhoneStorage();
     void requestDirectory();
   }
-  private static final String[] SYSTEMS = {"全部", "FC", "SFC", "GB", "GBC", "GBA", "MD", "PCE"};
+  private static final String[] SYSTEMS = {"Tudo", "FC", "SFC", "GB", "GBC", "GBA", "MD", "PCE"};
   private final Activity activity;
   private final DeviceServices device;
   private final Host host;
@@ -61,7 +61,7 @@ final class PortableGamesPage extends FrameLayout {
   private PortableGameStore.Entry current;
   private PortableKeyMapping mapping;
   private Runnable backAction, redraw;
-  private String system = "全部", pageKind = "library";
+  private String system = "Tudo", pageKind = "library";
   private boolean active, destroyed, busy, playing, overlayPaused;
   private int index, columns = 1, gridStart, slot, revision, statePage = -1;
   private long session;
@@ -85,12 +85,12 @@ final class PortableGamesPage extends FrameLayout {
     setBackgroundColor(Color.BLACK); setClipChildren(true); setClipToPadding(true);
     viewport = new FrameLayout(activity); addView(viewport, new LayoutParams(-1, -1));
     pages = new FrameLayout(activity); addView(pages, new LayoutParams(-1, -1));
-    setContentDescription(title() + "，所有页面位于机身 LCD，机身键盘控制");
+    setContentDescription(title() + ", todas as páginas na LCD do aparelho, controladas pelo teclado físico");
     library();
   }
   String resourceKind() { return "portable:" + category; }
   private boolean korean() { return "korean".equals(category); }
-  private String title() { return korean() ? "韩版模拟器" : "小型主机"; }
+  private String title() { return korean() ? "Emulador da versão coreana" : "Miniconsole"; }
   private TextView text(String value, int size) {
     TextView v = new TextView(activity); v.setText(value); v.setTextColor(Color.WHITE);
     v.setTextSize(TypedValue.COMPLEX_UNIT_PX, size); v.setIncludeFontPadding(false);
@@ -185,11 +185,11 @@ final class PortableGamesPage extends FrameLayout {
     scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
     root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
     LinearLayout keys = new LinearLayout(activity); keys.setBackgroundColor(0xff164b71);
-    TextView select = text("选择", 18); select.setGravity(Gravity.CENTER);
+    TextView select = text("Selecionar", 18); select.setGravity(Gravity.CENTER);
     select.setOnClickListener(v -> accept()); keys.addView(select, new LinearLayout.LayoutParams(0, 30, 1));
-    footer = text("菜单", 18); footer.setGravity(Gravity.CENTER); footer.setOnClickListener(v -> options());
+    footer = text("Menu", 18); footer.setGravity(Gravity.CENTER); footer.setOnClickListener(v -> options());
     keys.addView(footer, new LinearLayout.LayoutParams(0, 30, 1));
-    TextView cancel = text("返回", 18); cancel.setGravity(Gravity.CENTER); cancel.setOnClickListener(v -> back());
+    TextView cancel = text("Voltar", 18); cancel.setGravity(Gravity.CENTER); cancel.setOnClickListener(v -> back());
     keys.addView(cancel, new LinearLayout.LayoutParams(0, 30, 1)); root.addView(keys);
   }
   private TextView choice(String label, Runnable action) { return choice(label, action, false); }
@@ -230,8 +230,8 @@ final class PortableGamesPage extends FrameLayout {
   private void library() {
     if (destroyed) return;
     page(title() + (korean() ? "" : " · " + system), "library", host::exit, this::library);
-    row(busy ? "正在处理游戏文件…" : "＋ 导入" + (korean() ? "原始 ZIP" : " ROM / ZIP"), () -> { if (!busy) fileRoots(false); });
-    if (!korean()) row("主机筛选：" + system, () -> choose("选择主机", SYSTEMS, Arrays.asList(SYSTEMS).indexOf(system),
+    row(busy ? "Processando arquivos do jogo…" : "+ Importar" + (korean() ? "ZIP original" : " ROM / ZIP"), () -> { if (!busy) fileRoots(false); });
+    if (!korean()) row("Filtro de console:" + system, () -> choose("Selecionar host", SYSTEMS, Arrays.asList(SYSTEMS).indexOf(system),
         i -> { system = SYSTEMS[i]; library(); }, this::library));
     columns = korean() ? 1 : 3;
     gridStart = choices.size();
@@ -247,7 +247,7 @@ final class PortableGamesPage extends FrameLayout {
             // Korean ZIP entries display the game's bundled S/M/L icon in a one-column list.
             // Console systems use square, three-column tiles, matching the reference launcher.
             for (PortableGameStore.Entry entry : entries) {
-              if (!"全部".equals(system) && !system.equals(entry.system)) continue;
+              if (!"Tudo".equals(system) && !system.equals(entry.system)) continue;
               TextView tile = choice(korean() ? "" : entry.system + "\n" + entry.title,
                   () -> { if (!busy) run(entry); }, !korean());
               tile.setMinHeight(korean() ? 76 : 0); tile.setMaxLines(2); tile.setGravity(Gravity.CENTER);
@@ -270,24 +270,24 @@ final class PortableGamesPage extends FrameLayout {
               p.setMargins(2, 2, 2, 2);
               grid.addView(tile, p); count++;
             }
-            if (count == 0) explanation("暂无本地游戏。导入后在内屏方格中选择运行。长按游戏可卸载。");
+            if (count == 0) explanation("Nenhum jogo local. Após importar, selecione na grade da tela para executar. Pressione e segure o jogo para desinstalar.");
             select(0);
         });
-      } catch (Exception error) { post(() -> { if (!destroyed && owner == revision) message("读取失败", error.getMessage(), this::library); }); }
+      } catch (Exception error) { post(() -> { if (!destroyed && owner == revision) message("Falha na leitura", error.getMessage(), this::library); }); }
     });
     select(0);
   }
   private void fileRoots(boolean bios) {
-    page(bios ? "选择 BIOS 所在目录" : "选择游戏所在目录", "files", this::returnFromFiles, () -> fileRoots(bios));
-    row("手机文件", () -> files("手机文件", device.defaultFilesDirectory().getAbsolutePath(), bios, () -> fileRoots(bios)));
-    row("F: 手机共享存储" + (PhoneStorage.isGranted(activity) ? "" : "（授权）"), () -> {
+    page(bios ? "Selecionar diretório da BIOS" : "Selecionar diretório do jogo", "files", this::returnFromFiles, () -> fileRoots(bios));
+    row("Arquivos do celular", () -> files("Arquivos do celular", device.defaultFilesDirectory().getAbsolutePath(), bios, () -> fileRoots(bios)));
+    row("F: Armazenamento compartilhado" + (PhoneStorage.isGranted(activity) ? "" : " (autorizado)"), () -> {
       if (!PhoneStorage.isGranted(activity)) { host.requestPhoneStorage(); return; }
-      try { files("F: 手机存储", PhoneStorage.primaryRoot().getAbsolutePath(), bios, () -> fileRoots(bios)); }
-      catch (Exception failure) { message("无法打开", failure.getMessage(), () -> fileRoots(bios)); }
+      try { files("F: Memória do telefone", PhoneStorage.primaryRoot().getAbsolutePath(), bios, () -> fileRoots(bios)); }
+      catch (Exception failure) { message("Não foi possível abrir", failure.getMessage(), () -> fileRoots(bios)); }
     });
     for (DeviceServices.Row root : device.documentRoots()) row(root.title, () -> files(root.title, root.key, bios, () -> fileRoots(bios)));
-    row("添加存储目录（系统授权）", host::requestDirectory);
-    explanation("文件浏览、导入确认都在 LCD 内；新增目录授权由 Android 系统提供。"); select(0);
+    row("Adicionar diretório de armazenamento (autorização do sistema)", host::requestDirectory);
+    explanation("A navegação de arquivos e confirmação de importação estão no LCD; a autorização de novos diretórios é fornecida pelo sistema Android."); select(0);
   }
   private boolean supported(String name, boolean bios) {
     String lower = name.toLowerCase(Locale.ROOT);
@@ -297,7 +297,7 @@ final class PortableGamesPage extends FrameLayout {
   }
   private void files(String title, String key, boolean bios, Runnable parent) {
     page(title, "files", parent, () -> files(title, key, bios, parent));
-    explanation("选择" + (bios ? "自备 BIOS" : korean() ? "原始 ZIP" : " ROM 或单游戏 ZIP"));
+    explanation("Selecionar" + (bios ? "BIOS própria" : korean() ? "ZIP original" : " ROM ou ZIP de jogo único"));
     final int owner = revision;
     io.execute(() -> {
       try {
@@ -305,15 +305,15 @@ final class PortableGamesPage extends FrameLayout {
         post(() -> {
           if (destroyed || owner != revision) return;
           for (DeviceServices.Row item : rows) {
-            if ("文件夹".equals(item.detail)) row("▸ " + item.title, () -> files(item.title, item.key, bios, () -> files(title, key, bios, parent)));
+            if ("Pasta".equals(item.detail)) row("▸ " + item.title, () -> files(item.title, item.key, bios, () -> files(title, key, bios, parent)));
             else if (supported(item.title, bios)) row(item.title, () -> {
               if (busy) return;
-              confirm(bios ? "安装 BIOS" : "导入游戏", item.title, () -> importFile(item, bios), () -> files(title, key, bios, parent));
+              confirm(bios ? "Instalar BIOS" : "Importar jogo", item.title, () -> importFile(item, bios), () -> files(title, key, bios, parent));
             });
           }
-          if (choices.isEmpty()) explanation("目录为空或没有支持的文件。"); select(0);
+          if (choices.isEmpty()) explanation("Diretório vazio ou sem arquivos compatíveis."); select(0);
         });
-      } catch (Exception e) { post(() -> { if (!destroyed && owner == revision) message("读取失败", e.getMessage(), parent); }); }
+      } catch (Exception e) { post(() -> { if (!destroyed && owner == revision) message("Falha na leitura", e.getMessage(), parent); }); }
     });
   }
   boolean followsHostRotation() { return game == null || "auto".equals(settings.getString("orientation", "auto")); }
@@ -321,22 +321,22 @@ final class PortableGamesPage extends FrameLayout {
   void storageAccessResult(boolean granted) {
     if (destroyed) return;
     if (granted) refreshExternalStorage();
-    else message("存储访问未授权", "可添加单独的存储目录，或使用手机文件目录。", () -> fileRoots(false));
+    else message("Acesso ao armazenamento não autorizado", "Pode adicionar um diretório de armazenamento separado ou usar o diretório de arquivos do celular.", () -> fileRoots(false));
   }
   private void returnFromFiles() { if (game != null) options(); else library(); }
   private void importFile(DeviceServices.Row item, boolean bios) {
     if (busy) return;
-    busy = true; page("正在导入…", "import", this::returnFromFiles, null);
-    explanation(item.title + "\n正在校验并保存，请稍候。");
+    busy = true; page("Importando…", "import", this::returnFromFiles, null);
+    explanation(item.title + "\nVerificando e salvando, aguarde.");
     final int owner = revision;
     io.execute(() -> {
       try (InputStream in = device.open(item.key)) {
-        if (in == null) throw new java.io.IOException("无法读取文件");
+        if (in == null) throw new java.io.IOException("Não foi possível ler o arquivo");
         String result;
-        if (bios) { installBios(in, item.title); result = item.title + " 已安装，下次启动生效。"; }
-        else result = store.importPackage(in, item.title).title + " 已保存到本地游戏库。";
-        post(() -> { busy = false; if (!destroyed && owner == revision) message("导入完成", result, this::returnFromFiles); });
-      } catch (Exception e) { post(() -> { busy = false; if (!destroyed && owner == revision) message("导入失败", e.getMessage(), this::returnFromFiles); }); }
+        if (bios) { installBios(in, item.title); result = item.title + " Instalado, surtirá efeito na próxima inicialização."; }
+        else result = store.importPackage(in, item.title).title + " Salvo na biblioteca de jogos local.";
+        post(() -> { busy = false; if (!destroyed && owner == revision) message("Importação concluída", result, this::returnFromFiles); });
+      } catch (Exception e) { post(() -> { busy = false; if (!destroyed && owner == revision) message("Falha ao importar", e.getMessage(), this::returnFromFiles); }); }
     });
   }
   private void installBios(InputStream in, String filename) throws java.io.IOException {
@@ -346,29 +346,29 @@ final class PortableGamesPage extends FrameLayout {
       case "gba_bios.bin": size = 16384; break;
       case "gb_bios.bin": case "sgb_bios.bin": size = 256; break;
       case "gbc_bios.bin": size = 2304; break;
-      default: throw new java.io.IOException("文件名应为 disksys.rom、gba_bios.bin、gb_bios.bin、gbc_bios.bin 或 sgb_bios.bin");
+      default: throw new java.io.IOException("O nome do arquivo deve ser disksys.rom, gba_bios.bin, gb_bios.bin, gbc_bios.bin ou sgb_bios.bin");
     }
     File directory = new File(activity.getFilesDir(), "console-system");
-    if (!directory.isDirectory() && !directory.mkdirs()) throw new java.io.IOException("无法创建 BIOS 目录");
+    if (!directory.isDirectory() && !directory.mkdirs()) throw new java.io.IOException("Não foi possível criar o diretório do BIOS");
     File temp = File.createTempFile("bios-", ".tmp", directory);
     try {
       int total = 0; byte[] buffer = new byte[4096]; int n;
       try (java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
-        while ((n = in.read(buffer)) != -1) { if (n > size - total) throw new java.io.IOException("BIOS 大小不符"); out.write(buffer, 0, n); total += n; }
+        while ((n = in.read(buffer)) != -1) { if (n > size - total) throw new java.io.IOException("Tamanho do BIOS incompatível"); out.write(buffer, 0, n); total += n; }
         out.getFD().sync();
       }
-      if (total != size) throw new java.io.IOException("BIOS 大小不符");
-      if (!temp.renameTo(new File(directory, name))) throw new java.io.IOException("无法提交 BIOS");
+      if (total != size) throw new java.io.IOException("Tamanho do BIOS incompatível");
+      if (!temp.renameTo(new File(directory, name))) throw new java.io.IOException("Não foi possible enviar o BIOS");
     } finally { if (temp.exists()) temp.delete(); }
   }
   private void remove(PortableGameStore.Entry entry) {
     if (busy) return;
-    confirm("卸载游戏", "删除“" + entry.title + "”及其存档？", () -> {
+    confirm("Desinstalar jogo", "Excluir “" + entry.title + "” e seus dados salvos?", () -> {
       busy = true; library();
       final int owner = revision;
       io.execute(() -> {
         try { store.remove(entry.id); post(() -> { busy = false; if (!destroyed && owner == revision) library(); }); }
-        catch (Exception e) { post(() -> { busy = false; if (!destroyed && owner == revision) message("卸载失败", e.getMessage(), this::library); }); }
+        catch (Exception e) { post(() -> { busy = false; if (!destroyed && owner == revision) message("Falha ao desinstalar", e.getMessage(), this::library); }); }
       });
     }, this::library);
   }
@@ -376,29 +376,29 @@ final class PortableGamesPage extends FrameLayout {
     if (game != null || busy || destroyed) return;
     final File saves;
     try { saves = store.saveDirectory(entry.id); }
-    catch (Exception e) { message("启动失败", e.getMessage(), this::library); return; }
+    catch (Exception e) { message("Falha ao iniciar", e.getMessage(), this::library); return; }
     current = entry; mapping = loadMapping(korean() ? "KOREAN" : entry.system);
     final long owner = ++session;
     game = new PortableGameView(activity, makeEngine(entry, saves), new PortableGameView.Listener() {
       public void error(String error) { if (!destroyed && owner == session) {
         stopGame();
         if (korean()) {
-          page("运行失败", "message", PortableGamesPage.this::library, PortableGamesPage.this::library);
+          page("Falha na execução", "message", PortableGamesPage.this::library, PortableGamesPage.this::library);
           explanation(KoreanRuntimeDiagnostics.failure(error, entry.title, entry.id));
-          row("游戏包信息", () -> packageInfo(entry));
-          row("返回游戏库", PortableGamesPage.this::library); select(0);
-        } else message("运行失败", error, PortableGamesPage.this::library);
+          row("Informações do pacote de jogo", () -> packageInfo(entry));
+          row("Voltar à biblioteca", PortableGamesPage.this::library); select(0);
+        } else message("Falha na execução", error, PortableGamesPage.this::library);
       } }
       public void finished() {
         if (destroyed || owner != session) return;
         stopGame();
-        page("游戏已结束", "guest-finished", PortableGamesPage.this::library, PortableGamesPage.this::library);
-        explanation("游戏主动结束，已保留它写入的数据。部分韩版游戏首次建立数据后会要求重新启动，属于游戏正常流程。");
-        row("重新进入游戏", () -> run(entry));
-        row("返回游戏库", PortableGamesPage.this::library);
+        page("Jogo encerrado", "guest-finished", PortableGamesPage.this::library, PortableGamesPage.this::library);
+        explanation("O jogo foi encerrado pelo usuário e os dados salvos foram mantidos. Alguns jogos coreanos exigem reinicialização após criar os dados pela primeira vez; isso é normal.");
+        row("Reentrar no jogo", () -> run(entry));
+        row("Voltar à biblioteca", PortableGamesPage.this::library);
         select(0);
       }
-      public void stateResult(boolean ok) { if (!destroyed && owner == session && revision == statePage) message(ok ? "存档操作完成" : "存档操作失败", ok ? "存档请求已处理" : "核心不支持或存档不存在 / 不兼容", PortableGamesPage.this::options); }
+      public void stateResult(boolean ok) { if (!destroyed && owner == session && revision == statePage) message(ok ? "Operação de salvamento concluída" : "Falha na operação de salvamento", ok ? "Solicitação de salvamento processada" : "Núcleo não suportado ou save não existe / incompatível", PortableGamesPage.this::options); }
     });
     viewport.addView(game, new LayoutParams(-1, -1));
     if (!active) game.onPause();
@@ -444,14 +444,14 @@ final class PortableGamesPage extends FrameLayout {
       public boolean load() {
         final File directory;
         try { directory = PortableBios.prepare(activity.getFilesDir(), name -> activity.getAssets().open(name)); }
-        catch (java.io.IOException error) { throw new IllegalStateException("BIOS 初始化失败：" + error.getMessage(), error); }
+        catch (java.io.IOException error) { throw new IllegalStateException("Falha na inicialização do BIOS: " + error.getMessage(), error); }
         java.util.Map<String, String> options = new java.util.LinkedHashMap<>();
         for (PortableCoreOptions.Option option : PortableCoreOptions.forSystem(entry.system)) {
           String value = settings.getString("core." + entry.system + "." + option.key, option.values[0]);
           if (!Arrays.asList(option.values).contains(value)) value = option.values[0]; options.put(option.key, value);
         }
         boolean ok = core.load(ConsoleCore.System.valueOf(entry.system), entry.rom.getAbsolutePath(), directory.getAbsolutePath(), saves.getAbsolutePath(), entry.id, options);
-        if (!ok) throw new IllegalStateException(entry.system + " 加载失败：" + core.lastError());
+        if (!ok) throw new IllegalStateException(entry.system + " Falha ao carregar: " + core.lastError());
         if (settings.getBoolean("autoResume", false)) { File auto = new File(saves, "auto.state"); if (auto.isFile()) core.loadState(0, auto.getAbsolutePath()); }
         return ok;
       }
@@ -482,40 +482,40 @@ final class PortableGamesPage extends FrameLayout {
   }
   private void gameSpeedPage() {
     if (current == null) return;
-    page("游戏运行速度", "game-speed", this::options, this::gameSpeedPage);
+    page("Velocidade do jogo", "game-speed", this::options, this::gameSpeedPage);
     int[] presets = WieSpeedPolicy.PRESET_TENTHS;
     int selected = 1;
     for (int i = 0; i < presets.length; i++) {
       final int tenths = presets[i];
       if (savedGameSpeedTenths(current) == tenths) selected = i;
       String label = (savedGameSpeedTenths(current) == tenths ? "● " : "○ ")
-          + (tenths == 10 ? "正常 1×" : String.format(Locale.ROOT, "%.1f×", tenths / 10f));
+          + (tenths == 10 ? "Normal 1×" : String.format(Locale.ROOT, "%.1f×", tenths / 10f));
       row(label, () -> {
         settings.edit().putInt("korean.speed." + current.id,
             WieSpeedPolicy.normalizeTenths(tenths)).apply();
         applySettings(); gameSpeedPage();
       });
     }
-    row("核心单次执行预算：" + savedGameBudgetMs(current) + " ms", this::gameBudgetPage);
-    explanation("模拟速度使用参考核心的计时缩放。执行预算限制每次原生 tick 的最长工作时间，不是显示 FPS；降低后游戏可能变慢，忙游戏性能也会下降。");
+    row("Orçamento de execução única do núcleo:" + savedGameBudgetMs(current) + " ms", this::gameBudgetPage);
+    explanation("A velocidade de emulação usa a escala de tempo do núcleo de referência. O orçamento de execução limita o tempo máximo de trabalho de cada tick nativo, não o FPS exibido; reduzir pode desacelerar o jogo e diminuir o desempenho.");
     select(selected);
   }
   private void gameBudgetPage() {
     if (current == null) return;
-    page("韩版执行预算", "game-budget", this::gameSpeedPage, this::gameBudgetPage);
+    page("Orçamento de execução da versão coreana", "game-budget", this::gameSpeedPage, this::gameBudgetPage);
     int[] budgets = {1, 2, 5, 10, 20};
     int selected = 4;
     for (int i = 0; i < budgets.length; i++) {
       final int milliseconds = budgets[i];
       if (savedGameBudgetMs(current) == milliseconds) selected = i;
       row((savedGameBudgetMs(current) == milliseconds ? "● " : "○ ")
-          + (milliseconds == 20 ? "参考默认 20 ms" : milliseconds + " ms / tick"), () -> {
+          + (milliseconds == 20 ? "Padrão de referência 20 ms" : milliseconds + " ms / tick"), () -> {
             settings.edit().putInt("korean.budget." + current.id,
                 WieSpeedPolicy.normalizeWorkBudgetMs(milliseconds)).apply();
             applySettings(); gameBudgetPage();
           });
     }
-    explanation("降低预算用于限制忙循环游戏的原生执行量。它不能保证屏幕每秒绘制多少帧，过低可能导致游戏响应变慢或丢帧。");
+    explanation("Reduzir o orçamento limita a execução nativa de jogos em loop ocupado. Isso não garante FPS e valores muito baixos podem causar lentidão ou perda de quadros.");
     select(selected);
   }
   private void applySettings() {
@@ -539,40 +539,40 @@ final class PortableGamesPage extends FrameLayout {
   }
   void options() {
     if (destroyed) return;
-    page(title() + " · 设置", "options", game != null ? this::play : this::library, this::options);
+    page(title() + " · Configurações", "options", game != null ? this::play : this::library, this::options);
     if (game != null) {
-      row("继续游戏", this::play);
-      if (!korean()) { row("即时存档 · 槽 " + (slot + 1), () -> state(true)); row("即时读档 · 槽 " + (slot + 1), () -> state(false));
-        row("存档槽位", () -> choose("存档槽位", new String[] {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}, slot, i -> { slot = i; settings.edit().putInt("slot", i).apply(); options(); }, this::options)); }
+      row("Continuar jogo", this::play);
+      if (!korean()) { row("Salvar estado · Slot " + (slot + 1), () -> state(true)); row("Carregar estado · Slot " + (slot + 1), () -> state(false));
+        row("Slot de salvamento", () -> choose("Slot de salvamento", new String[] {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}, slot, i -> { slot = i; settings.edit().putInt("slot", i).apply(); options(); }, this::options)); }
     }
-    row("机身键盘 · 自定义全部按键", this::mappingPlatforms);
-    row("滤镜与高清呈现", this::graphics);
-    row("画面比例", () -> setting("画面比例（LCD 内）", "aspect", new String[] {"原生比例", "4:3", "16:9", "1:1", "铺满 LCD"}, new String[] {"native", "4:3", "16:9", "1:1", "stretch"}, this::options));
-    row("LCD 画面方向", () -> setting("仅旋转 LCD 画面", "orientation", new String[] {"跟随机身屏幕设置", "竖向", "横向"}, new String[] {"auto", "portrait", "landscape"}, this::options));
-    row("游戏声音：" + (settings.getBoolean("sound", true) ? "开" : "关"), () -> toggle("sound", true));
+    row("Teclado do aparelho · Personalizar todas as teclas", this::mappingPlatforms);
+    row("Filtros e renderização HD", this::graphics);
+    row("Proporção da tela", () -> setting("Proporção da tela (no LCD)", "aspect", new String[] {"Proporção nativa", "4:3", "16:9", "1:1", "Preencher LCD"}, new String[] {"native", "4:3", "16:9", "1:1", "stretch"}, this::options));
+    row("Orientação da tela LCD", () -> setting("Girar apenas tela LCD", "orientation", new String[] {"Seguir configurações de tela do aparelho", "Vertical", "Horizontal"}, new String[] {"auto", "portrait", "landscape"}, this::options));
+    row("Som do jogo:" + (settings.getBoolean("sound", true) ? "Ligado" : "Desligado"), () -> toggle("sound", true));
     if (korean()) {
-      if (current != null) row("韩版游戏模拟速度：" + String.format(Locale.ROOT, "%.1f×", savedGameSpeedTenths(current) / 10f), this::gameSpeedPage);
-      row("韩版机型尺寸", () -> setting("尺寸（下次启动生效）", "handset", new String[] {"240×320", "176×220", "128×160"}, new String[] {"240x320", "176x220", "128x160"}, this::options));
-      row("游戏包信息（AID / 文件指纹）", this::packageInfoList);
+      if (current != null) row("Velocidade de simulação da versão coreana: " + String.format(Locale.ROOT, "%.1f×", savedGameSpeedTenths(current) / 10f), this::gameSpeedPage);
+      row("Tamanho do modelo coreano", () -> setting("Tamanho (efetivado na próxima inicialização)", "handset", new String[] {"240×320", "176×220", "128×160"}, new String[] {"240x320", "176x220", "128x160"}, this::options));
+      row("Informações do pacote de jogo (AID / Impressão digital do arquivo)", this::packageInfoList);
     } else {
-      row("运行速度", () -> choose("运行速度", new String[] {"正常 1×", "快进 2×（静音）", "快进 4×（静音）"}, settings.getInt("speed", 1) == 4 ? 2 : settings.getInt("speed", 1) == 2 ? 1 : 0,
+      row("Velocidade de execução", () -> choose("Velocidade de execução", new String[] {"Normal 1×", "Avançar 2× (mudo)", "Avançar 4× (mudo)"}, settings.getInt("speed", 1) == 4 ? 2 : settings.getInt("speed", 1) == 2 ? 1 : 0,
           i -> { settings.edit().putInt("speed", new int[] {1, 2, 4}[i]).apply(); options(); }, this::options));
     }
     if (!korean()) {
-      row("核心兼容 / 超频设置", this::corePlatforms); row("BIOS 状态与导入", this::biosPage);
-      if (game != null && current != null && current.rom.getName().endsWith(".fds")) row("FC 磁碟机 · 换面 / 弹出", this::diskPage);
-      row("退出自动存档：" + (settings.getBoolean("autoSave", true) ? "开" : "关"), () -> toggle("autoSave", true));
-      row("启动自动读档：" + (settings.getBoolean("autoResume", false) ? "开" : "关"), () -> toggle("autoResume", false));
+      row("Configurações de compatibilidade / overclock do núcleo", this::corePlatforms); row("Status do BIOS e importação", this::biosPage);
+      if (game != null && current != null && current.rom.getName().endsWith(".fds")) row("FC Disk System · Trocar lado / Ejetar", this::diskPage);
+      row("Salvamento automático ao sair: " + (settings.getBoolean("autoSave", true) ? "Ligado" : "Desligado"), () -> toggle("autoSave", true));
+      row("Iniciar carregamento automático:" + (settings.getBoolean("autoResume", false) ? "Ligado" : "Desligado"), () -> toggle("autoResume", false));
     }
     if (game != null) {
-      row("重新启动", () -> confirm("重新启动", "结束当前进度并重新加载？", () -> { game.resetGame(); play(); }, this::options));
-      row("退出游戏", () -> { stopGame(); library(); });
-    } else row("卸载游戏", this::removeList);
-    row("使用说明与按键", this::help); select(0);
+      row("Reiniciar", () -> confirm("Reiniciar", "Encerrar o progresso atual e recarregar?", () -> { game.resetGame(); play(); }, this::options));
+      row("Sair do jogo", () -> { stopGame(); library(); });
+    } else row("Desinstalar jogo", this::removeList);
+    row("Instruções e teclas", this::help); select(0);
   }
   private void packageInfoList() {
     if (current != null) { packageInfo(current); return; }
-    page("选择游戏包", "package-info", this::options, this::packageInfoList);
+    page("Selecionar pacote do jogo", "package-info", this::options, this::packageInfoList);
     final int owner = revision;
     io.execute(() -> {
       try {
@@ -580,81 +580,81 @@ final class PortableGamesPage extends FrameLayout {
         post(() -> {
           if (destroyed || owner != revision) return;
           for (PortableGameStore.Entry entry : entries) row(entry.title, () -> packageInfo(entry));
-          if (entries.isEmpty()) explanation("没有已导入的游戏包。"); select(0);
+          if (entries.isEmpty()) explanation("Nenhum pacote de jogo importado."); select(0);
         });
       } catch (Exception failure) { post(() -> {
-        if (!destroyed && owner == revision) message("读取失败", failure.getMessage(), this::options);
+        if (!destroyed && owner == revision) message("Falha na leitura", failure.getMessage(), this::options);
       }); }
     });
   }
   private void packageInfo(PortableGameStore.Entry entry) {
-    page("游戏包信息", "package-info", this::options, () -> packageInfo(entry));
-    explanation("正在读取 " + entry.title + "…");
+    page("Informações do pacote de jogo", "package-info", this::options, () -> packageInfo(entry));
+    explanation("Lendo " + entry.title + "…");
     final int owner = revision;
     io.execute(() -> {
       try {
         if (entry.packageFile.length() <= 0 || entry.packageFile.length() > PortableGameStore.MAX_BYTES)
-          throw new java.io.IOException("游戏包大小无效");
+          throw new java.io.IOException("Tamanho do pacote de jogo inválido");
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream((int) entry.packageFile.length());
         try (InputStream in = new java.io.FileInputStream(entry.packageFile)) {
           byte[] buffer = new byte[32768]; int count;
           while ((count = in.read(buffer)) != -1) {
-            if ((long) bytes.size() + count > PortableGameStore.MAX_BYTES) throw new java.io.IOException("游戏包超过大小限制");
+            if ((long) bytes.size() + count > PortableGameStore.MAX_BYTES) throw new java.io.IOException("O pacote do jogo excede o limite de tamanho");
             bytes.write(buffer, 0, count);
           }
         }
         String report = com.jjongjjongs.minimobile.NativeBridge.nativeInspect(bytes.toByteArray());
         String detail = KoreanRuntimeDiagnostics.packageInfo(entry.title, entry.id, entry.size, report);
-        post(() -> { if (!destroyed && owner == revision) message("游戏包信息", detail, this::options); });
+        post(() -> { if (!destroyed && owner == revision) message("Informações do pacote de jogo", detail, this::options); });
       } catch (Exception | LinkageError failure) { post(() -> {
-        if (!destroyed && owner == revision) message("无法读取游戏包", failure.getMessage(), this::options);
+        if (!destroyed && owner == revision) message("Não foi possível ler o pacote do jogo", failure.getMessage(), this::options);
       }); }
     });
   }
   private void removeList() {
-    page("选择卸载的游戏", "remove", this::options, this::removeList); final int owner = revision;
+    page("Selecionar jogo para desinstalar", "remove", this::options, this::removeList); final int owner = revision;
     io.execute(() -> {
       try { List<PortableGameStore.Entry> entries = store.list(); post(() -> {
         if (destroyed || owner != revision) return;
         for (PortableGameStore.Entry entry : entries) row(entry.system + " " + entry.title, () -> remove(entry));
-        if (entries.isEmpty()) explanation("没有已安装游戏。"); select(0);
-      }); } catch (Exception e) { post(() -> { if (!destroyed && owner == revision) message("读取失败", e.getMessage(), this::options); }); }
+        if (entries.isEmpty()) explanation("Nenhum jogo instalado."); select(0);
+      }); } catch (Exception e) { post(() -> { if (!destroyed && owner == revision) message("Falha na leitura", e.getMessage(), this::options); }); }
     });
   }
   private void biosPage() {
-    page("BIOS 状态与导入", "bios", this::options, this::biosPage);
-    explanation("FC 磁碟机 BIOS 来自你提供的 NesStation 项目。GB / GBC / GBA 有内置启动替代实现，卡带可直接运行；也可使用自行导入的原机 BIOS。SFC 和 PCE 卡带无需 BIOS。");
+    page("Status do BIOS e importação", "bios", this::options, this::biosPage);
+    explanation("O BIOS do FC Disk System vem do projeto NesStation fornecido por você. GB / GBC / GBA possuem substitutos de inicialização integrados, permitindo rodar cartuchos diretamente; também é possível usar um BIOS original importado. Cartuchos SFC e PCE não requerem BIOS.");
     File directory = new File(activity.getFilesDir(), "console-system");
     File disk = new File(directory, "disksys.rom");
-    explanation("FC / FDS：" + (disk.isFile() ? "已准备 disksys.rom" : "首次启动自动准备内置 disksys.rom"));
+    explanation("FC / FDS：" + (disk.isFile() ? "disksys.rom preparado" : "Prepara automaticamente o disksys.rom interno na primeira inicialização"));
     for (String name : new String[] {"gb_bios.bin", "gbc_bios.bin", "sgb_bios.bin", "gba_bios.bin"}) {
       File file = new File(directory, name);
-      explanation(name + "：" + (file.isFile() ? "已导入 · " + file.length() + " 字节" : "未导入 · 使用核心内置替代实现"));
+      explanation(name + "：" + (file.isFile() ? "Importado · " + file.length() + " bytes" : "Não importado · Usando implementação alternativa embutida no núcleo"));
     }
-    row("导入 / 替换 BIOS", () -> fileRoots(true)); select(0);
+    row("Importar / Substituir BIOS", () -> fileRoots(true)); select(0);
   }
   private void diskPage() {
     if (game == null) return;
-    page("FC 磁碟机", "disk", this::options, this::diskPage);
+    page("FC Disk System", "disk", this::options, this::diskPage);
     final long owner = session; final int pageOwner = revision;
     game.disk(PortableGameView.DISK_QUERY, 0, (ok, count, side, inserted) -> {
       if (destroyed || owner != session || pageOwner != revision) return;
-      explanation("共 " + count + " 面 · 当前第 " + (side + 1) + " 面 · " + (inserted ? "已插入" : "已弹出"));
-      row(inserted ? "弹出磁碟" : "插入磁碟", () -> game.disk(PortableGameView.DISK_INSERT, inserted ? 0 : 1,
-          (success, a, b, c) -> { if (!destroyed && owner == session && revision == pageOwner) { if (success) diskPage(); else message("磁碟操作失败", "核心拒绝操作", this::diskPage); } }));
+      explanation("Total " + count + " Lado · Atual nº " + (side + 1) + " Lado · " + (inserted ? "Inserido" : "Ejetado"));
+      row(inserted ? "Ejetar disco magnético" : "Inserir disco", () -> game.disk(PortableGameView.DISK_INSERT, inserted ? 0 : 1,
+          (success, a, b, c) -> { if (!destroyed && owner == session && revision == pageOwner) { if (success) diskPage(); else message("Falha na operação do disco", "O núcleo recusou a operação", this::diskPage); } }));
       for (int i = 0; i < count; i++) {
         final int target = i;
-        row("切换到第 " + (i + 1) + " 面" + (i == side ? "（当前）" : ""), () -> game.disk(PortableGameView.DISK_SIDE, target,
-            (success, a, b, c) -> { if (!destroyed && owner == session && revision == pageOwner) { if (success) diskPage(); else message("换面失败", "先弹出磁碟，再选择其他面。", this::diskPage); } }));
+        row("Alternar para o nº " + (i + 1) + " Lado" + (i == side ? " (atual)" : ""), () -> game.disk(PortableGameView.DISK_SIDE, target,
+            (success, a, b, c) -> { if (!destroyed && owner == session && revision == pageOwner) { if (success) diskPage(); else message("Falha ao trocar de lado", "Ejete o disco antes de selecionar outro lado.", this::diskPage); } }));
       }
-      if (count == 0) explanation("当前游戏不是磁碟机格式。"); select(0);
+      if (count == 0) explanation("O jogo atual não está no formato de disquete."); select(0);
     });
   }
 
   private void graphics() {
-    page("滤镜与高清呈现", "graphics", this::options, this::graphics);
+    page("Filtros e renderização HD", "graphics", this::options, this::graphics);
     List<String> filters = new ArrayList<>(GameGraphicsPolicy.filters()); filters.addAll(GameGraphicsPolicy.compositePresets());
-    row("呈现倍率：" + settings.getInt("upscale", 2) + "×", () -> choose("呈现缓冲倍率", new String[] {"1× 原尺寸", "2×", "3×", "4×"}, settings.getInt("upscale", 2) - 1,
+    row("Escala de renderização:" + settings.getInt("upscale", 2) + "×", () -> choose("Escala do buffer de renderização", new String[] {"1× Tamanho original", "2×", "3×", "4×"}, settings.getInt("upscale", 2) - 1,
         i -> { settings.edit().putInt("upscale", i + 1).apply(); applySettings(); graphics(); }, this::graphics));
     for (String filter : filters) row((filter.equals(settings.getString("filter", "nearest")) ? "● " : "○ ") + GameGraphicsPolicy.filterLabel(filter), () -> {
       settings.edit().putString("filter", filter).apply(); applySettings(); graphics();
@@ -663,14 +663,14 @@ final class PortableGamesPage extends FrameLayout {
   }
   private void corePlatforms() {
     if (current != null) coreSettings(current.system);
-    else choose("选择主机", Arrays.copyOfRange(SYSTEMS, 1, SYSTEMS.length), -1, i -> coreSettings(SYSTEMS[i + 1]), this::options);
+    else choose("Selecionar host", Arrays.copyOfRange(SYSTEMS, 1, SYSTEMS.length), -1, i -> coreSettings(SYSTEMS[i + 1]), this::options);
   }
   private void coreSettings(String platform) {
-    page(platform + " 核心设置", "core", this::options, () -> coreSettings(platform));
+    page(platform + " Configurações do núcleo", "core", this::options, () -> coreSettings(platform));
     List<PortableCoreOptions.Option> options = PortableCoreOptions.forSystem(platform);
-    explanation("以下选项下次启动游戏时生效。");
+    explanation("As seguintes opções serão aplicadas na próxima inicialização do jogo.");
     for (PortableCoreOptions.Option option : options) row(option.title, () -> setting(option.title, "core." + platform + "." + option.key, option.labels, option.values, () -> coreSettings(platform)));
-    if (options.isEmpty()) explanation("核心自动识别机型；画面、声音及按键在通用设置中调整。"); select(0);
+    if (options.isEmpty()) explanation("O núcleo identifica o modelo automaticamente; imagem, som e teclas são ajustados nas configurações gerais."); select(0);
   }
   private void setting(String title, String key, String[] labels, String[] values, Runnable parent) {
     int old = Arrays.asList(values).indexOf(settings.getString(key, values[0]));
@@ -685,11 +685,11 @@ final class PortableGamesPage extends FrameLayout {
   private void state(boolean save) {
     if (game == null || current == null) return;
     try { statePage = revision; game.state(save, slot, new File(store.saveDirectory(current.id), "slot-" + slot + ".state").getAbsolutePath()); }
-    catch (Exception e) { message("存档失败", e.getMessage(), this::options); }
+    catch (Exception e) { message("Falha ao salvar", e.getMessage(), this::options); }
   }
   private void mappingPlatforms() {
     if (korean() || current != null) mappingPage(korean() ? "KOREAN" : current.system);
-    else choose("选择按键方案", Arrays.copyOfRange(SYSTEMS, 1, SYSTEMS.length), -1, i -> mappingPage(SYSTEMS[i + 1]), this::options);
+    else choose("Selecionar esquema de teclas", Arrays.copyOfRange(SYSTEMS, 1, SYSTEMS.length), -1, i -> mappingPage(SYSTEMS[i + 1]), this::options);
   }
   private PortableKeyMapping loadMapping(String platform) {
     PortableKeyMapping value = new PortableKeyMapping(platform);
@@ -720,21 +720,21 @@ final class PortableGamesPage extends FrameLayout {
   }
   private String targetLabel(String platform, String id) {
     for (PortableKeyMapping.Target target : PortableKeyMapping.targets(platform)) if (target.id.equals(id)) return target.label;
-    return "未绑定";
+    return "Não vinculado";
   }
   private void mappingPage(String platform) {
-    page(("KOREAN".equals(platform) ? "韩版" : platform) + " · 机身按键映射", "mapping", this::options, () -> mappingPage(platform));
+    page(("KOREAN".equals(platform) ? "Versão coreana" : platform) + " · Mapeamento de teclas físicas", "mapping", this::options, () -> mappingPage(platform));
     PortableKeyMapping value = loadMapping(platform);
-    explanation("选择机身键，再选择游戏动作。每个平台单独保存；所有按键都可调整。"
-        + ("KOREAN".equals(platform) ? "默认菜单键打开设置；C 键和挂机键发送对应游戏动作，也可改绑设置。" : "机身菜单键和 C 键可调用设置。"));
-    row("按游戏动作查找 / 绑定", () -> targetMappings(platform));
+    explanation("Selecione a tecla do aparelho e depois a ação do jogo. Cada plataforma salva individualmente; todas as teclas podem ser ajustadas."
+        + ("KOREAN".equals(platform) ? "A tecla Menu padrão abre as Configurações; as teclas C e Desligar enviam as ações de jogo correspondentes, personalizáveis nas configurações." : "As teclas Menu e C do aparelho abrem as configurações."));
+    row("Buscar / vincular por ação do jogo", () -> targetMappings(platform));
     for (PortableKeyMapping.Control control : PortableKeyMapping.controls()) row(control.label + " → " + targetLabel(platform, value.targetId(control.id)), () -> bindControl(platform, control.id));
-    row("恢复本平台默认映射", () -> confirm("恢复默认映射", "将覆盖 " + platform + " 的自定义按键？", () -> { PortableKeyMapping defaults = new PortableKeyMapping(platform); saveMapping(platform, defaults); mappingPage(platform); }, () -> mappingPage(platform)));
+    row("Restaurar mapeamento padrão desta plataforma", () -> confirm("Restaurar mapeamento padrão", "Sobrescreverá " + platform + " tecla personalizada?", () -> { PortableKeyMapping defaults = new PortableKeyMapping(platform); saveMapping(platform, defaults); mappingPage(platform); }, () -> mappingPage(platform)));
     select(0);
   }
   private void bindControl(String platform, String control) {
     PortableKeyMapping value = loadMapping(platform);
-    page(PortableKeyMapping.label(control) + " · 选择动作", "binding", () -> mappingPage(platform), () -> bindControl(platform, control));
+    page(PortableKeyMapping.label(control) + " · Selecionar ação", "binding", () -> mappingPage(platform), () -> bindControl(platform, control));
     int selected = 0;
     for (PortableKeyMapping.Target target : PortableKeyMapping.targets(platform)) {
       if (target.id.equals(value.targetId(control))) selected = choices.size();
@@ -743,7 +743,7 @@ final class PortableGamesPage extends FrameLayout {
     select(selected);
   }
   private void targetMappings(String platform) {
-    page("全部游戏动作", "targets", () -> mappingPage(platform), () -> targetMappings(platform));
+    page("Todas as ações do jogo", "targets", () -> mappingPage(platform), () -> targetMappings(platform));
     PortableKeyMapping value = loadMapping(platform);
     for (PortableKeyMapping.Target target : PortableKeyMapping.targets(platform)) {
       if (target.bits == 0) continue;
@@ -751,8 +751,8 @@ final class PortableGamesPage extends FrameLayout {
       for (PortableKeyMapping.Control control : PortableKeyMapping.controls()) if (target.id.equals(value.targetId(control.id))) {
         if (assigned.length() > 0) assigned.append("、"); assigned.append(control.label);
       }
-      row(target.label + "：" + (assigned.length() == 0 ? "未绑定" : assigned), () -> {
-        page("绑定 " + target.label + " 到机身键", "target-binding", () -> targetMappings(platform), () -> targetMappings(platform));
+      row(target.label + "：" + (assigned.length() == 0 ? "Não vinculado" : assigned), () -> {
+        page("Vincular " + target.label + " p/ tecla física", "target-binding", () -> targetMappings(platform), () -> targetMappings(platform));
         for (PortableKeyMapping.Control control : PortableKeyMapping.controls()) row(control.label, () -> {
           value.set(control.id, target.id); saveMapping(platform, value); targetMappings(platform);
         }); select(0);
@@ -761,18 +761,18 @@ final class PortableGamesPage extends FrameLayout {
     select(0);
   }
   private void help() {
-    message("使用说明", "游戏库、导入、设置与游戏画面都位于机身 LCD 内。方向键移动光标，确认 / 5 选择，右软键返回；菜单键打开设置。\n\n"
-        + "游戏按键由机身键盘发送，可同时按住方向与动作。设置 → 机身键盘可逐键修改，也可按游戏动作查找；映射按平台保存。"
-        + (korean() ? "默认菜单键打开设置；C 键和挂机键发送对应游戏动作，也可改绑设置。\n\n" : "机身菜单键和 C 键可调用设置。\n\n")
-        + (korean() ? "导入韩版原始 ZIP。RMS / 游戏文件独立保存，支持核心可解码的 PCM、MIDI 与 MMF 音频，暂不支持即时存档。无声时也请检查游戏内部音量：部分安装包自带静音设置，模拟器的声音开关不会改写游戏配置。不是任意 JAR / ZIP 都能运行。\n\n" : "支持 FC / SFC / GB / GBC / GBA / MD / PCE。ZIP 每包一个 ROM。提供 10 个即时存档槽，需核心支持。FC 磁碟机支持 FDS 和换面，使用项目提供的 disksys.rom。GB / GBC / GBA 自带启动替代实现，也可导入原机 BIOS。PCE 此版支持卡带。\n\n")
-        + "铺满 LCD 可能拉伸画面；高清倍率改变呈现缓冲，不改变游戏内部解析度。新增目录权限需要 Android 系统授权。", this::options);
+    message("Instruções de uso", "Biblioteca de jogos, importações, configurações e tela do jogo ficam dentro do LCD. D-pad move o cursor, OK / 5 seleciona, Softkey direita volta; Tecla Menu abre Configurações.\n\n"
+        + "Os botões do jogo são enviados pelo teclado do dispositivo; direcionais e ações podem ser pressionados juntos. Configurações → Teclado do dispositivo permite mapear tecla por tecla ou por ação; mapeamentos salvos por plataforma."
+        + (korean() ? "A tecla Menu padrão abre as Configurações; as teclas C e Desligar enviam as ações de jogo correspondentes, personalizáveis nas configurações.\n\n" : "As teclas Menu e C do aparelho abrem as configurações.\n\n")
+        + (korean() ? "Importar ZIP original da versão coreana. Arquivos RMS / do jogo são salvos separadamente, suportando áudio PCM, MIDI e MMF decodificáveis pelo núcleo, sem suporte a salvamento de estado no momento. Se não houver som, verifique também o volume interno do jogo: alguns pacotes vêm com configurações de mudo e o interruptor de som do emulador não sobrescreve as configurações do jogo. Nem todos os JAR / ZIP podem ser executados.\n\n" : "Suporta FC / SFC / GB / GBC / GBA / MD / PCE. Um ROM por pacote ZIP. Fornece 10 slots de salvamento instantâneo, requer suporte do núcleo. O Famicom Disk System suporta FDS e troca de lado, usando o disksys.rom fornecido pelo projeto. GB / GBC / GBA vêm com implementação alternativa de inicialização, ou você pode importar o BIOS original. Esta versão do PCE suporta cartuchos.\n\n")
+        + "Preencher a LCD pode esticar a imagem; a escala HD altera o buffer de renderização sem mudar a resolução interna do jogo. Novas permissões de diretório exigem autorização do Android.", this::options);
   }
   private void confirm(String title, String body, Runnable yes, Runnable no) {
-    page(title, "confirm", no, no); explanation(body); row("确定", yes); row("取消", no); select(1);
+    page(title, "confirm", no, no); explanation(body); row("OK", yes); row("Cancelar", no); select(1);
   }
   private void message(String title, String body, Runnable close) {
     if (destroyed) return;
-    page(title, "message", close, close); explanation(body == null ? "未知错误" : body); row("确定", close); select(0);
+    page(title, "message", close, close); explanation(body == null ? "Erro desconhecido" : body); row("OK", close); select(0);
     final ScrollView messageScroll = scroll; messageScroll.post(() -> messageScroll.scrollTo(0, 0));
   }
   boolean canHoldKey(String key) {
