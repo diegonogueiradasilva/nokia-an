@@ -106,11 +106,11 @@ public final class Emulator {
     String directory = new java.io.File(dir).getAbsolutePath();
     if (initialized) {
       if (!directory.equals(initializedDirectory))
-        throw new IllegalStateException("EKA 原生内核已绑定另一数据目录；请在同一根目录使用设备切换接口");
+        throw new IllegalStateException("O núcleo nativo EKA já está vinculado a outro diretório de dados; use a interface de alternância de dispositivos no mesmo diretório raiz");
       return;
     }
     setDirectory(directory + "/");
-    if (!startNative(0)) throw new IllegalStateException("EKA 内核初始化失败");
+    if (!startNative(0)) throw new IllegalStateException("Falha na inicialização do núcleo EKA");
     initializedDirectory = directory;
     initialized = true;
   }
@@ -122,21 +122,21 @@ public final class Emulator {
    * needed because getCurrentDevice returns conf.device, not the temporary running-device index.
    */
   public static synchronized void selectFirmware(String firmwareCode) {
-    if (!initialized) throw new IllegalStateException("EKA 尚未初始化");
+    if (!initialized) throw new IllegalStateException("EKA ainda não inicializado");
     String[] codes = getDeviceFirmwareCodes();
     int selected = -1;
     if (codes != null) for (int i = 0; i < codes.length; i++)
       if (firmwareCode.equalsIgnoreCase(codes[i])) {
-        if (selected >= 0) throw new IllegalStateException("EKA 设备固件代码重复：" + firmwareCode);
+        if (selected >= 0) throw new IllegalStateException("Código de firmware de dispositivo EKA duplicado: " + firmwareCode);
         selected = i;
       }
     if (selected < 0)
-      throw new IllegalStateException("EKA 尚未加载设备 " + firmwareCode + "；请重启应用读取新增固件元数据");
+      throw new IllegalStateException("EKA ainda não carregou o dispositivo " + firmwareCode + "; reinicie o app para ler os novos metadados de firmware");
     if (getCurrentDevice() != selected) {
       invalidatePendingInput();
       setCurrentDevice(selected, true);
       setCurrentDevice(selected, false);
-      if (getCurrentDevice() != selected) throw new IllegalStateException("EKA 设备选择失败：" + firmwareCode);
+      if (getCurrentDevice() != selected) throw new IllegalStateException("Falha na seleção de dispositivo EKA: " + firmwareCode);
     }
   }
 
