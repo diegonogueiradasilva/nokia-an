@@ -39,7 +39,7 @@ final class MediaLibrary {
     final boolean manual;
 
     Entry(String title, String key, String mime, String artist, String album, boolean manual) {
-      this.title = title == null || title.isEmpty() ? "未命名媒体" : title;
+      this.title = title == null || title.isEmpty() ? "Mídia sem nome" : title;
       this.key = key;
       this.mime = mime == null ? "application/octet-stream" : mime;
       this.artist = cleanTag(artist);
@@ -250,7 +250,7 @@ final class MediaLibrary {
       merged.addAll(discovered.values());
       save(merged);
     }
-    progress.update(discovered.size() >= LIMIT ? "已达到 3000 首上限" : "扫描完成", files, directories);
+    progress.update(discovered.size() >= LIMIT ? "Limite de 3000 músicas atingido" : "Escanear concluído", files, directories);
   }
 
   static final class ImportResult {
