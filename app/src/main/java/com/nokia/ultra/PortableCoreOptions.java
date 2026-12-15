@@ -34,21 +34,21 @@ public final class PortableCoreOptions {
       case "FC":
         // FCEUX is a direct engine, not FCEUmm/libretro. Its JNI setRegion API
         // maps 0=NTSC and 1=PAL (rom_loader.cpp:622-626).
-        options.add(option("@region", "制式", new String[] {"NTSC（60 Hz）", "PAL（50 Hz）"},
+        options.add(option("@region", "Sistema", new String[] {"NTSC（60 Hz）", "PAL（50 Hz）"},
             new String[] {"0", "1"}));
-        options.add(option("fceumm_overclocking", "CPU 超频 / 减少拖慢", new String[] {"关闭（原始时序）", "2× · Postrender", "2× · VBlank"},
+        options.add(option("fceumm_overclocking", "Overclock da CPU / Reduzir lentidão", new String[] {"Desligado (temporização original)", "2× · Postrender", "2× · VBlank"},
             new String[] {"disabled", "2x-Postrender", "2x-VBlank"}));
         break;
       case "SFC":
-        options.add(option("snes9x_region", "主机地区", new String[] {"自动识别", "NTSC", "PAL"},
+        options.add(option("snes9x_region", "Região do console", new String[] {"Reconhecimento automático", "NTSC", "PAL"},
             new String[] {"auto", "ntsc", "pal"}));
-        options.add(option("snes9x_audio_interpolation", "音频插值", new String[] {"高斯", "三次", "Sinc", "关闭", "线性"},
+        options.add(option("snes9x_audio_interpolation", "Interpolação de áudio", new String[] {"Gaussiano", "3 vezes", "Sinc", "Fechar", "Linear"},
             new String[] {"gaussian", "cubic", "sinc", "none", "linear"}));
-        options.add(option("snes9x_overclock_cycles", "CPU 超频 / 减少拖慢", new String[] {"关闭（原始时序）", "轻度", "兼容模式", "最大（可能破坏时序）"},
+        options.add(option("snes9x_overclock_cycles", "Overclock da CPU / Reduzir lentidão", new String[] {"Desligado (temporização original)", "Leve", "Modo de compatibilidade", "Máximo (pode quebrar a sincronização)"},
             new String[] {"disabled", "light", "compatible", "max"}));
-        options.add(option("snes9x_overclock_superfx", "SuperFX 协处理器频率", new String[] {"100%（原始）", "50%", "60%", "70%", "80%", "90%", "150%", "200%", "250%", "300%", "350%", "400%", "450%", "500%"},
+        options.add(option("snes9x_overclock_superfx", "Frequência do coprocessador SuperFX", new String[] {"100% (Original)", "50%", "60%", "70%", "80%", "90%", "150%", "200%", "250%", "300%", "350%", "400%", "450%", "500%"},
             new String[] {"100%", "50%", "60%", "70%", "80%", "90%", "150%", "200%", "250%", "300%", "350%", "400%", "450%", "500%"}));
-        options.add(option("snes9x_reduce_sprite_flicker", "减少精灵闪烁（提高精灵数量）", new String[] {"关闭", "开启"},
+        options.add(option("snes9x_reduce_sprite_flicker", "Reduzir cintilação de sprites (aumentar limite)", new String[] {"Fechar", "Ativar"},
             new String[] {"disabled", "enabled"}));
         break;
       case "GB":
@@ -57,13 +57,13 @@ public final class PortableCoreOptions {
         // This trimmed mGBA runtime does not register custom model/filter options.
         break;
       case "MD":
-        options.add(option("genesis_plus_gx_region_detect", "主机地区", new String[] {"自动识别", "美洲 NTSC", "欧洲 PAL", "日本 NTSC"},
+        options.add(option("genesis_plus_gx_region_detect", "Região do console", new String[] {"Reconhecimento automático", "NTSC Américas", "Europa PAL", "Japão NTSC"},
             new String[] {"auto", "ntsc-u", "pal", "ntsc-j"}));
         break;
       case "PCE":
-        options.add(option("geargrafx_console_type", "主机型号", new String[] {"自动识别", "PC Engine（日版）", "SuperGrafx（日版）", "TurboGrafx-16（美版）"},
+        options.add(option("geargrafx_console_type", "Modelo do console", new String[] {"Reconhecimento automático", "PC Engine (Japão)", "SuperGrafx (Japão)", "TurboGrafx-16 (EUA)"},
             new String[] {"Auto", "PC Engine (JAP)", "SuperGrafx (JAP)", "TurboGrafx-16 (USA)"}));
-        options.add(option("geargrafx_no_sprite_limit", "取消精灵数量限制", new String[] {"关闭", "开启"},
+        options.add(option("geargrafx_no_sprite_limit", "Remover limite de quantidade de sprites", new String[] {"Fechar", "Ativar"},
             new String[] {"Disabled", "Enabled"}));
         break;
       default:
