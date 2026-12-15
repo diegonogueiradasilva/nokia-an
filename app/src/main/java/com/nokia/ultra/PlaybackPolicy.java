@@ -7,10 +7,10 @@ public final class PlaybackPolicy {
   private PlaybackPolicy() {}
 
   public enum Mode {
-    LIST_LOOP("列表循环"),
-    SINGLE_LOOP("单曲循环"),
-    SEQUENTIAL("顺序播放"),
-    SHUFFLE("随机播放");
+    LIST_LOOP("Repetir lista"),
+    SINGLE_LOOP("Repetir faixa"),
+    SEQUENTIAL("Reprodução sequencial"),
+    SHUFFLE("Ordem aleatória");
 
     private final String label;
 
