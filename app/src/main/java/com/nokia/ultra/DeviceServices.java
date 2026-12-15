@@ -61,7 +61,7 @@ public final class DeviceServices {
     if (!denied) listener.onChanged();
     else
       listener.onNotice(
-          "访问未授权", "对应功能需要系统权限。短信读取/发送还可能受到 Android 的受限权限策略限制；本应用不会假装读取或发送成功。可继续使用本地草稿与其它功能。");
+          "Acesso não autorizado", "As funções correspondentes exigem permissões do sistema. A leitura/envio de SMS também pode sofrer restrições pelas políticas de permissão do Android; este aplicativo não fingirá envio ou leitura bem-sucedidos. Você pode continuar usando rascunhos locais e outras funções.");
   }
 
   public File defaultFilesDirectory() {
@@ -82,7 +82,7 @@ public final class DeviceServices {
     for (File f : fs) {
       if (rows.size() >= 1000) break;
       rows.add(
-          new Row(f.getName(), f.isDirectory() ? "文件夹" : size(f.length()), f.getAbsolutePath()));
+          new Row(f.getName(), f.isDirectory() ? "Pasta" : size(f.length()), f.getAbsolutePath()));
     }
     return rows;
   }
@@ -107,8 +107,8 @@ public final class DeviceServices {
       }
       rows.add(
           new Row(
-              name == null ? "已授权目录" : name,
-              (p.isWritePermission() ? "读写授权" : "只读授权") + " · " + p.getUri().getAuthority(),
+              name == null ? "Diretório autorizado" : name,
+              (p.isWritePermission() ? "Permissão de leitura e escrita" : "Autorização somente leitura") + " · " + p.getUri().getAuthority(),
               p.getUri().toString()));
     }
     return rows;
@@ -125,16 +125,16 @@ public final class DeviceServices {
         activity.getContentResolver().releasePersistableUriPermission(selected, flags);
         for (UriPermission remaining : activity.getContentResolver().getPersistedUriPermissions())
           if (remaining.getUri().equals(selected)) {
-            listener.onNotice("取消失败", "系统仍保留此目录的授权。");
+            listener.onNotice("Falha ao cancelar", "O sistema ainda retém a autorização deste diretório.");
             return false;
           }
         return true;
       } catch (SecurityException e) {
-        listener.onNotice("取消失败", "系统未允许撤销该目录授权。");
+        listener.onNotice("Falha ao cancelar", "O sistema não permitiu revogar a autorização deste diretório.");
         return false;
       }
     }
-    listener.onNotice("目录授权", "此目录授权已经不存在。");
+    listener.onNotice("Autorização de diretório", "A permissão deste diretório não existe mais.");
     return true;
   }
 
@@ -163,7 +163,7 @@ public final class DeviceServices {
     try {
       activity.startActivityForResult(i, 42);
     } catch (ActivityNotFoundException e) {
-      listener.onNotice("目录授权", "设备没有系统目录授权组件。");
+      listener.onNotice("Autorização de diretório", "Dispositivo não possui componente de autorização de diretório do sistema.");
     }
   }
 
@@ -177,7 +177,7 @@ public final class DeviceServices {
       activity.getContentResolver().takePersistableUriPermission(data.getData(), flags);
       listener.onChanged();
     } catch (SecurityException e) {
-      listener.onNotice("访问失败", "无法保存目录授权，请重新选择目录。");
+      listener.onNotice("Falha no acesso", "Não foi possível salvar permissão do diretório. Selecione o diretório novamente.");
     }
   }
 
@@ -185,7 +185,7 @@ public final class DeviceServices {
     ArrayList<Row> rows = new ArrayList<>();
     Uri tree = Uri.parse(key);
     if (!hasDirectoryGrant(tree)) {
-      listener.onNotice("目录授权已取消", "请在文件管理中重新添加存储目录。");
+      listener.onNotice("Autorização de diretório cancelada", "Readicione o diretório de armazenamento em Arquivos.");
       return rows;
     }
     String id =
@@ -213,17 +213,17 @@ public final class DeviceServices {
               new Row(
                   c.getString(1),
                   DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))
-                      ? "文件夹"
+                      ? "Pasta"
                       : size(c.getLong(3)),
                   DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)).toString()));
     } catch (Exception e) {
-      listener.onNotice("访问失败", "此目录的访问已失效，或设备拒绝了访问。");
+      listener.onNotice("Falha no acesso", "O acesso a este diretório expirou ou o dispositivo recusou o acesso.");
     }
     Collections.sort(
         rows,
         (a, b) ->
-            a.detail.equals("文件夹") != b.detail.equals("文件夹")
-                ? (a.detail.equals("文件夹") ? -1 : 1)
+            a.detail.equals("Pasta") != b.detail.equals("Pasta")
+                ? (a.detail.equals("Pasta") ? -1 : 1)
                 : a.title.compareToIgnoreCase(b.title));
     return rows;
   }
@@ -279,7 +279,7 @@ public final class DeviceServices {
             rows.add(new Row(name == null ? number : name, number, number, c.getString(2)));
         }
     } catch (SecurityException e) {
-      listener.onNotice("联系人", "Android 未允许读取联系人。");
+      listener.onNotice("Contatos", "O Android não permitiu a leitura de contatos.");
     }
     return rows;
   }
@@ -316,9 +316,9 @@ public final class DeviceServices {
                   ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
               .build());
       activity.getContentResolver().applyBatch(ContactsContract.AUTHORITY, ops);
-      listener.onNotice("联系人", "已保存。");
+      listener.onNotice("Contatos", "Salvo.");
     } catch (Exception e) {
-      listener.onNotice("联系人", "保存失败：" + e.getMessage());
+      listener.onNotice("Contatos", "Falha ao salvar:" + e.getMessage());
     }
   }
 
@@ -342,7 +342,7 @@ public final class DeviceServices {
             rows.add(new Row(address, c.getString(1), address));
         }
     } catch (Exception e) {
-      listener.onNotice("信息", "Android 拒绝了短信读取；可在机身内编写和保存草稿。");
+      listener.onNotice("Mensagens", "O Android recusou a leitura de SMS; rascunhos podem ser redigidos e salvos no dispositivo.");
     }
     return rows;
   }
@@ -369,7 +369,7 @@ public final class DeviceServices {
                   c.getString(0),
                   ""));
     } catch (Exception e) {
-      listener.onNotice("读取失败", e.getMessage());
+      listener.onNotice("Falha na leitura", e.getMessage());
     }
     return rows;
   }
@@ -377,7 +377,7 @@ public final class DeviceServices {
   /** type 1: inbox; type 2: sent; type 4: pending, failed, and queued messages. */
   public List<Row> smsFolder(int type) {
     if (type != 1 && type != 2 && type != 4)
-      throw new IllegalArgumentException("不支持的短信文件夹：" + type);
+      throw new IllegalArgumentException("Pasta de SMS não suportada:" + type);
     ArrayList<Row> rows = new ArrayList<>();
     if (!hasPermission(Manifest.permission.READ_SMS)) return rows;
     String selection = type == 4 ? "type IN (4,5,6)" : "type=?";
@@ -396,7 +396,7 @@ public final class DeviceServices {
           String address = c.getString(0);
           rows.add(
               new Row(
-                  (address == null || address.isEmpty() ? "未知号码" : address)
+                  (address == null || address.isEmpty() ? "Número desconhecido" : address)
                       + " · "
                       + SmsStatus.label(c.getInt(3))
                       + " · "
@@ -405,7 +405,7 @@ public final class DeviceServices {
                   address == null ? "" : address));
         }
     } catch (Exception e) {
-      listener.onNotice("读取失败", e.getMessage());
+      listener.onNotice("Falha na leitura", e.getMessage());
     }
     return rows;
   }
@@ -413,7 +413,7 @@ public final class DeviceServices {
   @SuppressWarnings("deprecation")
   public void sendSms(String address, String text) {
     if (address.trim().isEmpty() || text.trim().isEmpty()) {
-      listener.onNotice("信息", "请输入收件人号码和正文。");
+      listener.onNotice("Mensagens", "Digite o número do destinatário e a mensagem.");
       return;
     }
     if (!hasPermission(Manifest.permission.SEND_SMS)) {
@@ -434,8 +434,8 @@ public final class DeviceServices {
               failed |= getResultCode() != Activity.RESULT_OK;
               if (received >= parts.size()) {
                 listener.onNotice(
-                    failed ? "发送失败" : "短信已发出",
-                    failed ? "运营商或系统拒绝了本次发送，请检查 SIM 卡、短信权限和话费。" : "全部短信分段已交给运营商发出；这不代表对方已经收到。");
+                    failed ? "Falha ao enviar" : "SMS enviado",
+                    failed ? "A operadora ou o sistema recusou o envio. Verifique o cartão SIM, permissões de SMS e saldo." : "Todas as partes do SMS foram entregues à operadora; isso não garante o recebimento do destinatário.");
                 try {
                   activity.unregisterReceiver(this);
                 } catch (Exception ignored) {
@@ -458,16 +458,16 @@ public final class DeviceServices {
                 new Intent(action).setPackage(activity.getPackageName()),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
       manager.sendMultipartTextMessage(address, null, parts, intents, null);
-      listener.onNotice("正在发送", "已提交短信请求，等待运营商返回结果。");
+      listener.onNotice("Enviando", "Solicitação de SMS enviada, aguardando resposta da operadora.");
     } catch (Exception e) {
-      listener.onNotice("发送失败", "设备不支持短信或 Android 限制了发送：" + e.getMessage());
+      listener.onNotice("Falha ao enviar", "O dispositivo não suporta SMS ou o Android restringiu o envio:" + e.getMessage());
     }
   }
 
   /** Opens only another dialer; it never places a call or asks to become the default app. */
   public void openExternalDialer(String number) {
     if (number == null || number.trim().isEmpty()) {
-      listener.onNotice("拨号", "请输入电话号码。");
+      listener.onNotice("Discagem", "Digite o número de telefone.");
       return;
     }
     try {
@@ -493,21 +493,21 @@ public final class DeviceServices {
         }
       }
       if (targets.isEmpty()) {
-        listener.onNotice("手机电话", "未找到其他可用拨号应用。你可安装或启用手机电话应用，或主动选择 Ultra 机身内通话。");
+        listener.onNotice("Telefone do celular", "Nenhum outro aplicativo de discagem encontrado. Você pode instalar/ativar o app Telefone do celular ou escolher chamadas no próprio Ultra.");
         return;
       }
-      Intent chooser = Intent.createChooser(targets.remove(0), "选择电话应用（仅填入号码）");
+      Intent chooser = Intent.createChooser(targets.remove(0), "Selecionar app de telefone (apenas preenche número)");
       if (!targets.isEmpty())
         chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, targets.toArray(new Intent[0]));
       activity.startActivity(chooser);
     } catch (ActivityNotFoundException | SecurityException e) {
-      listener.onNotice("手机电话", "所选电话应用不可用，请在 Android 设置中启用电话应用后重试。");
+      listener.onNotice("Telefone do celular", "O aplicativo de telefone selecionado não está disponível. Ative o aplicativo de telefone nas Configurações do Android e tente novamente.");
     }
   }
 
   public void call(String number) {
     if (number.trim().isEmpty()) {
-      listener.onNotice("拨号", "请输入电话号码。");
+      listener.onNotice("Discagem", "Digite o número de telefone.");
       return;
     }
     if (!hasPermission(Manifest.permission.CALL_PHONE)) {
@@ -518,14 +518,14 @@ public final class DeviceServices {
       android.telecom.TelecomManager telecom =
           (android.telecom.TelecomManager) activity.getSystemService(Context.TELECOM_SERVICE);
       if (!activity.getPackageName().equals(telecom.getDefaultDialerPackage())) {
-        listener.onNotice("通话", "请先在默认电话页面申请角色授权。");
+        listener.onNotice("Chamada", "Solicite autorização de função na página de telefone padrão primeiro.");
         return;
       }
       telecom.placeCall(Uri.fromParts("tel", number, null), new Bundle());
     } catch (SecurityException e) {
-      listener.onNotice("通话未授权", "Android 已拒绝或撤销通话权限，请重新授权后再确认拨打。");
+      listener.onNotice("Chamada não autorizada", "O Android recusou ou revogou a permissão de chamadas, autorize novamente antes de confirmar a ligação.");
     } catch (Exception e) {
-      listener.onNotice("通话失败", "无法建立通话：" + e.getMessage());
+      listener.onNotice("Falha na chamada", "Não foi possível estabelecer a chamada:" + e.getMessage());
     }
   }
 
@@ -540,11 +540,11 @@ public final class DeviceServices {
                   uri, DocumentsContract.getTreeDocumentId(uri));
         if (DocumentsContract.createDocument(
                 activity.getContentResolver(), uri, DocumentsContract.Document.MIME_TYPE_DIR, name)
-            == null) throw new IOException("设备未创建目录");
-      } else if (!new File(parent, name).mkdir()) throw new IOException("目录已存在或不可写");
+            == null) throw new IOException("O dispositivo não criou o diretório");
+      } else if (!new File(parent, name).mkdir()) throw new IOException("O diretório já existe ou não é gravável");
       return true;
     } catch (Exception e) {
-      listener.onNotice("创建失败", e.getMessage());
+      listener.onNotice("Falha ao criar", e.getMessage());
       return false;
     }
   }
@@ -554,14 +554,14 @@ public final class DeviceServices {
     try {
       if (key.startsWith("content:")) {
         if (DocumentsContract.renameDocument(activity.getContentResolver(), Uri.parse(key), name)
-            == null) throw new IOException("目录提供方拒绝重命名");
+            == null) throw new IOException("O provedor do diretório recusou a renomeação");
       } else {
         File source = new File(key), target = new File(source.getParentFile(), name);
-        if (target.exists() || !source.renameTo(target)) throw new IOException("目标已存在或没有写权限");
+        if (target.exists() || !source.renameTo(target)) throw new IOException("O destino já existe ou não possui permissão de escrita");
       }
       return true;
     } catch (Exception e) {
-      listener.onNotice("重命名失败", e.getMessage());
+      listener.onNotice("Falha ao renomear", e.getMessage());
       return false;
     }
   }
@@ -570,11 +570,11 @@ public final class DeviceServices {
     try {
       if (key.startsWith("content:")) {
         if (!DocumentsContract.deleteDocument(activity.getContentResolver(), Uri.parse(key)))
-          throw new IOException("目录提供方拒绝删除");
-      } else if (!new File(key).delete()) throw new IOException("目录非空或没有写权限；不会递归删除");
+          throw new IOException("O provedor do diretório recusou a exclusão");
+      } else if (!new File(key).delete()) throw new IOException("O diretório não está vazio ou não possui permissão de escrita; não será excluído recursivamente");
       return true;
     } catch (Exception e) {
-      listener.onNotice("删除失败", e.getMessage());
+      listener.onNotice("Falha ao excluir", e.getMessage());
       return false;
     }
   }
@@ -586,7 +586,7 @@ public final class DeviceServices {
         || name.contains("/")
         || name.contains("\\")
         || name.indexOf(0) >= 0) {
-      listener.onNotice("名称错误", "请输入普通文件名，不能包含路径分隔符。");
+      listener.onNotice("Erro de nome", "Digite um nome de arquivo normal, sem separadores de caminho.");
       return false;
     }
     return true;
