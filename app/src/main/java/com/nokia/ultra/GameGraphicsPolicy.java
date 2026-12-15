@@ -85,47 +85,47 @@ public final class GameGraphicsPolicy {
       return label.toString();
     }
     switch (filter) {
-      case "nearest": return "原始像素";
-      case "sharp": return "清晰锐化";
+      case "nearest": return "Pixels originais";
+      case "sharp": return "Nitidez clara";
       case "hq2x": return "HQX 2×";
       case "hq3x": return "HQX 3×";
       case "hq4x": return "HQX 4×";
       case "xbr2x": return "xBR 2×";
       case "xbr3x": return "xBR 3×";
       case "xbr4x": return "xBR 4×";
-      case "scanlines": return "扫描线";
-      case "dot": return "Dot 点阵";
-      case "crt": return "CRT 细栅格";
-      default: return "平滑滤镜";
+      case "scanlines": return "Linhas de varredura";
+      case "dot": return "Matriz de pontos (Dot)";
+      case "crt": return "Grade fina CRT";
+      default: return "Filtro de suavização";
     }
   }
 
   public static String filterDescription(String value) {
     String filter = normalizeFilter(value);
     if (filter.indexOf('+') >= 0)
-      return "按箭头顺序叠加 " + filter.split("\\+").length + " 层效果；重建倍率不直接相乘";
+      return "Sobrepor na ordem das setas " + filter.split("\\+").length + " camadas de efeito; multiplicadores de reconstrução não se multiplicam diretamente";
     switch (filter) {
-      case "nearest": return "不做平滑，保留像素边界";
-      case "sharp": return "增强轮廓，限制过度锐化";
+      case "nearest": return "Sem suavização, manter bordas de pixels";
+      case "sharp": return "Realçar contornos, limitar nitidez excessiva";
       case "hq2x": case "hq3x": case "hq4x":
-        return "HQX 像素画边缘重建；滤镜倍率独立于渲染分辨率";
+        return "Reconstrução de bordas pixel art HQX; o multiplicador do filtro é independente da resolução de renderização";
       case "xbr2x": case "xbr3x": case "xbr4x":
-        return "xBR 斜线与轮廓重建；滤镜倍率独立于渲染分辨率";
-      case "scanlines": return "细密横向扫描线，按最终显示像素绘制";
-      case "dot": return "可见细点阵与暗色网格，按最终显示像素绘制";
-      case "crt": return "RGB 三色细栅格与横向扫描纹理";
-      default: return "双线性采样与轻度邻域平滑，柔化像素边缘";
+        return "Reconstrução de diagonais e contornos xBR; escala de filtro independente da resolução de renderização";
+      case "scanlines": return "Linhas de varredura horizontais finas, desenhadas por pixels de exibição finais";
+      case "dot": return "Matriz de pontos finos e grade escura visíveis, desenhados de acordo com os pixels de exibição finais";
+      case "crt": return "Grade fina RGB tricolor e textura de varredura horizontal";
+      default: return "Aostragem bilinear e suavização leve de vizinhança para suavizar bordas de pixels";
     }
   }
 
   /** MRP currently uses a fixed guest framebuffer; this is presentation size only. */
   public static String mrpPresentationLabel(int value) {
     int scale = normalizeUpscale(value);
-    return scale == 1 ? "1× 原尺寸呈现缓冲" : scale + "× 呈现缓冲（不增加客体分辨率）";
+    return scale == 1 ? "1× Buffer de apresentação em tamanho original" : scale + "× Buffer de exibição (não aumenta resolução do objeto)";
   }
 
   public static String upscaleLabel(int value) {
     int scale = normalizeUpscale(value);
-    return scale == 1 ? "1× 原生渲染" : scale + "× 渲染分辨率";
+    return scale == 1 ? "1× Renderização nativa" : scale + "× Resolução de renderização";
   }
 }
