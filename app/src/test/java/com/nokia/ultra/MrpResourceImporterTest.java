@@ -16,9 +16,9 @@ import org.junit.Test;
 public class MrpResourceImporterTest {
   @Test public void rejectsMissingOrNonDirectorySelection() throws Exception {
     RecordingSink sink = new RecordingSink();
-    assertIo("请选择 mythroad 资源文件夹。", () -> MrpResourceImporter.copy(null, sink));
+    assertIo("Selecione a pasta de recursos mythroad.", () -> MrpResourceImporter.copy(null, sink));
     Node file = file("mythroad", "data");
-    assertIo("请选择 mythroad 资源文件夹。", () -> MrpResourceImporter.copy(file, sink));
+    assertIo("Selecione a pasta de recursos mythroad.", () -> MrpResourceImporter.copy(file, sink));
     assertEquals(0, file.opens);
     assertTrue(sink.attempted.isEmpty());
   }
@@ -74,7 +74,7 @@ public class MrpResourceImporterTest {
     Node first = dir("mythroad", firstFile);
     Node second = dir("MYTHROAD", secondFile);
     RecordingSink sink = new RecordingSink();
-    assertIo("存在多个同名 mythroad 文件夹，请直接选择需要的目录。",
+    assertIo("Existem várias pastas mythroad com o mesmo nome, escolha diretamente o diretório desejado.",
         () -> MrpResourceImporter.copy(dir("parent", first, second), sink));
     assertEquals(0, first.childReads);
     assertEquals(0, second.childReads);
@@ -94,7 +94,7 @@ public class MrpResourceImporterTest {
     assertEquals(2, result.imported);
     assertEquals(0, result.retained);
     assertEquals(4, result.visited);
-    assertEquals("导入 2 个文件，保留已有 0 个文件。", result.summary());
+    assertEquals("Importar 2 arquivos, mantendo os existentes 0 arquivos.", result.summary());
     assertEquals(1, first.stream.closes);
     assertEquals(1, second.stream.closes);
   }
@@ -114,7 +114,7 @@ public class MrpResourceImporterTest {
     assertEquals(0, retained.stream.reads);
     assertEquals(1, retained.stream.closes);
     assertEquals(1, imported.stream.closes);
-    assertEquals("导入 1 个文件，保留已有 1 个文件。", result.summary());
+    assertEquals("Importar 1 arquivos, mantendo os existentes 1 arquivos.", result.summary());
   }
 
   @Test public void unsafeFileAndDirectoryNamesFailBeforeTheirContentsAreRead() throws Exception {
@@ -123,7 +123,7 @@ public class MrpResourceImporterTest {
       for (boolean directory : new boolean[] {false, true}) {
         Node child = directory ? dir(name, file("hidden", "x")) : file(name, "x");
         RecordingSink sink = new RecordingSink();
-        assertIo("资源目录包含无效文件名。", () -> MrpResourceImporter.copy(dir("mythroad", child), sink));
+        assertIo("O diretório de recursos contém nomes de arquivos inválidos.", () -> MrpResourceImporter.copy(dir("mythroad", child), sink));
         assertEquals("name=" + name, 0, child.opens + child.childReads);
         assertTrue(sink.attempted.isEmpty());
       }
@@ -136,7 +136,7 @@ public class MrpResourceImporterTest {
       for (boolean directory : new boolean[] {false, true}) {
         Node child = directory ? dir(name) : file(name, "x");
         RecordingSink sink = new RecordingSink();
-        assertIo("资源文件名包含控制字符。", () -> MrpResourceImporter.copy(dir("mythroad", child), sink));
+        assertIo("O nome do arquivo de recurso contém caracteres de controle.", () -> MrpResourceImporter.copy(dir("mythroad", child), sink));
         assertEquals(0, child.opens + child.childReads);
         assertTrue(sink.attempted.isEmpty());
       }
@@ -162,7 +162,7 @@ public class MrpResourceImporterTest {
     Node deepest = dir("deepest", file("unreachable", "x"));
     Node root = chain(32, deepest);
     RecordingSink rejected = new RecordingSink();
-    assertIo("资源目录层级超过 32 层。", () -> MrpResourceImporter.copy(root, rejected));
+    assertIo("A hierarquia do diretório de recursos excede 32 níveis.", () -> MrpResourceImporter.copy(root, rejected));
     assertEquals(0, deepest.childReads);
     assertTrue(rejected.attempted.isEmpty());
   }
@@ -170,7 +170,7 @@ public class MrpResourceImporterTest {
   @Test public void cyclicDirectoryTerminatesAtDepthLimit() throws Exception {
     Node cycle = dir("loop");
     cycle.children.add(cycle);
-    assertIo("资源目录层级超过 32 层。", () -> MrpResourceImporter.copy(dir("mythroad", cycle), new RecordingSink()));
+    assertIo("A hierarquia do diretório de recursos excede 32 níveis.", () -> MrpResourceImporter.copy(dir("mythroad", cycle), new RecordingSink()));
     assertEquals(32, cycle.childReads);
   }
 
@@ -183,7 +183,7 @@ public class MrpResourceImporterTest {
     Node extra = file("extra", "x");
     selected.children.add(extra);
     RecordingSink second = new RecordingSink();
-    assertIo("资源文件超过 8192 个。", () -> MrpResourceImporter.copy(selected, second));
+    assertIo("Mais de 8192 arquivos de recurso.", () -> MrpResourceImporter.copy(selected, second));
     assertEquals(8192, second.committed.size());
     assertEquals(0, extra.opens);
   }
@@ -192,7 +192,7 @@ public class MrpResourceImporterTest {
     for (boolean mixed : new boolean[] {false, true}) {
       Node selected = files(8193);
       int[] calls = {0};
-      assertIo("资源文件超过 8192 个。", () -> MrpResourceImporter.copy(selected, (path, input) -> {
+      assertIo("Mais de 8192 arquivos de recurso.", () -> MrpResourceImporter.copy(selected, (path, input) -> {
         calls[0]++;
         return mixed && calls[0] % 2 == 0;
       }));
@@ -218,7 +218,7 @@ public class MrpResourceImporterTest {
     Node sentinel = file("unopened", "x");
     selected.children.add(sentinel);
     int readsBefore = selected.children.get(0).childReads;
-    assertIo("资源目录条目过多，请选择具体的 mythroad 目录。",
+    assertIo("Muitas entradas no diretório de recursos; selecione um diretório mythroad específico.",
         () -> MrpResourceImporter.copy(selected, new RecordingSink()));
     assertEquals(readsBefore, selected.children.get(0).childReads);
     assertEquals(0, sentinel.opens);
@@ -235,7 +235,7 @@ public class MrpResourceImporterTest {
     assertEquals(32768, MrpResourceImporter.copy(selected, new RecordingSink()).visited);
     Node extra = file("extra", "x");
     selected.children.add(extra);
-    assertIo("资源目录条目超过上限。", () -> MrpResourceImporter.copy(selected, new RecordingSink()));
+    assertIo("As entradas do diretório de recursos excedem o limite máximo.", () -> MrpResourceImporter.copy(selected, new RecordingSink()));
     assertEquals(0, extra.opens);
   }
 
@@ -244,7 +244,7 @@ public class MrpResourceImporterTest {
     Node candidate = dir("mythroad", file("inside", "x"));
     parent.children.add(candidate);
     for (int i = 0; i < 32768; i++) parent.children.add(dir("d" + i));
-    assertIo("资源目录条目过多，请选择具体的 mythroad 目录。",
+    assertIo("Muitas entradas no diretório de recursos; selecione um diretório mythroad específico.",
         () -> MrpResourceImporter.copy(parent, new RecordingSink()));
     assertEquals(0, candidate.childReads);
   }
@@ -325,7 +325,7 @@ public class MrpResourceImporterTest {
       else failing.childrenFailure = new IOException("children failed");
       Node later = file("later", "y");
       RecordingSink sink = new RecordingSink();
-      assertIo(returnNull ? "无法读取资源目录。" : "children failed",
+      assertIo(returnNull ? "Não foi possível ler o diretório de recursos." : "children failed",
           () -> MrpResourceImporter.copy(dir("mythroad", file("first", "x"), failing, later), sink));
       assertEquals(Arrays.asList("first"), new ArrayList<>(sink.committed.keySet()));
       assertEquals(0, later.opens);
@@ -336,7 +336,7 @@ public class MrpResourceImporterTest {
     Node parent = dir("parent");
     parent.children = null;
     RecordingSink sink = new RecordingSink();
-    assertIo("无法读取资源目录。", () -> MrpResourceImporter.copy(parent, sink));
+    assertIo("Não foi possível ler o diretório de recursos.", () -> MrpResourceImporter.copy(parent, sink));
     assertTrue(sink.attempted.isEmpty());
   }
 
