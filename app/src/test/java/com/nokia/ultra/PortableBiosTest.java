@@ -25,7 +25,7 @@ public final class PortableBiosTest {
   }
   @Test public void rejectsWrongBundledBytesAndCleansPartialFile() throws Exception {
     try { PortableBios.prepare(temporary.getRoot(), name -> new ByteArrayInputStream(new byte[8192])); fail(); }
-    catch (IOException expected) { assertTrue(expected.getMessage().contains("校验")); }
+    catch (IOException expected) { assertTrue(expected.getMessage().contains("verificação")); }
     assertEquals(0, new File(temporary.getRoot(), "console-system").list().length);
   }
   @Test public void rejectsDamagedUserBiosWithoutOverwritingIt() throws Exception {
