@@ -59,7 +59,7 @@ public final class HandsetGuideView extends ViewGroup {
     setFocusableInTouchMode(true);
     setSoundEffectsEnabled(false);
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-    setContentDescription("手机首次使用指南");
+    setContentDescription("Guia de primeiro uso do celular");
 
     card = new LinearLayout(context);
     card.setOrientation(LinearLayout.VERTICAL);
@@ -85,7 +85,7 @@ public final class HandsetGuideView extends ViewGroup {
     previous =
         button(
             context,
-            "上一步",
+            "Passo anterior",
             new OnClickListener() {
               @Override
               public void onClick(View v) {
@@ -95,7 +95,7 @@ public final class HandsetGuideView extends ViewGroup {
     next =
         button(
             context,
-            "下一步",
+            "Próximo passo",
             new OnClickListener() {
               @Override
               public void onClick(View v) {
@@ -110,7 +110,7 @@ public final class HandsetGuideView extends ViewGroup {
     skip =
         button(
             context,
-            "跳过",
+            "Pular",
             new OnClickListener() {
               @Override
               public void onClick(View v) {
@@ -195,32 +195,32 @@ public final class HandsetGuideView extends ViewGroup {
     String body;
     switch (step) {
       case 0:
-        title = "长按电源开机";
-        String hint = model == null ? "长按箭头所指的电源键开机。" : model.powerHint();
+        title = "Segurar liga/desligar p/ ligar";
+        String hint = model == null ? "Mantenha pressionada a tecla de liga/desligar indicada pela seta para ligar." : model.powerHint();
         String location =
-            model != null && model.isFrameless() ? "使用可拖动和缩放的虚拟按键。"
-                : model != null && model.usesEndAsPower() ? "箭头指向红色挂机键。" : "电源键是方向键右侧的方形大键。";
+            model != null && model.isFrameless() ? "Usar teclas virtuais arrastáveis e redimensionáveis."
+                : model != null && model.usesEndAsPower() ? "A seta aponta para a tecla vermelha de Desligar." : "A tecla Liga/Desliga é o botão quadrado grande à direita do D-pad.";
         body = location + "\n" + hint;
         break;
       case 1:
-        title = "方向与中心确认";
-        body = "按四向键移动选择。\n按中心键确认或打开项目。\n请点屏幕上的“下一步”继续指南，完成后即可操作机身。";
+        title = "Direção e OK central";
+        body = "Pressione as teclas direcionais para mover a seleção.\nPressione a tecla central para confirmar ou abrir o item.\nToque em \"Avançar\" na tela para continuar o guia; quando concluído, você poderá operar o dispositivo.";
         break;
       case 2:
-        title = "左右软键";
-        body = "左右软键对应屏幕底部的提示。\n左软键常用于选项，右软键常用于返回；具体功能以当前屏幕文字为准。";
+        title = "Teclas de seleção esq./dir.";
+        body = "As teclas de seleção esquerda/direita correspondem às opções na parte inferior da tela.\nA tecla esquerda costuma ser para Opções, e a direita para Voltar; a função exata depende do texto atual na tela.";
         break;
       case 3:
-        title = "菜单和返回";
-        body = "菜单键打开主菜单。\n返回／清除键用于退回或删除输入；右软键也可按屏幕提示返回。\n指南中按返回或 ESC 可关闭。";
+        title = "Menu e Voltar";
+        body = "A tecla Menu abre o Menu principal.\nAs teclas Voltar/Limpar servem para retornar ou apagar texto; a Softkey direita também pode voltar conforme as instruções na tela.\nNo guia, pressione Voltar ou ESC para fechar.";
         break;
       case 4:
-        title = "更换机身外观";
-        body = "开机后进入：\n主菜单 → 工具 → 设置 → 机身外观\n选择 Ultra、N79、5730、5320、N82、N-Gage QD 或无机身模式。选择后自动保存，QD 自动横屏。无机身模式可用布局工具栏拖动屏幕、四角缩放并调整虚拟键。";
+        title = "Mudar aparência do aparelho";
+        body = "Após ligar, vá para:\nMenu principal → Ferramentas → Configurações → Aparência do celular\nEscolha Ultra, N79, 5730, 5320, N82, N-Gage QD ou modo Sem corpo. Salvo automaticamente após a seleção, QD fica em modo paisagem automático. O modo Sem corpo permite arrastar a tela, redimensionar pelos cantos e ajustar teclas virtuais usando a barra de ferramentas.";
         break;
       default:
-        title = "设置与帮助";
-        body = "主菜单 → 工具 → 设置\n可调整按键震动及其他选项。\n待机时连续向下可选中日程与使用说明，确认进入帮助，可随时重看指南。";
+        title = "Configurações e ajuda";
+        body = "Menu principal → Ferramentas → Configurações\nAjuste vibração das teclas e outras opções.\nNa Tela inicial, role para baixo para selecionar agenda e instruções. Pressione OK para a ajuda e rever o guia.";
         break;
     }
     heading.setText(title);
@@ -229,8 +229,8 @@ public final class HandsetGuideView extends ViewGroup {
     instructions.setText(body);
     previous.setEnabled(step > 0);
     // Keep both completion routes explicit on the final page.
-    next.setText(step == STEP_COUNT - 1 ? "完成" : "下一步");
-    skip.setText(step == STEP_COUNT - 1 ? "完成" : "跳过");
+    next.setText(step == STEP_COUNT - 1 ? "Concluído" : "Próximo passo");
+    skip.setText(step == STEP_COUNT - 1 ? "Concluído" : "Pular");
   }
 
   @Override
