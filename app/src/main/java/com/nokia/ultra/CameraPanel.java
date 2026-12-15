@@ -83,7 +83,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
   private File lastSaved;
   private Bitmap reviewBitmap;
   private ImageView reviewImage;
-  private String message = "正在打开相机…";
+  private String message = "Abrindo câmera…";
   private final ViewTreeObserver.OnPreDrawListener geometryObserver =
       () -> {
         updateGeometry();
@@ -141,7 +141,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     directory = dir;
     listener = l;
     setBackgroundColor(Color.BLACK);
-    setContentDescription("内屏相机：点按取景或按确认键拍照，选项可设置闪光灯、白平衡与自拍");
+    setContentDescription("Câmera interna: toque no visor ou OK para tirar foto; Opções ajustam flash, balanço de branco e temporizador");
     try {
       int back = -1, front = -1;
       for (int i = 0; i < Camera.getNumberOfCameras(); i++) {
@@ -162,15 +162,15 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     LinearLayout toolbar = new LinearLayout(context);
     toolbar.setGravity(Gravity.CENTER_VERTICAL);
     toolbar.setBackgroundColor(BLUE);
-    modeLabel = label("拍照", 16);
+    modeLabel = label("Tirar foto", 16);
     modeLabel.setPadding(8, 0, 0, 0);
     toolbar.addView(modeLabel, new LinearLayout.LayoutParams(0, -1, 1));
-    TextView options = button("选项", this::showOptions);
+    TextView options = button("Opções", this::showOptions);
     toolbar.addView(options, new LinearLayout.LayoutParams(64, -1));
-    lensButton = button("↻ 镜头", this::switchLens);
+    lensButton = button("↻ Câmera", this::switchLens);
     lensButton.setEnabled(lenses.size() > 1);
     lensButton.setAlpha(lenses.size() > 1 ? 1f : .42f);
-    lensButton.setContentDescription(lenses.size() > 1 ? "切换前后摄像头" : "此设备没有可切换的前后摄像头");
+    lensButton.setContentDescription(lenses.size() > 1 ? "Alternar câmeras frontal e traseira" : "Este dispositivo não possui câmeras frontal e traseira alternáveis");
     toolbar.addView(lensButton, new LinearLayout.LayoutParams(76, -1));
     column.addView(toolbar, new LinearLayout.LayoutParams(-1, 32));
 
@@ -196,7 +196,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     status = label(message, 13);
     status.setPadding(6, 0, 0, 0);
     bottom.addView(status, new LinearLayout.LayoutParams(0, -1, 1));
-    bottom.addView(button("查看", this::showReview), new LinearLayout.LayoutParams(52, -1));
+    bottom.addView(button("Ver", this::showReview), new LinearLayout.LayoutParams(52, -1));
     column.addView(bottom, new LinearLayout.LayoutParams(-1, 28));
   }
 
@@ -319,7 +319,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     }
     reopenWhenReleased = false;
     if (lenses.isEmpty()) {
-      fail("设备未提供可用摄像头。");
+      fail("O dispositivo não disponibilizou uma câmera funcional.");
       return;
     }
     final Session s = new Session(lenses.get(lensIndex));
@@ -340,7 +340,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                         () -> {
                           if (session == s) {
                             releaseSession();
-                            fail("相机已断开（" + error + "），请离开后重试。");
+                            fail("Câmera desconectada (" + error + "), saia e tente novamente.");
                           }
                         }));
             configure(s, display);
@@ -351,7 +351,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                 () -> {
                   if (session == s) {
                     message = "";
-                    modeLabel.setText(s.front ? "拍照 · 前摄" : "拍照 · 主摄");
+                    modeLabel.setText(s.front ? "Tirar foto · Câmera frontal" : "Tirar foto · Câmera principal");
                     transform(s);
                     updateStatus();
                   }
@@ -361,7 +361,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                 () -> {
                   if (session == s) {
                     releaseSession();
-                    fail("无法打开相机：" + readable(error));
+                    fail("Não foi possible abrir a câmera:" + readable(error));
                   }
                 });
           }
@@ -469,7 +469,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
           } catch (Exception error) {
             ui.post(
                 () -> {
-                  if (session == s) fail("相机设置未能应用：" + readable(error));
+                  if (session == s) fail("Falha ao aplicar configurações da câmera:" + readable(error));
                 });
           }
         });
@@ -492,7 +492,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
   void switchLens() {
     if (taking || saving) return;
     if (lenses.size() < 2) {
-      fail("此设备没有可切换的前后摄像头。");
+      fail("Este dispositivo não possui câmeras frontal e traseira alternáveis.");
       return;
     }
     cancelTimer();
@@ -500,7 +500,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     releaseSession();
     lensIndex = (lensIndex + 1) % lenses.size();
     capabilities = Capabilities.EMPTY;
-    message = "正在切换镜头…";
+    message = "Alternando câmera…";
     updateStatus();
     if (active && preview.isAvailable()) open(preview.getSurfaceTexture());
   }
@@ -531,7 +531,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
       return;
     }
     countdown.setText(String.valueOf(countdownSeconds));
-    message = "自拍倒计时 · 再按拍摄取消";
+    message = "Contagem regressiva da selfie · Pressione disparar novamente para cancelar";
     updateStatus();
     countdownSeconds--;
     ui.postDelayed(() -> tick(token), 1000);
@@ -541,7 +541,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     timerGeneration++;
     countdownSeconds = 0;
     countdown.setVisibility(GONE);
-    if (message.startsWith("自拍")) message = "";
+    if (message.startsWith("Selfie")) message = "";
     updateStatus();
   }
 
@@ -552,7 +552,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     final int captureLcdRotation = lcdRotation,
         captureMultiplier = sizeMultiplier,
         captureQuality = jpegQuality;
-    message = "正在拍摄…";
+    message = "Capturando…";
     updateStatus();
     s.handler.post(
         () -> {
@@ -561,7 +561,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                 () -> {
                   if (session == s) {
                     taking = false;
-                    message = "相机尚未就绪";
+                    message = "A câmera ainda não está pronta";
                     updateStatus();
                   }
                 });
@@ -581,7 +581,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                   ui.post(
                       () -> {
                         if (session == s) {
-                          message = "正在裁剪保存…";
+                          message = "Recortando e salvando…";
                           updateStatus();
                         }
                       });
@@ -599,7 +599,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                             try {
                               file = saveJpeg(data, request);
                             } catch (Exception | OutOfMemoryError failure) {
-                              error = "照片保存失败：" + readable(failure);
+                              error = "Falha ao salvar foto:" + readable(failure);
                             }
                             File saved = file;
                             String problem = error;
@@ -629,7 +629,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                 () -> {
                   if (session == s) {
                     taking = false;
-                    fail("拍摄失败：" + readable(error));
+                    fail("Falha ao capturar:" + readable(error));
                   }
                 });
           }
@@ -639,7 +639,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
   // Invoked only by the lcd-camera-jpeg writer thread, not the View's UI thread.
   @WorkerThread
   private File saveJpeg(byte[] data, Capture request) throws IOException {
-    if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("无法创建照片目录");
+    if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Não foi possible criar o diretório de fotos");
     File source = File.createTempFile(".camera-source-", ".jpg", directory);
     File result = null;
     BitmapRegionDecoder decoder = null;
@@ -653,7 +653,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
           exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
       if (orientation < 1 || orientation > 8) orientation = 1;
       decoder = BitmapRegionDecoder.newInstance(source.getAbsolutePath(), false);
-      if (decoder == null) throw new IOException("无法读取相机 JPEG");
+      if (decoder == null) throw new IOException("Não foi possível ler JPEG da câmera");
       int encodedWidth = decoder.getWidth(), encodedHeight = decoder.getHeight();
       // Some HALs leave a requested quarter-turn in neither pixels nor EXIF. Detect that case.
       if (orientation == 1
@@ -682,7 +682,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
           decoder.decodeRegion(
               new Rect(crop.left, crop.top, crop.left + crop.width, crop.top + crop.height),
               options);
-      if (decoded == null) throw new IOException("JPEG 裁剪失败");
+      if (decoded == null) throw new IOException("Falha no recorte JPEG");
       CameraCapturePolicy.Size savedSize =
           CameraCapturePolicy.oriented(target, request.lcdRotation);
       output = Bitmap.createBitmap(savedSize.width, savedSize.height, Bitmap.Config.ARGB_8888);
@@ -705,7 +705,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
       result = File.createTempFile(".camera-result-", ".jpg", directory);
       try (FileOutputStream stream = new FileOutputStream(result)) {
         if (!output.compress(Bitmap.CompressFormat.JPEG, request.quality, stream))
-          throw new IOException("JPEG 压缩失败");
+          throw new IOException("Falha na compressão JPEG");
         stream.flush();
       }
       String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date());
@@ -713,7 +713,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
           new File(
               directory,
               "IMG_" + stamp + "_" + Long.toHexString(System.nanoTime() & 0xffff) + ".jpg");
-      if (!result.renameTo(saved)) throw new IOException("无法完成照片文件");
+      if (!result.renameTo(saved)) throw new IOException("Não foi possível concluir o arquivo de foto");
       result = null;
       return saved;
     } finally {
@@ -734,7 +734,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     LinearLayout column = new LinearLayout(getContext());
     column.setOrientation(LinearLayout.VERTICAL);
     panel.addView(column, new LayoutParams(-1, -1));
-    TextView title = label("相机选项", 19);
+    TextView title = label("Opções da câmera", 19);
     title.setPadding(10, 0, 0, 0);
     title.setBackgroundColor(BLUE);
     column.addView(title, new LinearLayout.LayoutParams(-1, 34));
@@ -743,17 +743,17 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     LinearLayout rows = new LinearLayout(getContext());
     rows.setOrientation(LinearLayout.VERTICAL);
     scroll.addView(rows);
-    option(rows, "模式", "照片 · 本工程未接入录像", false, null);
+    option(rows, "Modo", "Fotos · Gravação de vídeo não implementada", false, null);
     option(
         rows,
-        "前后镜头",
-        lenses.size() > 1 ? "切换主摄 / 前摄" : "设备仅提供一个摄像头",
+        "Câmeras frontal/traseira",
+        lenses.size() > 1 ? "Alternar câmera traseira / frontal" : "O dispositivo possui apenas uma câmera",
         lenses.size() > 1,
         this::switchLens);
     option(
         rows,
-        "闪光灯",
-        capabilities.flash.size() > 1 ? flashLabel(selectedFlash) : "设备不支持可调闪光灯",
+        "Flash",
+        capabilities.flash.size() > 1 ? flashLabel(selectedFlash) : "O dispositivo não suporta flash ajustável",
         capabilities.flash.size() > 1,
         () -> {
           selectedFlash = next(capabilities.flash, selectedFlash);
@@ -762,8 +762,8 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
         });
     option(
         rows,
-        "白平衡",
-        capabilities.whiteBalance.size() > 1 ? whiteLabel(selectedWhiteBalance) : "设备未提供可调白平衡",
+        "Balanço de branco",
+        capabilities.whiteBalance.size() > 1 ? whiteLabel(selectedWhiteBalance) : "Dispositivo não oferece balanço de branco ajustável",
         capabilities.whiteBalance.size() > 1,
         () -> {
           selectedWhiteBalance = next(capabilities.whiteBalance, selectedWhiteBalance);
@@ -772,8 +772,8 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
         });
     option(
         rows,
-        "自拍定时",
-        timerSeconds == 0 ? "关闭" : timerSeconds + " 秒",
+        "Temporizador de selfie",
+        timerSeconds == 0 ? "Fechar" : timerSeconds + " s",
         true,
         () -> {
           timerSeconds = timerSeconds == 0 ? 2 : timerSeconds == 2 ? 10 : 0;
@@ -782,8 +782,8 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     CameraCapturePolicy.Size output = currentOutputSize();
     option(
         rows,
-        "照片尺寸",
-        (sizeMultiplier == 1 ? "屏幕（默认）" : sizeMultiplier + " 倍屏幕")
+        "Tamanho da foto",
+        (sizeMultiplier == 1 ? "Tela (padrão)" : sizeMultiplier + "x tamanho da tela")
             + " · "
             + output.width
             + "×"
@@ -796,8 +796,8 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
         });
     option(
         rows,
-        "JPEG 质量",
-        jpegQuality == 90 ? "标准" : jpegQuality == 96 ? "精细" : "节省空间",
+        "Qualidade JPEG",
+        jpegQuality == 90 ? "Padrão" : jpegQuality == 96 ? "Fino" : "Economizar espaço",
         true,
         () -> {
           jpegQuality = jpegQuality == 90 ? 96 : jpegQuality == 96 ? 78 : 90;
@@ -805,8 +805,8 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
         });
     option(
         rows,
-        "取景网格",
-        gridEnabled ? "显示" : "隐藏",
+        "Grade do visor",
+        gridEnabled ? "Exibição" : "Ocultar",
         true,
         () -> {
           gridEnabled = !gridEnabled;
@@ -815,12 +815,12 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
         });
     option(
         rows,
-        "查看照片",
-        lastSaved == null ? "拍摄后可查看本次照片" : lastSaved.getName(),
+        "Ver fotos",
+        lastSaved == null ? "A foto atual pode ser visualizada após o disparo" : lastSaved.getName(),
         lastSaved != null,
         this::showReview);
-    option(rows, "保存说明", "按可见取景裁剪；前摄与镜像取景一致\n最长 1600 像素，镜头分辨率不足时下调", false, null);
-    TextView done = button("完成 · 返回取景", this::hideOverlay);
+    option(rows, "Salvar instruções", "Recortar de acordo com o enquadramento visível; a câmera frontal coincide com o espelhado\nMáximo de 1600 pixels, reduzido quando a resolução da lente for insuficiente", false, null);
+    TextView done = button("Concluído · Voltar ao visor", this::hideOverlay);
     done.setBackgroundColor(BLUE);
     column.addView(done, new LinearLayout.LayoutParams(-1, 34));
     overlayChoice(done, BLUE, this::hideOverlay);
@@ -835,7 +835,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     row.setBackgroundColor(color);
     row.setAlpha(enabled ? 1f : .48f);
     row.setEnabled(enabled);
-    row.setContentDescription(title + "，" + value + (enabled ? "，按确认键切换" : "，不可调节"));
+    row.setContentDescription(title + "，" + value + (enabled ? ", pressione OK para alternar" : ", não ajustável"));
     if (enabled && action != null) overlayChoice(row, color, action);
     rows.addView(row, new LinearLayout.LayoutParams(-1, -2));
   }
@@ -843,7 +843,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
   private void showReview() {
     if (taking || saving) return;
     if (lastSaved == null) {
-      message = "拍照后可在此查看；全部照片见内屏相册";
+      message = "Fotos tiradas podem ser vistas aqui; todas as fotos na Galeria da tela interna";
       updateStatus();
       return;
     }
@@ -856,7 +856,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
     LayoutParams picture = new LayoutParams(-1, -1);
     picture.bottomMargin = 34;
     panel.addView(image, picture);
-    TextView done = button("照片 " + savedCount + " · 返回取景", this::hideOverlay);
+    TextView done = button("Fotos " + savedCount + " · Voltar ao visor", this::hideOverlay);
     done.setBackgroundColor(BLUE);
     panel.addView(done, new LayoutParams(-1, 34, Gravity.BOTTOM));
     overlayChoice(done, BLUE, this::hideOverlay);
@@ -888,7 +888,7 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                     }
                     if (loaded == null) {
                       hideOverlay();
-                      fail("无法读取已保存的照片。");
+                      fail("Não foi possível ler as fotos salvas.");
                     } else {
                       reviewBitmap = loaded;
                       image.setImageBitmap(loaded);
@@ -995,27 +995,27 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
   }
 
   private static String flashLabel(String value) {
-    return "auto".equals(value) ? "自动" : "on".equals(value) ? "开" : "关";
+    return "auto".equals(value) ? "Automático" : "on".equals(value) ? "Ligado" : "Desligado";
   }
 
   private static String whiteLabel(String value) {
     switch (value) {
       case "daylight":
-        return "日光";
+        return "Luz do dia";
       case "cloudy-daylight":
-        return "阴天";
+        return "Nublado";
       case "incandescent":
-        return "白炽灯";
+        return "Incandescente";
       case "fluorescent":
-        return "荧光灯";
+        return "Fluorescente";
       case "warm-fluorescent":
-        return "暖荧光灯";
+        return "Fluorescente quente";
       case "twilight":
-        return "黄昏";
+        return "Crepúsculo";
       case "shade":
-        return "阴影";
+        return "Sombra";
       default:
-        return "自动";
+        return "Automático";
     }
   }
 
@@ -1061,14 +1061,14 @@ final class CameraPanel extends FrameLayout implements TextureView.SurfaceTextur
                 + "×"
                 + output.height
                 + " · "
-                + (capabilities.flash.size() > 1 ? "闪光" + flashLabel(selectedFlash) + " · " : "")
+                + (capabilities.flash.size() > 1 ? "Flash" + flashLabel(selectedFlash) + " · " : "")
                 + savedCount
-                + " 张"
+                + " imagens"
             : message);
   }
 
   private void fail(String problem) {
-    message = problem == null ? "相机操作失败" : problem;
+    message = problem == null ? "Falha na operação da câmera" : problem;
     updateStatus();
     if (active) listener.error(message);
   }
