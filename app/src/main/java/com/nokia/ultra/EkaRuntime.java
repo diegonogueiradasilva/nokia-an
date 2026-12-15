@@ -212,7 +212,7 @@ public final class EkaRuntime {
     // Do not trust the old Apparc snapshot. Re-enumeration happens only after a successful reset.
     for (App remaining : apps()) {
       if (plan.ownedAppUids.contains(remaining.unsignedUid()))
-        throw new IOException("应用注册图标仍在，未确认卸载完成：" + remaining.title);
+        throw new IOException("Ícone de registro do aplicativo ainda presente, desinstalação não confirmada:" + remaining.title);
     }
     return plan.ownedAppUids;
   }
@@ -239,7 +239,7 @@ public final class EkaRuntime {
     final File transaction = new File(root, ".eka-setup-" + UUID.randomUUID().toString());
     ensureDirectory(transaction);
     try {
-      progress(progress, "检查诺基亚 5320 数据", 0, 4);
+      progress(progress, "Verificar dados do Nokia 5320", 0, 4);
       installPresetIfNeeded(transaction, progress);
       // Register both firmware identities before the singleton native core reads devices.yml.
       // Merge old isolated QD user files without replacing shared files, before metadata/native boot.
@@ -251,33 +251,33 @@ public final class EkaRuntime {
           EkaFirmwareStore.repairNgage2Client(root, client);
         }
       }
-      progress(progress, "准备 EKA 资源", 2, 4);
+      progress(progress, "Preparando recursos EKA", 2, 4);
       stageAssets(ASSET_CONTENT, root);
       writeDefaultConfigIfMissing();
       ensureDriveDirectories();
-      progress(progress, "启动 EKA 内核", 3, 4);
+      progress(progress, "Iniciar kernel EKA", 3, 4);
       if (!Emulator.isInitialized()) Emulator.initialize(context, root.getAbsolutePath());
-      if (!Emulator.isInitialized()) throw new IllegalStateException("EKA 内核没有进入就绪状态");
+      if (!Emulator.isInitialized()) throw new IllegalStateException("O núcleo EKA não entrou no estado de pronto");
       Emulator.selectFirmware(profile.firmwareCode);
       writeReadyMarker();
       if (profile == Profile.NGAGE_QD) qdAppsSnapshot = currentQdAppsSnapshot();
       prepared = true;
-      progress(progress, profile.title + " 已就绪", 4, 4);
+      progress(progress, profile.title + " Pronto", 4, 4);
     } catch (IOException e) {
       throw e;
     } catch (RuntimeException e) {
-      throw new IllegalStateException("准备 " + profile.title + " 运行环境失败：" + message(e), e);
+      throw new IllegalStateException("Preparando " + profile.title + " Falha no ambiente de execução: " + message(e), e);
     } finally {
-      if (!deleteOwnedTree(transaction)) throw new IOException("无法清理本次 EKA 初始化临时目录：" + transaction);
+      if (!deleteOwnedTree(transaction)) throw new IOException("Não foi possível limpar o diretório temporário de inicialização EKA:" + transaction);
     }
   }
 
   /** Explicit idempotent core check for code that already called prepare(). */
   public synchronized void initialize() {
     if (!prepared || !new File(root, READY_NAME).isFile())
-      throw new IllegalStateException("请先在后台调用 prepare() 完成首次初始化");
+      throw new IllegalStateException("Chame prepare() em segundo plano primeiro para concluir a inicialização inicial");
     if (!Emulator.isInitialized()) Emulator.initialize(context, root.getAbsolutePath());
-    if (!Emulator.isInitialized()) throw new IllegalStateException("EKA 内核尚未初始化");
+    if (!Emulator.isInitialized()) throw new IllegalStateException("O núcleo EKA ainda não foi inicializado");
     Emulator.selectFirmware(profile.firmwareCode);
   }
 
@@ -321,7 +321,7 @@ public final class EkaRuntime {
       if (snapshot != null) qdAppsSnapshot = snapshot;
       return true;
     }
-    if (runtimeIdle && installedAppsRefresh.isPending()) throw new IOException("EKA 无法刷新安装后的应用注册表");
+    if (runtimeIdle && installedAppsRefresh.isPending()) throw new IOException("O EKA não pôde atualizar o registro de apps após a instalação");
     return false;
   }
 
@@ -345,8 +345,8 @@ public final class EkaRuntime {
   public synchronized List<App> apps() throws IOException {
     requireInitialized();
     String[] pairs = Emulator.getApps();
-    if (pairs == null) throw new IOException("EKA 未返回应用列表");
-    if ((pairs.length & 1) != 0) throw new IOException("EKA 应用列表格式错误（UID/name 数量不匹配）");
+    if (pairs == null) throw new IOException("EKA não retornou a lista de aplicativos");
+    if ((pairs.length & 1) != 0) throw new IOException("Formato da lista de apps do EKA incorreto (quantidade de UID/name não coincide)");
 
     File data = new File(root, "data");
     Set<Long> romUids = collectRegistrationUids(data, 'z', true);
@@ -363,14 +363,14 @@ public final class EkaRuntime {
       try {
         uid = Long.parseLong(pairs[i]);
       } catch (NumberFormatException e) {
-        throw new IOException("EKA 返回无效应用 UID：" + pairs[i], e);
+        throw new IOException("EKA retornou UID de aplicativo inválido: " + pairs[i], e);
       }
-      if (uid < 0 || uid > 0xffffffffL) throw new IOException("EKA 返回超范围应用 UID：" + pairs[i]);
+      if (uid < 0 || uid > 0xffffffffL) throw new IOException("EKA retornou UID de aplicativo fora do limite: " + pairs[i]);
       boolean userRegistration = liveUserUids.contains(uid);
       if (romUids.contains(uid) && !userRegistration) continue;
       if (!seen.add(uid)) continue;
       String name = pairs[i + 1] == null ? "" : pairs[i + 1].trim();
-      if (name.isEmpty()) name = String.format(Locale.ROOT, "应用 %08X", uid);
+      if (name.isEmpty()) name = String.format(Locale.ROOT, "Aplicativo %08X", uid);
       result.add(new App((int) uid, name));
       if (!romUids.contains(uid)) observed.add(uid);
     }
@@ -441,10 +441,10 @@ public final class EkaRuntime {
   /** Returns present C:/D:/E:/Z: roots in this profile's guest filesystem. */
   public List<Drive> driveRoots() {
     ArrayList<Drive> result = new ArrayList<>();
-    addDrive(result, 'c', driveRoot('c'), "C: 手机存储");
-    addDrive(result, 'd', driveRoot('d'), "D: 手机内存");
-    addDrive(result, 'e', driveRoot('e'), "E: 存储卡");
-    addDrive(result, 'z', driveRoot('z'), "Z: 系统 ROM");
+    addDrive(result, 'c', driveRoot('c'), "C: Memória do telefone");
+    addDrive(result, 'd', driveRoot('d'), "D: Memória RAM do telefone");
+    addDrive(result, 'e', driveRoot('e'), "E: Cartão de memória");
+    addDrive(result, 'z', driveRoot('z'), "Z: ROM do sistema");
     return Collections.unmodifiableList(result);
   }
 
@@ -483,34 +483,34 @@ public final class EkaRuntime {
         (stage, done, total) -> progress(progress, stage, done, total))) {
       switch (plan.kind) {
         case SIS:
-          progress(progress, "安装 Symbian SIS/SISX", 0, 1);
+          progress(progress, "Instalar Symbian SIS/SISX", 0, 1);
           installSis(plan.payload);
-          progress(progress, "SIS/SISX 安装完成", 1, 1);
-          return new InstallResult(plan.kind, "安装成功：" + source.getName(), false);
+          progress(progress, "Instalação do SIS/SISX concluída", 1, 1);
+          return new InstallResult(plan.kind, "Instalação concluída com sucesso:" + source.getName(), false);
         case NGAGE_CARD:
           if (profile != Profile.NGAGE_QD)
-            throw new IOException("已识别一代 N-Gage 卡带；请切换 N-Gage QD 后安装，未写入游戏数据");
-          progress(progress, "安装 N-Gage QD 卡带", 0, 1);
+            throw new IOException("Cartucho de 1ª geração do N-Gage reconhecido; mude para N-Gage QD antes de instalar, dados de jogo não gravados");
+          progress(progress, "Instalar cartucho N-Gage QD", 0, 1);
           NgageCardInstaller.install(plan.payload, driveRoot('e'));
           installedAppsRefresh.installationAttempted();
           refreshInstalledAppsWhenIdle(true);
-          progress(progress, "N-Gage QD 卡带安装完成", 1, 1);
-          return new InstallResult(plan.kind, "卡带已安装到 N-Gage QD：" + source.getName(), false);
+          progress(progress, "Instalação do cartucho N-Gage QD concluída", 1, 1);
+          return new InstallResult(plan.kind, "Cartucho instalado no N-Gage QD:" + source.getName(), false);
         case NGAGE2:
           if (profile != Profile.NOKIA_5320)
-            throw new IOException("N-Gage2 需要 Nokia 5320 / S60v3 固件；QD 运行一代卡带，未导入游戏数据");
-          progress(progress, "复制 N-Gage2 安装包", 0, 1);
+            throw new IOException("O N-Gage2 requer firmware Nokia 5320 / S60v3; o QD executa cartuchos da 1ª geração, dados do jogo não importados");
+          progress(progress, "Copiar pacote de instalação N-Gage2", 0, 1);
           InstallPackagePolicy.importNgage2(plan.payload, new File(root, "data/drives/e"));
           // The shared E: inbox is intentional. Copy only; the user opens Games manually so its
           // own auto-installer handles the pending container. Never launch/reset the guest here.
-          progress(progress, "N-Gage2 安装包已复制", 1, 1);
+          progress(progress, "Pacote de instalação N-Gage2 copiado", 1, 1);
           return new InstallResult(plan.kind,
-              "安装包已复制到共享 E:\\n-gage\\，请手动启动 N-Gage 游戏平台以触发自动安装；复制不代表安装完成", false);
+              "O pacote de instalação foi copiado para E:\\n-gage\\ compartilhado. Inicie manualmente a plataforma N-Gage para disparar a instalação automática; copiar não significa instalação concluída", false);
         default:
-          throw new IOException("无法识别安装包类型");
+          throw new IOException("Não foi possível reconhecer o tipo de pacote de instalação");
       }
     } catch (LinkageError error) {
-      throw new IOException("当前 EKA 内核缺少所需安装接口：" + message(error), error);
+      throw new IOException("Falta a interface de instalação necessária no núcleo EKA atual:" + message(error), error);
     }
   }
 
@@ -520,9 +520,9 @@ public final class EkaRuntime {
    */
   public synchronized App continueNgage2Installation() throws IOException {
     requireInitialized();
-    if (profile != Profile.NOKIA_5320) throw new IOException("请在 Nokia 5320 中继续 N-Gage2 安装");
-    if (pendingNgage2Packages().isEmpty()) throw new IOException("E:\\n-gage 没有待安装的 .n-gage 文件");
-    return new App(InstallPackagePolicy.NGAGE_CLIENT_UID, "N-Gage 游戏平台");
+    if (profile != Profile.NOKIA_5320) throw new IOException("Continue a instalação do N-Gage2 no Nokia 5320");
+    if (pendingNgage2Packages().isEmpty()) throw new IOException("E:\\n-gage não possui arquivos .n-gage a serem instalados");
+    return new App(InstallPackagePolicy.NGAGE_CLIENT_UID, "Plataforma de jogos N-Gage");
   }
 
   /** Durable pending import inventory; never interprets an imported file as an installed title. */
@@ -531,15 +531,15 @@ public final class EkaRuntime {
     ArrayList<File> result = new ArrayList<>();
     if (profile != Profile.NOKIA_5320) return Collections.unmodifiableList(result);
     File[] roots = new File(root, "data/drives/e").listFiles();
-    if (roots == null) throw new IOException("无法读取 N-Gage2 E: 驱动器");
+    if (roots == null) throw new IOException("Não foi possível ler a unidade E: do N-Gage2");
     File directory = null;
     for (File candidate : roots) if (candidate.getName().equalsIgnoreCase("n-gage")) {
-      if (directory != null || !candidate.isDirectory()) throw new IOException("N-Gage2 导入目录无效或存在大小写冲突");
+      if (directory != null || !candidate.isDirectory()) throw new IOException("Diretório de importação do N-Gage2 inválido ou com conflito de maiúsculas/minúsculas");
       directory = candidate;
     }
     if (directory == null) return Collections.unmodifiableList(result);
     File[] files = directory.listFiles();
-    if (files == null) throw new IOException("无法读取 N-Gage2 导入目录");
+    if (files == null) throw new IOException("Não foi possível ler o diretório de importação do N-Gage2");
     for (File file : files) if (file.isFile() && file.getName().toLowerCase(Locale.ROOT).endsWith(".n-gage"))
       result.add(file);
     Collections.sort(result);
@@ -551,13 +551,13 @@ public final class EkaRuntime {
     try {
       code = Emulator.installApp(installFile.getAbsolutePath());
     } catch (RuntimeException e) {
-      throw new IOException("EKA 安装 SIS 失败：" + message(e), e);
+      throw new IOException("Falha ao instalar SIS no EKA: " + message(e), e);
     } finally {
       // Native installers may have written some registration files even when they fail/cancel.
       installedAppsRefresh.installationAttempted();
     }
     if (code != 0) {
-      String reason = code == 1 ? "安装已取消" : code == 2 ? "SIS 文件无效或不受支持" : "EKA 安装错误 " + code;
+      String reason = code == 1 ? "Instalação cancelada" : code == 2 ? "Arquivo SIS inválido ou não suportado" : "Erro de instalação do EKA " + code;
       throw new IOException(reason + "（native result=" + code + "）");
     }
     Set<Long> observed = readObservedUids();
@@ -570,21 +570,21 @@ public final class EkaRuntime {
 
   private void requireInitialized() {
     if (!prepared || !Emulator.isInitialized())
-      throw new IllegalStateException("EKA 尚未就绪，请先调用 prepare() 并等待成功");
+      throw new IllegalStateException("EKA ainda não está pronto, chame prepare() primeiro e aguarde o sucesso");
     if (!Emulator.isFirmwareSelected(profile.firmwareCode))
-      throw new IllegalStateException("EKA 当前设备已切换；丢弃旧 " + profile.title + " 运行时任务");
+      throw new IllegalStateException("Dispositivo atual do EKA foi alternado; descartando antigo " + profile.title + " Tarefas em execução");
   }
 
   private void installPresetIfNeeded(File transaction, Progress progress) throws IOException {
     File data = new File(root, "data");
     if (data.isDirectory() && new File(data, "devices.yml").isFile()) return;
     if (data.exists()) {
-      throw new IOException("现有 eka/data 不完整；为保护用户数据，已停止且没有覆盖它：" + data);
+      throw new IOException("O eka/data existente está incompleto; para proteger os dados do usuário, o processo foi interrompido e não foi sobrescrito:" + data);
     }
     long available = new android.os.StatFs(root.getAbsolutePath()).getAvailableBytes();
     if (available < MIN_FIRST_RUN_BYTES) {
       throw new IOException(
-          "首次安装 Nokia 5320 至少需要约 400 MB 可用空间；当前可用 " + (available / (1024L * 1024L)) + " MB");
+          "A primeira instalação do Nokia 5320 requer pelo menos ~400 MB de espaço disponível; disponível atualmente: " + (available / (1024L * 1024L)) + " MB");
     }
     File staged = new File(transaction, "preset-data");
     ensureDirectory(staged);
@@ -595,9 +595,9 @@ public final class EkaRuntime {
       int entries = 0;
       long expanded = 0;
       while ((entry = zip.getNextEntry()) != null) {
-        if (++entries > MAX_ARCHIVE_ENTRIES) throw new IOException("5320 预置 ZIP 文件数量超限");
+        if (++entries > MAX_ARCHIVE_ENTRIES) throw new IOException("5320 Limite de quantidade de arquivos ZIP pré-instalados excedido");
         String name = validateZipEntry(entry.getName());
-        if (!name.startsWith("data/")) throw new IOException("预置包含不允许的顶层路径：" + name);
+        if (!name.startsWith("data/")) throw new IOException("A predefinição contém um caminho de nível superior não permitido: " + name);
         File target = new File(staged, name);
         requireContained(staged, target);
         if (entry.isDirectory()) {
@@ -614,18 +614,18 @@ public final class EkaRuntime {
             fileBytes += count;
             expanded += count;
             if (fileBytes > MAX_ENTRY_BYTES || expanded > MAX_ARCHIVE_BYTES)
-              throw new IOException("5320 预置 ZIP 解压大小超限");
+              throw new IOException("5320 Limite de tamanho de descompactação de ZIP pré-instalado excedido");
             out.write(buffer, 0, count);
           }
           out.getFD().sync();
         }
         zip.closeEntry();
         if ((entries % 500) == 0)
-          progress(progress, "解压 Nokia 5320 预置", entries, MAX_ARCHIVE_ENTRIES);
+          progress(progress, "Descompactar predefinições do Nokia 5320", entries, MAX_ARCHIVE_ENTRIES);
       }
     } catch (IOException e) {
       deleteOwnedTree(staged);
-      throw new IOException("无法安全解压 Nokia 5320 预置：" + message(e), e);
+      throw new IOException("Não foi possível descompactar com segurança as predefinições do Nokia 5320:" + message(e), e);
     }
     File stagedData = new File(staged, "data");
     File devices = new File(stagedData, "devices.yml");
@@ -634,15 +634,15 @@ public final class EkaRuntime {
         || !rom.isFile()
         || !new File(stagedData, "drives/z/rm-409").isDirectory()) {
       deleteOwnedTree(staged);
-      throw new IOException("Nokia 5320 预置缺少 RM-409 设备、ROM 或 Z: 驱动器");
+      throw new IOException("A pré-configuração do Nokia 5320 não possui o dispositivo RM-409, ROM ou unidade Z:");
     }
     if (data.exists()) {
       deleteOwnedTree(staged);
-      throw new IOException("eka/data 在解压过程中出现；为保护现有数据，没有替换它");
+      throw new IOException("eka/data apareceu durante a descompactação; para proteger dados existentes, não foi substituído");
     }
     if (!stagedData.renameTo(data)) {
       deleteOwnedTree(staged);
-      throw new IOException("无法原子发布 Nokia 5320 数据目录");
+      throw new IOException("Não foi possível publicar atomicamente o diretório de dados do Nokia 5320");
     }
     deleteOwnedTree(staged);
   }
@@ -672,7 +672,7 @@ public final class EkaRuntime {
     ensureDirectory(destination);
     for (String child : children) {
       if (child == null || child.isEmpty() || child.equals(".") || child.equals(".."))
-        throw new IOException("应用资源目录包含无效路径：" + assetPath);
+        throw new IOException("Diretório de recursos do aplicativo contém caminho inválido:" + assetPath);
       stageAssets(assetPath + "/" + child, new File(destination, child));
     }
   }
@@ -690,7 +690,7 @@ public final class EkaRuntime {
       out.getFD().sync();
     } catch (IOException e) {
       temp.delete();
-      throw new IOException("复制 EKA 资源失败（" + assetPath + "）：" + message(e), e);
+      throw new IOException("Falha ao copiar recursos EKA (" + assetPath + "）：" + message(e), e);
     }
     if (destination.exists()) {
       temp.delete();
@@ -698,14 +698,14 @@ public final class EkaRuntime {
     }
     if (!temp.renameTo(destination)) {
       temp.delete();
-      if (!destination.isFile()) throw new IOException("无法原子安装 EKA 资源：" + destination);
+      if (!destination.isFile()) throw new IOException("Não foi possível instalar atomicamente recursos EKA:" + destination);
     }
   }
 
   private void writeDefaultConfigIfMissing() throws IOException {
     File config = new File(root, CONFIG_NAME);
     if (config.exists()) {
-      if (!config.isFile() || config.length() == 0) throw new IOException("EKA config.yml 已存在但无效");
+      if (!config.isFile() || config.length() == 0) throw new IOException("EKA config.yml existe, mas é inválido");
     } else {
       String text =
           "# Nokia N-Gage Ultra defaults; existing user configuration is preserved.\n"
@@ -718,7 +718,7 @@ public final class EkaRuntime {
 
     File marker = new File(root, CHINESE_LANGUAGE_MARKER);
     if (marker.exists()) {
-      if (!marker.isFile()) throw new IOException("EKA 中文语言迁移标记不是文件：" + marker);
+      if (!marker.isFile()) throw new IOException("A marca de migração do idioma 中文 do EKA não é um arquivo: " + marker);
       return; // A saved user choice after the one-time migration is authoritative.
     }
 
@@ -734,7 +734,7 @@ public final class EkaRuntime {
    * the migration marker after that copy has been committed successfully.
    */
   static byte[] withChineseSystemLanguage(byte[] existing) throws IOException {
-    if (existing == null) throw new IOException("EKA config.yml 内容缺失");
+    if (existing == null) throw new IOException("EKA config.yml com conteúdo ausente");
     String text = new String(existing, UTF8);
     String[] lines = text.split("(?<=\\n)", -1);
     StringBuilder output = new StringBuilder(text.length() + 32);
@@ -804,8 +804,8 @@ public final class EkaRuntime {
   private void ensureDriveDirectories() throws IOException {
     for (String drive : new String[] {"c", "d", "e"}) {
       File dir = driveRoot(drive.charAt(0));
-      if (!dir.exists() && !dir.mkdirs()) throw new IOException("无法创建访客驱动器目录：" + dir);
-      if (!dir.isDirectory()) throw new IOException("访客驱动器路径不是目录：" + dir);
+      if (!dir.exists() && !dir.mkdirs()) throw new IOException("Não foi possível criar diretório de unidade convidada:" + dir);
+      if (!dir.isDirectory()) throw new IOException("Caminho do drive de visitante não é um diretório: " + dir);
     }
   }
 
@@ -864,20 +864,20 @@ public final class EkaRuntime {
     for (int drive = 0; drive < drives.length; drive++) {
       File apps = NgageCardInstaller.appsDirectory(drives[drive]);
       if (!apps.exists()) continue;
-      if (!apps.isDirectory()) throw new IOException("QD 应用注册路径不是目录");
+      if (!apps.isDirectory()) throw new IOException("O caminho de registro de apps QD não é um diretório");
       result.add(drive + ":" + apps.getPath());
       File[] directories = apps.listFiles();
-      if (directories == null) throw new IOException("无法读取 QD 应用注册目录");
+      if (directories == null) throw new IOException("Não foi possível ler o diretório de registro de apps do QD");
       for (File directory : directories) {
-        if (++count > MAX_ARCHIVE_ENTRIES) throw new IOException("QD 应用注册文件数量超过限制");
+        if (++count > MAX_ARCHIVE_ENTRIES) throw new IOException("O número de arquivos de registro de apps QD excede o limite");
         SafeStoragePaths.child(apps, directory);
         if (!directory.isDirectory()) continue;
         String key = drive + ":" + directory.getName();
         result.add(key + "/");
         File[] files = directory.listFiles();
-        if (files == null) throw new IOException("无法读取 QD 应用目录");
+        if (files == null) throw new IOException("Não foi possível ler o diretório de apps do QD");
         for (File file : files) {
-          if (++count > MAX_ARCHIVE_ENTRIES) throw new IOException("QD 应用注册文件数量超过限制");
+          if (++count > MAX_ARCHIVE_ENTRIES) throw new IOException("O número de arquivos de registro de apps QD excede o limite");
           String name = file.getName().toLowerCase(Locale.ROOT);
           if (!(name.endsWith(".app") || name.endsWith(".aif") || name.endsWith(".rsc")
               || name.matches(".*\\.r[0-9a-z]{2,3}$"))) continue;
@@ -905,12 +905,12 @@ public final class EkaRuntime {
   private void collectLegacyRegistrations(File apps, Set<Long> target) throws IOException {
     if (!apps.exists()) return;
     File[] directories = apps.listFiles();
-    if (directories == null) throw new IOException("无法读取 QD 应用注册目录");
+    if (directories == null) throw new IOException("Não foi possível ler o diretório de registro de apps do QD");
     for (File directory : directories) {
       SafeStoragePaths.child(apps, directory);
       if (!directory.isDirectory()) continue;
       File[] files = directory.listFiles();
-      if (files == null) throw new IOException("无法读取 QD 应用目录");
+      if (files == null) throw new IOException("Não foi possível ler o diretório de apps do QD");
       for (File file : files) {
         if (!file.isFile() || !file.getName().toLowerCase(Locale.ROOT).endsWith(".aif")) continue;
         SafeStoragePaths.child(apps, file);
@@ -932,9 +932,9 @@ public final class EkaRuntime {
 
   private void collectRsc(File directory, Set<Long> target) throws IOException {
     if (!directory.exists()) return;
-    if (!directory.isDirectory()) throw new IOException("应用注册路径不是目录：" + directory);
+    if (!directory.isDirectory()) throw new IOException("Caminho de registro do aplicativo não é um diretório:" + directory);
     File[] children = directory.listFiles();
-    if (children == null) throw new IOException("无法读取应用注册目录：" + directory);
+    if (children == null) throw new IOException("Não foi possible ler o diretório de registro do aplicativo:" + directory);
     for (File file : children) {
       if (!file.isFile()) continue;
       String lower = file.getName().toLowerCase(Locale.ROOT);
@@ -982,15 +982,15 @@ public final class EkaRuntime {
     }
     if (!temp.renameTo(target)) {
       temp.delete();
-      throw new IOException("无法原子提交文件：" + target);
+      throw new IOException("Não foi possível enviar arquivos atomicamente:" + target);
     }
   }
 
   private static void ensureDirectory(File dir) throws IOException {
-    if (dir == null) throw new IOException("目标目录没有父目录");
+    if (dir == null) throw new IOException("O diretório de destino não tem diretório pai");
     if (!dir.exists() && !dir.mkdirs() && !dir.isDirectory())
-      throw new IOException("无法创建目录：" + dir);
-    if (!dir.isDirectory()) throw new IOException("路径不是目录：" + dir);
+      throw new IOException("Não foi possível criar diretório:" + dir);
+    if (!dir.isDirectory()) throw new IOException("O caminho não é um diretório: " + dir);
   }
 
   static long registrationUidFromHeader(byte[] header) {
@@ -1003,20 +1003,20 @@ public final class EkaRuntime {
 
   static String validateZipEntry(String entry) throws IOException {
     if (entry == null || entry.isEmpty() || entry.indexOf('\0') >= 0)
-      throw new IOException("ZIP 中包含空路径");
+      throw new IOException("O ZIP contém um caminho vazio");
     String normalized = entry.replace('\\', '/');
     if (normalized.startsWith("/") || normalized.matches("^[A-Za-z]:.*"))
-      throw new IOException("ZIP 中包含绝对路径：" + entry);
+      throw new IOException("O ZIP contém um caminho absoluto:" + entry);
     String[] pieces = normalized.split("/", -1);
     for (String piece : pieces)
-      if (piece.equals("..") || piece.equals(".")) throw new IOException("ZIP 中包含路径穿越：" + entry);
+      if (piece.equals("..") || piece.equals(".")) throw new IOException("O ZIP contém travessia de caminho:" + entry);
     return normalized;
   }
 
   private static void requireContained(File base, File target) throws IOException {
     String basePath = base.getCanonicalPath() + File.separator;
     String targetPath = target.getCanonicalPath();
-    if (!targetPath.startsWith(basePath)) throw new IOException("ZIP 路径越界：" + target);
+    if (!targetPath.startsWith(basePath)) throw new IOException("Caminho do ZIP fora dos limites:" + target);
   }
 
   private static boolean deleteOwnedTree(File file) {
