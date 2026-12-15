@@ -49,7 +49,7 @@ public final class MaopaoCommunityView extends View {
     }
     public Entry(String id, String title, String detail, boolean installed, boolean running) {
       this.id = id == null ? "" : id;
-      this.title = title == null || title.trim().isEmpty() ? "未命名 MRP" : title;
+      this.title = title == null || title.trim().isEmpty() ? "MRP sem nome" : title;
       this.detail = detail == null ? "" : detail;
       this.installed = installed;
       this.running = installed && running;
@@ -60,14 +60,14 @@ public final class MaopaoCommunityView extends View {
   private static final int PALE = 0xffd0e2fa, LINE = 0xffffce32, MUTED = 0xff253956;
   private static final int LIST_TOP = 64, ROW_HEIGHT = 29, FOOTER_TOP = 296;
   private static final Entry[] EMPTY = new Entry[0];
-  private static final String[] HOME_LABELS = {"我的应用", "植物僵尸", "跑跑卡丁", "冒泡网游",
-      "QQ", "游戏中心", "冒泡书城", "狩猎传说", "斗地主"};
+  private static final String[] HOME_LABELS = {"Meus aplicativos", "Plants vs Zombies", "Kart", "Jogos online Mopo",
+      "QQ", "Central de jogos", "Livraria Mopo", "Lenda da Caça", "Dou Dizhu"};
   private static final String[] HOME_ICONS = {"appbox", "pvz", "kart", "netgame", "qq", "gamepad", "book", "hunt", "landlord"};
-  private static final String[] TABS = {"热门", "最新", "分类", "我的"};
+  private static final String[] TABS = {"Em alta", "Mais recente", "Categorias", "Meu"};
   private static final String[] TAB_ICONS = {"tab-star", "tab-new", "tab-category", "tab-mine"};
-  private static final String[] CATEGORIES = {"全部本地 MRP", "已安装应用", "正在运行", "导入 MRP 安装包"};
+  private static final String[] CATEGORIES = {"Todos os MRPs locais", "Aplicativos instalados", "Em execução", "Importar pacote MRP"};
   private static final int MENU_TOP = 134, MENU_ROW_HEIGHT = 31, MENU_VISIBLE_ROWS = 5;
-  private static final String[] MENU_LABELS = {"导入安装包", "我的应用", "游戏中心", "下载管理", "滤镜与分辨率", "使用帮助"};
+  private static final String[] MENU_LABELS = {"Importar pacote de instalação", "Meus aplicativos", "Central de jogos", "Downloads", "Filtros e resolução", "Ajuda de uso"};
   private final Listener listener;
   private final MaopaoCommunityPolicy navigation = new MaopaoCommunityPolicy();
   private final Paint paint = new Paint(0);
@@ -110,7 +110,7 @@ public final class MaopaoCommunityView extends View {
     paint.setFilterBitmap(false);
     setFocusable(true);
     setFocusableInTouchMode(true);
-    setContentDescription("冒泡社区，本地 MRP 应用；方向键选择，5或确认打开，左软键选择，右软键返回");
+    setContentDescription("Mopo Community, app MRP local; D-Pad seleciona, 5 ou OK abre, softkey esq. Opções, softkey dir. Voltar");
   }
 
   /** Snapshot the actual local catalogue; duplicate/empty IDs are ignored. No caller list is retained. */
@@ -217,7 +217,7 @@ public final class MaopaoCommunityView extends View {
     shortcutTitle = HOME_LABELS[navigation.homeIndex];
     for (Entry entry : entries) {
       String title = entry.title.replace(" ", "");
-      if (title.contains(shortcutTitle) || (navigation.homeIndex == 1 && title.contains("植物大战僵尸"))) {
+      if (title.contains(shortcutTitle) || (navigation.homeIndex == 1 && title.contains("Plants vs. Zombies"))) {
         setDetail(entry); detailAction = removeAction = 0; navigation.detail(); invalidate(); return;
       }
     }
@@ -268,7 +268,7 @@ public final class MaopaoCommunityView extends View {
     rowTitles = new String[visible.length]; rowDetails = new String[visible.length];
     for (int i = 0; i < visible.length; i++) {
       rowTitles[i] = fitted(visible[i].title, 181, 16, false);
-      String description = visible[i].detail.trim().isEmpty() ? "本地 MRP 应用" : visible[i].detail;
+      String description = visible[i].detail.trim().isEmpty() ? "App MRP local" : visible[i].detail;
       rowDetails[i] = fitted(description, 164, 10, false);
     }
 
@@ -290,7 +290,7 @@ public final class MaopaoCommunityView extends View {
   private void setDetail(Entry value) {
     detail = value;
     detailTitle = fitted(value.title, 204, 17, true);
-    detailText = fitted(value.detail.trim().isEmpty() ? "本地 MRP 应用" : value.detail, 208, 12, false);
+    detailText = fitted(value.detail.trim().isEmpty() ? "App MRP local" : value.detail, 208, 12, false);
   }
   private void activateDetail() {
     if (detail == null) { back(); return; }
@@ -315,7 +315,7 @@ public final class MaopaoCommunityView extends View {
     if (splash) {
       canvas.drawColor(0xff000000);
       image(canvas, "splash-mark", 75, 60, 165, 150);
-      text(canvas, "正在加载数据", 120, 297, 16, WHITE, false, Paint.Align.CENTER);
+      text(canvas, "Carregando dados", 120, 297, 16, WHITE, false, Paint.Align.CENTER);
       int dots = (int) ((System.nanoTime() - splashStarted) / 180000000L % 4);
       for (int dot = 0; dot < dots; dot++) fill(canvas, 170 + dot * 5, 293, 172 + dot * 5, 295, WHITE);
       canvas.restoreToCount(saved);
@@ -376,7 +376,7 @@ public final class MaopaoCommunityView extends View {
         border(canvas, 2, y, 222, y + ROW_HEIGHT, 0xffe78d18);
       }
       image(canvas, "list-package", 8, y + 3, 47, y + 26);
-      String title = categories() ? CATEGORIES[index] : index == visible.length ? "导入 MRP 安装包" : rowTitles[index];
+      String title = categories() ? CATEGORIES[index] : index == visible.length ? "Importar pacote MRP" : rowTitles[index];
       text(canvas, title, 50, y + 22, 16, INK, false);
     }
     image(canvas, "list-frame", 0, LIST_TOP, 223, FOOTER_TOP);
@@ -388,20 +388,20 @@ public final class MaopaoCommunityView extends View {
     fill(canvas, 0, 64, 240, FOOTER_TOP, 0xffcedff7);
     image(canvas, "row-active", 0, 64, 240, 93);
     image(canvas, "minus", 5, 70, 22, 87);
-    text(canvas, "下载中(0)", 24, 85, 16, INK, false);
-    text(canvas, "本机无下载任务", 12, 116, 14, INK, false);
+    text(canvas, "Baixando(0)", 24, 85, 16, INK, false);
+    text(canvas, "Nenhuma tarefa de download no dispositivo", 12, 116, 14, INK, false);
     gradient(canvas, 0, 150, 240, 177, 0xffc8dcf6, 0xff88b5ed, 0xff7caceb);
     image(canvas, "plus", 5, 155, 22, 172);
-    text(canvas, "已下载(0)", 24, 171, 16, INK, false);
-    button(canvas, "导入本地 MRP", 32, 224, 208, 257, true);
+    text(canvas, "Baixados (0)", 24, 171, 16, INK, false);
+    button(canvas, "Importar MRP local", 32, 224, 208, 257, true);
   }
   private void drawShortcut(Canvas canvas) {
     fill(canvas, 0, 24, 240, FOOTER_TOP, 0xff244c70);
     image(canvas, HOME_ICONS[navigation.homeIndex], 96, 67, 144, 113);
     text(canvas, shortcutTitle, 120, 142, 16, WHITE, false, Paint.Align.CENTER);
-    text(canvas, "本机未安装", 120, 175, 16, WHITE, false, Paint.Align.CENTER);
-    text(canvas, "请导入对应 MRP 安装包", 120, 197, 12, WHITE, false, Paint.Align.CENTER);
-    button(canvas, "导入安装包", 32, 224, 208, 257, true);
+    text(canvas, "Não instalado neste dispositivo", 120, 175, 16, WHITE, false, Paint.Align.CENTER);
+    text(canvas, "Importe o pacote de instalação MRP correspondente", 120, 197, 12, WHITE, false, Paint.Align.CENTER);
+    button(canvas, "Importar pacote de instalação", 32, 224, 208, 257, true);
   }
   private void drawMenu(Canvas canvas) {
     drawHome(canvas);
@@ -418,11 +418,11 @@ public final class MaopaoCommunityView extends View {
       image(canvas, "scroll-down", 149, 277, 157, 287);
   }
   private void drawAbout(Canvas canvas) {
-    subhead(canvas, "关于冒泡社区");
+    subhead(canvas, "Sobre Mopo Community");
     image(canvas, "header-logo", 96, 72, 144, 112);
-    text(canvas, "冒泡社区 · 本地 MRP", 120, 147, 16, INK, false, Paint.Align.CENTER);
-    text(canvas, "安装、运行本机 MRP 应用", 120, 185, 12, INK, false, Paint.Align.CENTER);
-    button(canvas, "按键与使用帮助", 32, 244, 208, 277, true);
+    text(canvas, "Mopo Community · MRP local", 120, 147, 16, INK, false, Paint.Align.CENTER);
+    text(canvas, "Instalar e executar aplicativo MRP local", 120, 185, 12, INK, false, Paint.Align.CENTER);
+    button(canvas, "Teclas e ajuda de uso", 32, 244, 208, 277, true);
   }
   private void scrollbar(Canvas canvas, int first, int count, int shown, int top, int bottom) {
     fill(canvas, 232, top, 240, bottom, 0xff000000);
@@ -434,21 +434,21 @@ public final class MaopaoCommunityView extends View {
     fill(canvas, 232, start + offset, 240, start + offset + length, 0xff63738b);
   }
   private void drawDetail(Canvas canvas) {
-    subhead(canvas, navigation.page == MaopaoCommunityPolicy.REMOVE ? "删除应用" : "应用详情");
+    subhead(canvas, navigation.page == MaopaoCommunityPolicy.REMOVE ? "Excluir app" : "Detalhes do aplicativo");
     if (detail == null) return;
     drawIcon(canvas, 3, 98, 69, 44);
     text(canvas, detailTitle, 120, 137, 17, INK, true, Paint.Align.CENTER);
     text(canvas, detailText, 120, 160, 12, MUTED, false, Paint.Align.CENTER);
-    text(canvas, detail.running ? "状态：正在运行" : detail.installed ? "状态：已安装到本机" : "状态：待安装",
+    text(canvas, detail.running ? "Status: em execução" : detail.installed ? "Status: instalado neste dispositivo" : "Status: aguardando instalação",
         120, 184, 12, BLUE, false, Paint.Align.CENTER);
     if (navigation.page == MaopaoCommunityPolicy.REMOVE) {
-      text(canvas, "确认删除此本地应用？", 120, 213, 13, INK, true, Paint.Align.CENTER);
-      button(canvas, "确认删除", 15, 232, 113, 266, removeAction == 0);
-      button(canvas, "取消", 127, 232, 225, 266, removeAction == 1);
+      text(canvas, "Confirmar exclusão deste aplicativo local?", 120, 213, 13, INK, true, Paint.Align.CENTER);
+      button(canvas, "Confirmar exclusão", 15, 232, 113, 266, removeAction == 0);
+      button(canvas, "Cancelar", 127, 232, 225, 266, removeAction == 1);
     } else {
-      button(canvas, detail.installed ? detail.running ? "返回运行" : "启动应用" : "导入安装包",
+      button(canvas, detail.installed ? detail.running ? "Voltar à execução" : "Iniciar aplicativo" : "Importar pacote de instalação",
           24, 209, 216, 241, detailAction == 0);
-      button(canvas, "删除本地应用", 24, 249, 216, 281, detailAction == 1);
+      button(canvas, "Excluir app local", 24, 249, 216, 281, detailAction == 1);
     }
   }
   private void subhead(Canvas canvas, String value) {
@@ -457,12 +457,12 @@ public final class MaopaoCommunityView extends View {
   }
   private void drawFooter(Canvas canvas) {
     gradient(canvas, 0, FOOTER_TOP, 240, 320, 0xff000000, 0xff000719, 0xff00008b);
-    text(canvas, "菜单", 3, 314, 16, WHITE, false);
+    text(canvas, "Menu", 3, 314, 16, WHITE, false);
     Calendar now = Calendar.getInstance();
     String clock = String.format(java.util.Locale.ROOT, "%02d:%02d", now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE));
     image(canvas, "clock", 88, 298, 108, 319);
     text(canvas, clock, 110, 314, 16, WHITE, false);
-    text(canvas, navigation.page == MaopaoCommunityPolicy.HOME ? "退出" : "返回", 237, 314,
+    text(canvas, navigation.page == MaopaoCommunityPolicy.HOME ? "Sair" : "Voltar", 237, 314,
         16, WHITE, false, Paint.Align.RIGHT);
   }
   private void button(Canvas canvas, String value, float left, float top, float right, float bottom, boolean selected) {
