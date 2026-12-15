@@ -81,7 +81,7 @@ public final class MusicPlaybackService extends Service {
     super.onCreate();
     audio = (AudioManager) getSystemService(AUDIO_SERVICE);
     if (Build.VERSION.SDK_INT >= 26) {
-      NotificationChannel channel = new NotificationChannel(CHANNEL, "音乐播放", NotificationManager.IMPORTANCE_LOW);
+      NotificationChannel channel = new NotificationChannel(CHANNEL, "Reprodução de música", NotificationManager.IMPORTANCE_LOW);
       channel.setSound(null, null);
       getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
@@ -205,7 +205,7 @@ public final class MusicPlaybackService extends Service {
       Uri uri = track.uri;
       if (uri == null && !track.key.isEmpty())
         uri = track.key.startsWith("/") ? Uri.fromFile(new File(track.key)) : Uri.parse(track.key);
-      if (uri == null) throw new IllegalArgumentException("媒体文件地址无效");
+      if (uri == null) throw new IllegalArgumentException("Endereço do arquivo de mídia inválido");
       created.setDataSource(getApplicationContext(), uri);
       created.setOnPreparedListener(mp -> {
         if (!current(mp, token)) return;
@@ -230,7 +230,7 @@ public final class MusicPlaybackService extends Service {
         else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) state = wantedPlaying ? MediaPlayerPanel.State.PLAYING : MediaPlayerPanel.State.PAUSED;
         publish(); return true;
       });
-      if (wantedPlaying && !startLifetime()) { fail("无法启动音乐前台服务"); return; }
+      if (wantedPlaying && !startLifetime()) { fail("Não foi possível iniciar serviço em primeiro plano de música"); return; }
       created.prepareAsync();
       publish();
     } catch (Exception failure) { if (current(created, token)) fail(failure.getMessage()); }
@@ -302,7 +302,7 @@ public final class MusicPlaybackService extends Service {
   private void fail(String message) {
     wantedPlaying = false; pausedForFocus = false;
     releasePlayer(); abandonFocus();
-    error = message == null ? "无法解码或读取此本地媒体文件" : message;
+    error = message == null ? "Não foi possível decodificar ou ler este arquivo de mídia local" : message;
     state = MediaPlayerPanel.State.ERROR; publish();
   }
   private void releasePlayer() {
@@ -354,13 +354,13 @@ public final class MusicPlaybackService extends Service {
     PendingIntent open = launch == null ? null : PendingIntent.getActivity(this, 40, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
     boolean playing = wantedPlaying;
-    return builder.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(track == null ? "天天动听" : track.title)
-        .setContentText(track == null ? "正在准备音乐" : track.artist).setContentIntent(open).setVisibility(Notification.VISIBILITY_PUBLIC)
+    return builder.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(track == null ? "TTPod" : track.title)
+        .setContentText(track == null ? "Preparando música" : track.artist).setContentIntent(open).setVisibility(Notification.VISIBILITY_PUBLIC)
         .setCategory(Notification.CATEGORY_TRANSPORT).setOnlyAlertOnce(true).setOngoing(playing)
-        .addAction(android.R.drawable.ic_media_previous, "上一首", command(PREVIOUS, 1))
-        .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "暂停" : "播放", command(playing ? PAUSE : PLAY, 2))
-        .addAction(android.R.drawable.ic_media_next, "下一首", command(NEXT, 3))
-        .addAction(android.R.drawable.ic_menu_close_clear_cancel, "停止", command(STOP, 4))
+        .addAction(android.R.drawable.ic_media_previous, "Anterior", command(PREVIOUS, 1))
+        .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pausar" : "Reproduzir", command(playing ? PAUSE : PLAY, 2))
+        .addAction(android.R.drawable.ic_media_next, "Próxima", command(NEXT, 3))
+        .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Parar", command(STOP, 4))
         .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2)).build();
   }
   @Override public void onDestroy() {
