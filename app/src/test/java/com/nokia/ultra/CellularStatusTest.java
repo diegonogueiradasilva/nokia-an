@@ -52,28 +52,28 @@ public class CellularStatusTest {
     assertEquals("中国电信", CellularStatus.chooseOperator("中国移动", "46011", "46011", ""));
     assertEquals("中国广电", CellularStatus.chooseOperator("中国移动", "", "46015", ""));
     assertEquals("T-Mobile", CellularStatus.chooseOperator("T-Mobile", "", "310260", ""));
-    assertEquals("未知运营商", CellularStatus.chooseOperator("", "46099", "46099", ""));
+    assertEquals("Operadora desconhecida", CellularStatus.chooseOperator("", "46099", "46099", ""));
   }
 
   @Test
   public void operatorUsesSimNameThenRealNetworkNameWithoutInventingOne() {
     assertEquals("SIM carrier", CellularStatus.chooseOperator("Roaming network", "SIM carrier"));
     assertEquals("Network carrier", CellularStatus.chooseOperator("Network carrier", "  "));
-    assertEquals("未知运营商", CellularStatus.chooseOperator(null, ""));
+    assertEquals("Operadora desconhecida", CellularStatus.chooseOperator(null, ""));
   }
 
   @Test
   public void summaryReflectsAirplaneSimAndServiceState() {
     assertEquals(
-        "飞行模式", CellularStatus.formatSummary(true, false, false, false, false, "Carrier", 4));
+        "Modo offline", CellularStatus.formatSummary(true, false, false, false, false, "Carrier", 4));
     assertEquals(
-        "无SIM卡", CellularStatus.formatSummary(false, true, false, false, false, "Carrier", -1));
+        "Sem cartão SIM", CellularStatus.formatSummary(false, true, false, false, false, "Carrier", -1));
     assertEquals(
-        "仅紧急呼叫", CellularStatus.formatSummary(false, false, true, false, true, "Carrier", -1));
+        "Apenas chamadas de emergência", CellularStatus.formatSummary(false, false, true, false, true, "Carrier", -1));
     assertEquals(
-        "无服务", CellularStatus.formatSummary(false, false, true, false, false, "Carrier", -1));
+        "Sem serviço", CellularStatus.formatSummary(false, false, true, false, false, "Carrier", -1));
     assertEquals(
-        "Carrier · 网络状态未知",
+        "Carrier · Status da rede desconhecido",
         CellularStatus.formatSummary(false, false, false, false, false, "Carrier", -1));
   }
 
@@ -131,18 +131,18 @@ public class CellularStatusTest {
   public void unknownSlotDoesNotInventASecondSimLabel() {
     CellularStatus.SimStatus card =
         new CellularStatus.SimStatus(
-            -1, -1, "默认订阅", "未知运营商", -1, false, false, false, -1, "未知运营商 · 网络状态未知");
+            -1, -1, "默认订阅", "Operadora desconhecida", -1, false, false, false, -1, "Operadora desconhecida · Status da rede desconhecido");
 
-    assertEquals("默认卡", card.slotLabel);
-    assertEquals("默认卡 · 未知运营商 · 网络状态未知", CellularStatus.formatCardsSummary(Arrays.asList(card)));
+    assertEquals("Cartão padrão", card.slotLabel);
+    assertEquals("Cartão padrão · Operadora desconhecida · Status da rede desconhecido", CellularStatus.formatCardsSummary(Arrays.asList(card)));
   }
 
   @Test
   public void cardStateSummaryDoesNotInventServiceOrSignal() {
     CellularStatus.SimStatus card =
-        new CellularStatus.SimStatus(7, 0, "我的卡", "运营商", -1, true, false, false, 1, "无服务");
+        new CellularStatus.SimStatus(7, 0, "我的卡", "运营商", -1, true, false, false, 1, "Sem serviço");
 
-    assertEquals("无服务", card.summary);
+    assertEquals("Sem serviço", card.summary);
     assertEquals("SIM1（默认数据卡） · 无服务", CellularStatus.formatCardsSummary(Arrays.asList(card)));
   }
 }
