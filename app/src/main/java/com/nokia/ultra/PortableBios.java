@@ -15,13 +15,13 @@ final class PortableBios {
 
   static File prepare(File filesDir, Assets assets) throws IOException {
     File directory = new File(filesDir.getCanonicalFile(), "console-system");
-    if (!directory.getAbsoluteFile().equals(directory.getCanonicalFile())) throw new IOException("BIOS 目录包含符号链接");
-    if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("无法创建 BIOS 目录");
+    if (!directory.getAbsoluteFile().equals(directory.getCanonicalFile())) throw new IOException("O diretório do BIOS contém um link simbólico");
+    if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Não foi possível criar o diretório do BIOS");
     File target = new File(directory, "disksys.rom");
-    if (!target.getAbsoluteFile().equals(target.getCanonicalFile())) throw new IOException("BIOS 文件包含符号链接");
+    if (!target.getAbsoluteFile().equals(target.getCanonicalFile())) throw new IOException("O arquivo de BIOS contém um link simbólico");
     // User imports take priority; a damaged custom file is reported rather than overwritten.
     if (target.exists()) {
-      if (!target.isFile() || target.length() != 8192) throw new IOException("disksys.rom 大小应为 8192 字节，请重新导入");
+      if (!target.isFile() || target.length() != 8192) throw new IOException("O tamanho de disksys.rom deve ser 8192 bytes, reimporte");
       return directory;
     }
     File temp = File.createTempFile("fds-bios-", ".tmp", directory);
@@ -31,17 +31,17 @@ final class PortableBios {
       catch (NoSuchAlgorithmException impossible) { throw new IOException(impossible); }
       int total = 0;
       try (InputStream input = assets.open("portable-bios/disksys.rom"); FileOutputStream output = new FileOutputStream(temp)) {
-        if (input == null) throw new IOException("内置 FDS BIOS 不存在");
+        if (input == null) throw new IOException("FDS BIOS integrado não existe");
         byte[] bytes = new byte[4096]; int n;
         while ((n = input.read(bytes)) != -1) {
-          if (n > 8192 - total) throw new IOException("内置 FDS BIOS 大小不符");
+          if (n > 8192 - total) throw new IOException("Tamanho do FDS BIOS integrado incorreto");
           digest.update(bytes, 0, n); output.write(bytes, 0, n); total += n;
         }
         output.getFD().sync();
       }
       StringBuilder hex = new StringBuilder(); for (byte b : digest.digest()) hex.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
-      if (total != 8192 || !FDS_SHA256.equals(hex.toString())) throw new IOException("内置 FDS BIOS 校验失败");
-      if (!temp.renameTo(target)) throw new IOException("无法准备 FDS BIOS");
+      if (total != 8192 || !FDS_SHA256.equals(hex.toString())) throw new IOException("Falha na verificação do FDS BIOS integrado");
+      if (!temp.renameTo(target)) throw new IOException("Não foi possível preparar BIOS FDS");
       return directory;
     } finally { if (temp.exists()) temp.delete(); }
   }
