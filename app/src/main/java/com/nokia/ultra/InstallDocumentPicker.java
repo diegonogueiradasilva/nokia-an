@@ -27,17 +27,17 @@ final class InstallDocumentPicker {
   }
 
   static void copy(InputStream input, OutputStream output) throws IOException {
-    if (input == null) throw new IOException("所选文件不可读取，授权可能已撤销");
+    if (input == null) throw new IOException("O arquivo selecionado não pode ser lido, a autorização pode ter sido revogada");
     byte[] buffer = new byte[65536];
     long total = 0;
     int count;
     while ((count = input.read(buffer)) != -1) {
-      if (Thread.currentThread().isInterrupted()) throw new IOException("已取消读取安装包");
+      if (Thread.currentThread().isInterrupted()) throw new IOException("Leitura do pacote de instalação cancelada");
       if (count == 0) continue;
       total += count;
-      if (total > MAX_PACKAGE_BYTES) throw new IOException("安装包超过 512 MB");
+      if (total > MAX_PACKAGE_BYTES) throw new IOException("Pacote de instalação excede 512 MB");
       output.write(buffer, 0, count);
     }
-    if (total == 0) throw new IOException("安装文件为空");
+    if (total == 0) throw new IOException("Arquivo de instalação vazio");
   }
 }
