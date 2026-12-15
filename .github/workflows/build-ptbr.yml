@@ -50,7 +50,14 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace --console=plain :app:assembleDebug :app:testDebugUnitTest
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --stacktrace --console=plain :app:assembleDebug :app:testDebugUnitTest; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "Build attempt $attempt failed (possibly Maven Central 429); retrying in 90s"
+            sleep 90
+          done
       - name: Rename APK
         shell: bash
         run: |
