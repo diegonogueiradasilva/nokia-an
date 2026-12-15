@@ -17,8 +17,8 @@ final class MrpPresentationPolicy {
   }
 
   String description() {
-    return "游戏逻辑240×320；呈现缓冲" + width + "×" + height + "（" + scale
-        + "×，不增加游戏原生细节）";
+    return "Lógica do jogo 240×320; buffer de renderização" + width + "×" + height + "（" + scale
+        + "×, sem aumentar detalhes nativos do jogo)";
   }
 
   static int guestCoordinate(float position, int offset, int extent, int guestExtent) {
