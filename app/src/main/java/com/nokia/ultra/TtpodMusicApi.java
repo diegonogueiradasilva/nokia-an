@@ -63,7 +63,7 @@ final class TtpodMusicApi {
         if(!songs.isEmpty())return songs;
       } catch(Exception failure) { checkCancelled(failure);last=failure; }
     }
-    if(last!=null)throw new IOException("聚合搜索失败："+message(last),last);
+    if(last!=null)throw new IOException("Falha na busca agregada:"+message(last),last);
     return new ArrayList<>();
   }
   private List<Song> searchKuwo(String query) throws Exception {
@@ -75,10 +75,10 @@ final class TtpodMusicApi {
         String body=TtpodHttp.load(base+"?"+params,false,TtpodHttp.deadline(27000),headers(true)).text;
         List<Song> songs=parseKuwoSearch(body);
         if(!songs.isEmpty())return songs;
-        last=new IOException("接口未返回歌曲数据");
+        last=new IOException("A interface não retornou dados de música");
       } catch(Exception failure) { checkCancelled(failure);last=failure; }
     }
-    throw new IOException("酷我搜索失败："+message(last),last);
+    throw new IOException("Falha na busca no KuWo: "+message(last),last);
   }
   private static List<Song> parseKuwoSearch(String body) throws Exception {
     JSONObject root=new JSONObject(body);JSONArray rows=root.optJSONArray("abslist");
@@ -124,7 +124,7 @@ final class TtpodMusicApi {
           url=kuwoPlayUrl(best.id);
         } catch(Exception failure) {
           checkCancelled(failure);
-          throw new IOException("聚合源及酷我歌名备用源均不可用："+message(original)+"；"+message(failure),original);
+          throw new IOException("A fonte agregada e a fonte reserva de nomes de músicas do Kuwo estão indisponíveis:"+message(original)+"；"+message(failure),original);
         }
       }
     }
@@ -137,7 +137,7 @@ final class TtpodMusicApi {
       try { return resolveAudio(String.format(Locale.ROOT,template,enc(id)),TtpodHttp.deadline(22000),headers(false)); }
       catch(Exception failure) {checkCancelled(failure);last=failure;}
     }
-    throw new IOException("无法获取酷我播放链接："+message(last),last);
+    throw new IOException("Não foi possível obter o link de reprodução do KuWo:"+message(last),last);
   }
   static String resolveAudio(String address,long deadline) throws Exception {
     return resolveAudio(address,deadline,java.util.Collections.emptyMap());
@@ -149,7 +149,7 @@ final class TtpodMusicApi {
     // Match reference: extract the direct URL and hand it to the player. Do not open/download the song here.
     String url=extractUrl(text.startsWith("https://") || text.startsWith("http://") ? text : new JSONTokener(text).nextValue());
     URL checked=new URL(url);
-    if(checked.getUserInfo()!=null)throw new IOException("音乐地址不能包含登录凭据");
+    if(checked.getUserInfo()!=null)throw new IOException("O endereço da música não pode conter credenciais de login");
     return url;
   }
   String lyrics(String key) throws Exception {
@@ -174,8 +174,8 @@ final class TtpodMusicApi {
   }
   private String meting(String source,String type,String id) throws Exception {
     String base=prefs.endpoint();URL checked=new URL(base);
-    if(!"https".equals(checked.getProtocol()) && !"http".equals(checked.getProtocol()))throw new IOException("音乐源仅支持 HTTP/HTTPS");
-    if(checked.getUserInfo()!=null)throw new IOException("音乐源地址不能包含登录凭据");
+    if(!"https".equals(checked.getProtocol()) && !"http".equals(checked.getProtocol()))throw new IOException("Fonte de música suporta apenas HTTP/HTTPS");
+    if(checked.getUserInfo()!=null)throw new IOException("O endereço da fonte de música não pode conter credenciais de login");
     return base+(base.contains("?")?"&":"?")+"server="+enc(source)+"&type="+enc(type)+"&id="+enc(id);
   }
   private static String str(JSONObject object,String... names) {
@@ -196,19 +196,19 @@ final class TtpodMusicApi {
       JSONObject object=(JSONObject)value;
       for(String name:new String[]{"url","URL","data"}) {Object child=object.opt(name);if(child!=null)try{return extractUrl(child);}catch(IOException ignored){}}
     }
-    throw new IOException("播放源未提供音频地址（可能无版权或服务不可用）");
+    throw new IOException("A fonte de reprodução não forneceu um endereço de áudio (pode ser restrição de direitos autorais ou serviço indisponível)");
   }
   static String readText(InputStream in) throws IOException {
     ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[4096];int count;
     while((count=in.read(buffer))!=-1) {
-      if(Thread.currentThread().isInterrupted())throw new java.io.InterruptedIOException("歌词读取已取消");
-      if(out.size()+count>TtpodHttp.MAX_TEXT_BYTES)throw new IOException("歌词或接口文本超过 1 MB");
+      if(Thread.currentThread().isInterrupted())throw new java.io.InterruptedIOException("Leitura da letra cancelada");
+      if(out.size()+count>TtpodHttp.MAX_TEXT_BYTES)throw new IOException("A letra ou o texto da interface excede 1 MB");
       out.write(buffer,0,count);
     }
     return new String(out.toByteArray(),StandardCharsets.UTF_8);
   }
   static String get(String url) throws Exception {return TtpodHttp.load(url,false,TtpodHttp.deadline(27000)).text;}
-  static String message(Throwable error) {return error==null?"未知错误":error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();}
+  static String message(Throwable error) {return error==null?"Erro desconhecido":error.getMessage()==null?error.getClass().getSimpleName():error.getMessage();}
   private static String enc(String value) throws Exception {return URLEncoder.encode(value,"UTF-8").replace("+","%20");}
   private static String decode(String value) {return value.replace("&amp;","&").replace("&quot;","\"").replace("&apos;","'").replace("&lt;","<").replace("&gt;",">");}
 }
