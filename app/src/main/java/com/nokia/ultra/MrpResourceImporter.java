@@ -20,20 +20,20 @@ final class MrpResourceImporter {
     int retained;
     int visited;
     String sourceName;
-    String summary() { return "导入 " + imported + " 个文件，保留已有 " + retained + " 个文件。"; }
+    String summary() { return "Importar " + imported + " arquivos, mantendo os existentes " + retained + " arquivos."; }
   }
   private static final int MAX_NODES = 32768;
   private static final int MAX_FILES = 8192;
   private static final int MAX_DEPTH = 32;
 
   static Result copy(Node selected, Sink sink) throws IOException {
-    if (selected == null || !selected.directory()) throw new IOException("请选择 mythroad 资源文件夹。");
+    if (selected == null || !selected.directory()) throw new IOException("Selecione a pasta de recursos mythroad.");
     Result result = new Result();
     Node root = selected;
     if (!"mythroad".equalsIgnoreCase(selected.name())) {
       for (Node child : checkedChildren(selected)) {
         if (child.directory() && "mythroad".equalsIgnoreCase(child.name())) {
-          if (root != selected) throw new IOException("存在多个同名 mythroad 文件夹，请直接选择需要的目录。");
+          if (root != selected) throw new IOException("Existem várias pastas mythroad com o mesmo nome, escolha diretamente o diretório desejado.");
           root = child;
         }
       }
@@ -45,28 +45,28 @@ final class MrpResourceImporter {
 
   private static List<Node> checkedChildren(Node node) throws IOException {
     List<Node> children = node.children();
-    if (children == null) throw new IOException("无法读取资源目录。");
-    if (children.size() > MAX_NODES) throw new IOException("资源目录条目过多，请选择具体的 mythroad 目录。");
+    if (children == null) throw new IOException("Não foi possível ler o diretório de recursos.");
+    if (children.size() > MAX_NODES) throw new IOException("Muitas entradas no diretório de recursos; selecione um diretório mythroad específico.");
     return children;
   }
 
   private static void copyChildren(Node directory, String prefix, int depth, Sink sink, Result result)
       throws IOException {
-    if (depth > MAX_DEPTH) throw new IOException("资源目录层级超过 32 层。");
+    if (depth > MAX_DEPTH) throw new IOException("A hierarquia do diretório de recursos excede 32 níveis.");
     for (Node child : checkedChildren(directory)) {
-      if (++result.visited > MAX_NODES) throw new IOException("资源目录条目超过上限。");
+      if (++result.visited > MAX_NODES) throw new IOException("As entradas do diretório de recursos excedem o limite máximo.");
       String name = child.name();
       if (name == null || name.isEmpty() || name.equals(".") || name.equals("..")
           || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0)
-        throw new IOException("资源目录包含无效文件名。");
+        throw new IOException("O diretório de recursos contém nomes de arquivos inválidos.");
       for (int n = 0; n < name.length(); n++)
-        if (Character.isISOControl(name.charAt(n))) throw new IOException("资源文件名包含控制字符。");
+        if (Character.isISOControl(name.charAt(n))) throw new IOException("O nome do arquivo de recurso contém caracteres de controle.");
       String path = prefix + name;
       if (child.directory()) copyChildren(child, path + "/", depth + 1, sink, result);
       else {
-        if (result.imported + result.retained >= MAX_FILES) throw new IOException("资源文件超过 8192 个。");
+        if (result.imported + result.retained >= MAX_FILES) throw new IOException("Mais de 8192 arquivos de recurso.");
         try (InputStream input = child.open()) {
-          if (input == null) throw new IOException("无法打开资源文件：" + path);
+          if (input == null) throw new IOException("Não foi possível abrir arquivo de recurso:" + path);
           if (sink.copy(path, input)) result.imported++;
           else result.retained++;
         }
