@@ -15,14 +15,14 @@ public final class TtpodSettings {
   public static View createView(Context context,Runnable onClose) {
     TtpodPreferences prefs=new TtpodPreferences(context);
     LinearLayout body=new LinearLayout(context);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(8,6,8,6);body.setBackgroundColor(0xff183442);
-    body.addView(text(context,"天天动听设置",17));
-    TextView font=text(context,"歌词字号："+prefs.fontSize()+" px（点击切换）",14);font.setOnClickListener(v->{prefs.fontSize(prefs.fontSize()>=20?12:prefs.fontSize()+2);font.setText("歌词字号："+prefs.fontSize()+" px（点击切换）");});body.addView(font);
-    TextView display=text(context,"默认显示："+(prefs.showLyrics()?"同步歌词":"唱片封面"),14);display.setOnClickListener(v->{prefs.showLyrics(!prefs.showLyrics());display.setText("默认显示："+(prefs.showLyrics()?"同步歌词":"唱片封面"));});body.addView(display);
-    body.addView(text(context,"Meting 服务地址（网易云 / 酷狗）",13));
+    body.addView(text(context,"Configurações do TTPod",17));
+    TextView font=text(context,"Tamanho da fonte da letra:"+prefs.fontSize()+" px (clique p/ alternar)",14);font.setOnClickListener(v->{prefs.fontSize(prefs.fontSize()>=20?12:prefs.fontSize()+2);font.setText("Tamanho da fonte da letra:"+prefs.fontSize()+" px (clique p/ alternar)");});body.addView(font);
+    TextView display=text(context,"Exibição padrão: "+(prefs.showLyrics()?"Sincronizar letras":"Capa do álbum"),14);display.setOnClickListener(v->{prefs.showLyrics(!prefs.showLyrics());display.setText("Exibição padrão: "+(prefs.showLyrics()?"Sincronizar letras":"Capa do álbum"));});body.addView(display);
+    body.addView(text(context,"Endereço do serviço Meting (NetEase / KuGou)",13));
     EditText endpoint=new EditText(context);endpoint.setTag("ttpod-source-endpoint");endpoint.setTextSize(TypedValue.COMPLEX_UNIT_PX,13);endpoint.setTextColor(Color.WHITE);endpoint.setSingleLine(false);styleInput(endpoint);endpoint.setText(prefs.endpoint());body.addView(endpoint);
-    TextView status=text(context,"酷我源独立运行；服务可用性随网络与版权变化。",12);body.addView(status);
-    TextView save=text(context,"保存并返回",14);save.setOnClickListener(v->{String url=endpoint.getText().toString().trim();try{java.net.URL parsed=new java.net.URL(url);if((!"https".equals(parsed.getProtocol())&&!"http".equals(parsed.getProtocol()))||parsed.getHost().isEmpty()||parsed.getUserInfo()!=null)throw new Exception();prefs.endpoint(url);onClose.run();}catch(Exception error){status.setText("请输入有效 HTTP/HTTPS 服务地址（不能含登录凭据）");}});body.addView(save);
-    TextView back=text(context,"返回（不保存地址）",14);back.setOnClickListener(v->onClose.run());body.addView(back);
+    TextView status=text(context,"A fonte KuWo roda de forma independente; a disponibilidade varia conforme rede e direitos autorais.",12);body.addView(status);
+    TextView save=text(context,"Salvar e voltar",14);save.setOnClickListener(v->{String url=endpoint.getText().toString().trim();try{java.net.URL parsed=new java.net.URL(url);if((!"https".equals(parsed.getProtocol())&&!"http".equals(parsed.getProtocol()))||parsed.getHost().isEmpty()||parsed.getUserInfo()!=null)throw new Exception();prefs.endpoint(url);onClose.run();}catch(Exception error){status.setText("Digite um endereço de serviço HTTP/HTTPS válido (sem credenciais de login)");}});body.addView(save);
+    TextView back=text(context,"Voltar (sem salvar endereço)",14);back.setOnClickListener(v->onClose.run());body.addView(back);
     for (TextView control : new TextView[]{font, display, save, back}) {
       control.setFocusable(true); control.setFocusableInTouchMode(true);
       control.setOnFocusChangeListener((v,focused)->v.setBackgroundColor(focused?0xff315e72:Color.TRANSPARENT));
