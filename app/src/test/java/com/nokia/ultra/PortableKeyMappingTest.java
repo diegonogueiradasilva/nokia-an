@@ -163,10 +163,10 @@ public final class PortableKeyMappingTest {
       assertTarget(platform, "B", "B", 0);
       assertTarget(platform, "SELECT", "Select", 2);
       assertTarget(platform, "START", "Start", 3);
-      assertTarget(platform, "UP", "上 ↑", 4);
-      assertTarget(platform, "DOWN", "下 ↓", 5);
-      assertTarget(platform, "LEFT", "左 ←", 6);
-      assertTarget(platform, "RIGHT", "右 →", 7);
+      assertTarget(platform, "UP", "Cima ↑", 4);
+      assertTarget(platform, "DOWN", "Baixo ↓", 5);
+      assertTarget(platform, "LEFT", "← esquerdo", 6);
+      assertTarget(platform, "RIGHT", "Direita →", 7);
     }
     assertTarget("SFC", "Y", "Y", 1);
     assertTarget("SFC", "X", "X", 9);
