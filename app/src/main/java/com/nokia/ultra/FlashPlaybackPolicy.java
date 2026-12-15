@@ -70,7 +70,7 @@ final class FlashPlaybackPolicy {
     String bootstrap = bootstrapInstalled ? "" : "<script src='" + ORIGIN + ASSETS
         + "flash-bootstrap.js'></script><script src='" + ORIGIN + ASSETS + "handset-keys.js'></script>";
     return "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport'"
-        + " content='width=device-width,initial-scale=1'><title>SWF 播放器</title>"
+        + " content='width=device-width,initial-scale=1'><title>Player SWF</title>"
         + "<style>html,body{width:100%;height:100%;margin:0;background:#000;color:#fff}"
         + "#game,ruffle-player{width:100%;height:100%}"
         + "#error{position:absolute;inset:10px;white-space:pre-wrap}</style></head><body>"
@@ -79,7 +79,7 @@ final class FlashPlaybackPolicy {
         + "window.__nokiaLoadRuffle().then(function(source){var player=source.createPlayer();"
         + "document.getElementById('game').appendChild(player);return player.ruffle().load(" + options + ");"
         + "}).catch(function(error){console.error('[Ruffle] standalone-load-failed',error.message);"
-        + "var out=document.getElementById('error');out.hidden=false;out.textContent='SWF 加载失败：'+error.message;});"
+        + "var out=document.getElementById('error');out.hidden=false;out.textContent='Falha ao carregar SWF: '+error.message;});"
         + "</script></body></html>";
   }
 
