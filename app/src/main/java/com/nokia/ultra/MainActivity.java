@@ -230,16 +230,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       top = 0xff155aab,
       bottom = 0xff5cc49f;
   private final String[] mainItems = {
-    "信息", "名片夹", "日历", "影音工具", "工具", "连接功能", "游戏", "小型主机", "冒泡社区", "韩版模拟器", "砖块模拟器", "备忘录", "浏览器", "文件管理", "帮助"
+    "Mensagens", "Contatos", "Calendário", "Ferramentas de áudio e vídeo", "Ferramentas", "Conectividade", "Jogos", "Miniconsole", "Mopo Community", "Emulador da versão coreana", "Emulador Brick", "Notas", "Navegador", "Arquivos", "Ajuda"
   };
   private final String[] tools = {
-    "程序管理", "存储卡", "传送", "情景模式", "设置", "主题模式", "目录", "单键拨号", "向导", "定位", "导航仪", "标记", "计算器", "闹钟"
+    "Gerenciador de aplicações", "Cartão de memória", "Enviar", "Perfis", "Configurações", "Modo de tema", "Diretório", "Discagem rápida", "Assistente", "Localização", "Navegador GPS", "Marcar", "Calculadora", "Alarme"
   };
   private final String[] connections = {
-    "蓝牙", "红外", "数据线", "调制解调", "连接管理", "设备管理", "网络电话", "PTT", "聊天室", "同步处理"
+    "Bluetooth", "Infravermelho", "Cabo de dados", "Modem", "Gerenc. conexões", "Gerenciamento de dispositivos", "Chamada de rede", "PTT", "Sala de bate-papo", "Processamento síncrono"
   };
-  private final String[] multimedia = {"多媒体", "RealPlyr.", "播放器", "录音器", "服务", "Flash播..."};
-  private final String[] shortcuts = {"日历", "时钟", "浏览器", "信息", "蓝牙", "播放器"};
+  private final String[] multimedia = {"Multimídia", "RealPlyr.", "Player", "Gravador", "Serviços", "Player Flash..."};
+  private final String[] shortcuts = {"Calendário", "Relógio", "Navegador", "Mensagens", "Bluetooth", "Player"};
 
   @Override
   public void onCreate(Bundle state) {
@@ -345,10 +345,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       String name = model.assetName;
       try (InputStream in = getAssets().open("images/" + name)) {
         Bitmap image = BitmapFactory.decodeStream(in);
-        if (image == null) throw new IOException("无法解码 " + name);
+        if (image == null) throw new IOException("Não foi possível decodificar " + name);
         assets.put(name, image);
       } catch (IOException e) {
-        throw new IllegalStateException("无法读取机身图片", e);
+        throw new IllegalStateException("Não foi possível ler imagem do dispositivo", e);
       }
     }
     try (Reader in = new InputStreamReader(getAssets().open("icons/manifest.json"), "UTF-8")) {
@@ -358,7 +358,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       while ((count = in.read(buffer)) != -1) json.append(buffer, 0, count);
       iconFiles = new JSONObject(json.toString());
     } catch (IOException | JSONException e) {
-      android.util.Log.w("NokiaIcons", "透明图标目录不可用", e);
+      android.util.Log.w("NokiaIcons", "Diretório de ícones transparentes indisponível", e);
     }
   }
 
@@ -416,7 +416,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         && !nativeRunning
         && !javaRunning
         && overlay == null
-        && "游戏".equals(pageName)) runtimeManager();
+        && "Jogos".equals(pageName)) runtimeManager();
     attachNativeSurface();
     if (pendingPhoneStorageType != null && PhoneStorage.isGranted(this)) finishPhoneStorageAccess();
     if (booting && bootReady && bootPlayer != null)
@@ -528,10 +528,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (uri != null) {
         String name = queryDisplayName(uri);
         if (isInstallPackageName(name))
-          installPackage(new DeviceServices.Row(name, "手机文件管理器所选安装文件", uri.toString()));
-        else notice("文件类型不支持", "请选择 SIS / SISX / JAR / JAD / N-Gage / ZIP 安装包。");
+          installPackage(new DeviceServices.Row(name, "Arquivo de instalação selecionado no gerenciador de arquivos do celular", uri.toString()));
+        else notice("Tipo de arquivo não suportado", "Selecione um pacote de instalação SIS / SISX / JAR / JAD / N-Gage / ZIP.");
       } else if (result == RESULT_OK) {
-        notice("选择安装包失败", "文件管理器没有返回可读取的文件，请重新选择。");
+        notice("Falha ao selecionar pacote de instalação", "O gerenciador de arquivos não retornou um arquivo legível, selecione novamente.");
       }
       // The returned, temporary read grant is enough for immediate streaming.
       // Do not retain a broad or unreturned grant across future app sessions.
@@ -799,7 +799,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (savedRecorder != null) {
         try { savedRecorder.stop(); } catch (RuntimeException ignored) {}
         savedRecorder.release(); savedRecorder = null;
-        if (savedLeft != null) savedLeft.setText("开始");
+        if (savedLeft != null) savedLeft.setText("Iniciar");
       }
     }
 
@@ -826,7 +826,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void retainShellPageForEnd() {
-    if (page == null || "待机".equals(pageName) || qdShell != null) return;
+    if (page == null || "Tela inicial".equals(pageName) || qdShell != null) return;
     TaskSession active = taskSessions.get(activeTaskId);
     if (active != null && active.kind != TaskSession.Kind.SHELL) return;
     if (active == null) registerTask("shell:" + (++shellTaskSequence), TaskSession.Kind.SHELL,
@@ -856,7 +856,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           || ("video".equals(kind) && snapshot.media != null && snapshot.media.isVideoMode())
           || ("flash".equals(kind) && snapshot.flash != null)
           || ("camera".equals(kind) && snapshot.savedCamera != null)
-          || ("recorder".equals(kind) && "录音器".equals(snapshot.name))
+          || ("recorder".equals(kind) && "Gravador".equals(snapshot.name))
           || ("brick".equals(kind) && snapshot.brick != null)
           || ("snake".equals(kind) && snapshot.snake != null)
           || ("mrp".equals(kind) && snapshot.mrp != null)
@@ -1100,8 +1100,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     page.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
     LinearLayout footer = new LinearLayout(this);
     footer.setBackground(gradient(accent, theme < ShellThemes.LEGACY_COUNT ? bottom : accent));
-    left = label("选择", 25, ink);
-    right = label("返回", 25, ink);
+    left = label("Selecionar", 25, ink);
+    right = label("Voltar", 25, ink);
     left.setPadding(5, 0, 0, 0);
     right.setPadding(0, 0, 5, 0);
     right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -1182,19 +1182,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (handset.isQd()) { history.clear(); qdMainMenu(); return; }
     // App switching starts a folder trail; returning must not reopen another app.
     history.clear();
-    menu("主菜单", mainItems);
+    menu("Menu principal", mainItems);
   }
 
   private void home() {
     if (handset.isQd()) { history.clear(); qdStandby(); return; }
     history.clear();
-    base("待机", this::home);
+    base("Tela inicial", this::home);
     refreshCellularHeader();
     title.setOnClickListener(v -> showCellularDetails());
     if (!getPreferences(0).getBoolean("dual-sim-permission-asked", false))
       handler.post(
           () -> {
-            if (resumed && powered && !booting && "待机".equals(pageName)) requestCellularAccess();
+            if (resumed && powered && !booting && "Tela inicial".equals(pageName)) requestCellularAccess();
           });
     ScrollView homeScroll = new ScrollView(this);
     homeScroll.setFillViewport(true);
@@ -1204,7 +1204,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     String clockStyle = getPreferences(0).getString("home-clock-style", "digital");
     HomeClockView time = new HomeClockView(this, clockStyle, fg, accent);
     time.setClockTypeface(ThemeTypography.load(this, themeFont));
-    time.setContentDescription("主页时钟，点按设置样式");
+    time.setContentDescription("Relógio da tela inicial, toque para estilo");
     time.setOnClickListener(v -> push(this::homeClockSettings));
     content.addView(
         time, new LinearLayout.LayoutParams(-1, "digital".equals(clockStyle) ? 57 : 88));
@@ -1223,7 +1223,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       final int position = slot;
       String target = homeShortcutKey(slot), caption = homeShortcutTitle(slot);
       Icon icon = new Icon(caption, false, homeShortcutIcon(target, caption));
-      icon.setContentDescription("快捷方式 " + (slot + 1) + "：" + caption);
+      icon.setContentDescription("Atalho " + (slot + 1) + "：" + caption);
       row.addView(icon, new LinearLayout.LayoutParams(0, 61, 1));
       addChoice(icon, () -> openHomeShortcut(position));
       icon.setOnLongClickListener(
@@ -1232,16 +1232,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             return true;
           });
     }
-    TextView agenda = label("▦  " + events().length() + " 项本地日程  ›", 20, fg);
+    TextView agenda = label("▦  " + events().length() + " compromissos locais  ›", 20, fg);
     agenda.setPadding(12, 4, 8, 4);
     content.addView(agenda, new LinearLayout.LayoutParams(-1, 54));
     addChoice(agenda, () -> push(() -> calendarPage(0)));
-    String standbyHint = handset.usesEndAsPower() ? "长按红色挂机键 · 电源菜单" : "长按中间方形电源键 · 电源菜单";
-    TextView info = label(standbyHint + "\n使用说明与按键帮助  ›", 18, fg);
+    String standbyHint = handset.usesEndAsPower() ? "Mantenha pressionado o botão vermelho de desligar · Menu ligar/desligar" : "Mantenha pressionado o botão liga/desliga quadrado central · Menu ligar/desligar";
+    TextView info = label(standbyHint + "\nInstruções e ajuda de teclas  ›", 18, fg);
     info.setPadding(12, 5, 8, 5);
     content.addView(info, new LinearLayout.LayoutParams(-1, 76));
     addChoice(info, () -> push(this::help));
-    foot("信息", () -> push(() -> launch("信息")), "名片夹", () -> push(this::contacts));
+    foot("Mensagens", () -> push(() -> launch("Mensagens")), "Contatos", () -> push(this::contacts));
     select(homeShortcutIndex);
   }
 
@@ -1333,7 +1333,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         : battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
     qdShell.setStatus(new SimpleDateFormat("HH:mm", Locale.CHINA).format(now),
         new SimpleDateFormat("yyyy-MM-dd E", Locale.CHINA).format(now),
-        cellular == null ? "无 SIM 卡" : cellular.operator(),
+        cellular == null ? "Sem cartão SIM" : cellular.operator(),
         cellular == null || cellular.level() < 0 ? -1 : Math.round(cellular.level() * 7f / 4f),
         percent < 0 || percent > 100 ? -1 : Math.round(percent * 7f / 100f));
   }
@@ -1352,33 +1352,33 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void qdStandby() {
-    base("QD 待机", this::qdStandby);
+    base("QD Tela inicial", this::qdStandby);
     createQdView(new QdShellView.Listener() {
       public void onOpen(String key) {
         if ("contacts".equals(key)) push(MainActivity.this::contacts);
-        else if ("messages".equals(key)) push(() -> launch("信息"));
+        else if ("messages".equals(key)) push(() -> launch("Mensagens"));
         else openMainMenu();
       }
       public void onOptions(String key) { openMainMenu(); }
       public void onExit() { openMainMenu(); }
     }).showStandby();
-    foot("名片夹", () -> push(this::contacts), "信息", () -> push(() -> launch("信息")));
+    foot("Contatos", () -> push(this::contacts), "Mensagens", () -> push(() -> launch("Mensagens")));
   }
 
   private void qdMainMenu() {
     requestInstalledAppsRefresh();
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("N-Gage Arena", "本地游戏与联机服务说明", "arena"));
-    rows.add(new DeviceServices.Row("名片夹", "", "contacts"));
-    rows.add(new DeviceServices.Row("日历", "", "calendar"));
-    rows.add(new DeviceServices.Row("电话", "", "phone"));
-    rows.add(new DeviceServices.Row("信息", "", "messages"));
-    rows.add(new DeviceServices.Row("网络", "", "web"));
-    rows.add(new DeviceServices.Row("附加功能", "", "extras"));
-    rows.add(new DeviceServices.Row("工具", "", "tools"));
+    rows.add(new DeviceServices.Row("N-Gage Arena", "Instruções de jogos locais e serviços online", "arena"));
+    rows.add(new DeviceServices.Row("Contatos", "", "contacts"));
+    rows.add(new DeviceServices.Row("Calendário", "", "calendar"));
+    rows.add(new DeviceServices.Row("Telefone", "", "phone"));
+    rows.add(new DeviceServices.Row("Mensagens", "", "messages"));
+    rows.add(new DeviceServices.Row("Rede", "", "web"));
+    rows.add(new DeviceServices.Row("Recursos adicionais", "", "extras"));
+    rows.add(new DeviceServices.Row("Ferramentas", "", "tools"));
     if (cachedGames != null) for (DeviceServices.Row row : cachedGames)
       if (row.key.startsWith("sis:") || row.key.startsWith("java:")) rows.add(row);
-    qdFolder("功能表", rows, cachedGameIcons, row -> qdOpen(row.key, row.title));
+    qdFolder("Menu", rows, cachedGameIcons, row -> qdOpen(row.key, row.title));
     currentPage = this::qdMainMenu;
     watchInstalledCatalogPage(this::qdMainMenu);
   }
@@ -1387,18 +1387,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     switch (key) {
       case "arena": push(() -> {
         base("N-Gage Arena", () -> qdOpen("arena", "N-Gage Arena"));
-        textPage("N-Gage QD 游戏\n\n安装和运行默认 C:／D:／E: 盘里的 S60v1／N-Gage 一代软件；与 5320 共用用户盘，切换机身时选择对应固件。\n\n本应用未接入原 N-Gage Arena 在线服务；本地游戏可从功能表与游戏文件夹运行。");
-        foot("游戏", () -> push(this::runtimeManager), "返回", this::back);
+        textPage("Jogos N-Gage QD\n\nInstale e execute softwares S60v1 / N-Gage 1ª geração dos discos C:／D:／E: por padrão; compartilha o disco de usuário com o 5320. Escolha o firmware correspondente ao alternar de dispositivo.\n\nEste aplicativo não se conecta ao serviço online N-Gage Arena original; jogos locais podem ser executados pelo Menu e pela pasta Jogos.");
+        foot("Jogos", () -> push(this::runtimeManager), "Voltar", this::back);
       }); return;
       case "contacts": push(this::contacts); return;
       case "calendar": push(() -> calendarPage(0)); return;
       case "phone": push(this::dialer); return;
-      case "messages": push(() -> launch("信息")); return;
+      case "messages": push(() -> launch("Mensagens")); return;
       case "web": push(() -> webPage("")); return;
-      case "extras": push(() -> menu("附加功能", new String[] {
-          "游戏", "小型主机", "影音工具", "冒泡社区", "韩版模拟器", "砖块模拟器", "备忘录", "计算器", "闹钟"})); return;
-      case "tools": push(() -> menu("工具", new String[] {
-          "程序管理", "文件管理", "蓝牙", "情景模式", "设置", "帮助"})); return;
+      case "extras": push(() -> menu("Recursos adicionais", new String[] {
+          "Jogos", "Miniconsole", "Ferramentas de áudio e vídeo", "Mopo Community", "Emulador da versão coreana", "Emulador Brick", "Notas", "Calculadora", "Alarme"})); return;
+      case "tools": push(() -> menu("Ferramentas", new String[] {
+          "Gerenciador de aplicações", "Arquivos", "Bluetooth", "Perfis", "Configurações", "Ajuda"})); return;
       default: openGame(new DeviceServices.Row(caption, "", key));
     }
   }
@@ -1421,7 +1421,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         qdFolderOptions(name, rows, open, key);
       }
       public void onExit() {
-        if ("功能表".equals(name)) home(); else back();
+        if ("Menu".equals(name)) home(); else back();
       }
     });
     qdShell.setEntries(entries);
@@ -1435,7 +1435,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     };
     optionAction = () -> qdFolderOptions(name, rows, open,
         qdShell == null ? "" : qdShell.getSelectedKey());
-    foot("选项", optionAction, "返回", "功能表".equals(name) ? this::home : this::back);
+    foot("Opções", optionAction, "Voltar", "Menu".equals(name) ? this::home : this::back);
   }
 
   private void qdFolderOptions(String name, List<DeviceServices.Row> rows,
@@ -1443,19 +1443,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     ArrayList<String> labels = new ArrayList<>();
     ArrayList<Runnable> callbacks = new ArrayList<>();
     for (DeviceServices.Row row : rows) if (row.key.equals(selectedKey)) {
-      labels.add("打开 " + row.title); callbacks.add(() -> open.accept(row));
+      labels.add("Abrir " + row.title); callbacks.add(() -> open.accept(row));
       if (InstalledGameFiles.isInstalledGame(row.key)) {
-        labels.add("卸载 " + row.title); callbacks.add(() -> confirmUninstallGame(row));
+        labels.add("Desinstalar " + row.title); callbacks.add(() -> confirmUninstallGame(row));
       }
       break;
     }
-    labels.add("安装游戏／软件"); callbacks.add(() -> push(this::installationCenter));
-    labels.add("全部游戏"); callbacks.add(() -> push(this::runtimeManager));
-    labels.add("刷新游戏列表"); callbacks.add(() -> { invalidateInstalledApps(); qdMainMenu(); });
-    labels.add("机身外观"); callbacks.add(() -> push(this::handsetSettings));
-    labels.add("功能表"); callbacks.add(this::openMainMenu);
-    labels.add("待机"); callbacks.add(this::home);
-    sheet("选项", labels.toArray(new String[0]), callbacks.toArray(new Runnable[0]));
+    labels.add("Instalar jogo/software"); callbacks.add(() -> push(this::installationCenter));
+    labels.add("Todos os jogos"); callbacks.add(() -> push(this::runtimeManager));
+    labels.add("Atualizar lista de jogos"); callbacks.add(() -> { invalidateInstalledApps(); qdMainMenu(); });
+    labels.add("Aparência do aparelho"); callbacks.add(() -> push(this::handsetSettings));
+    labels.add("Menu"); callbacks.add(this::openMainMenu);
+    labels.add("Tela inicial"); callbacks.add(this::home);
+    sheet("Opções", labels.toArray(new String[0]), callbacks.toArray(new Runnable[0]));
   }
 
   private void menu(String name, String[] items) {
@@ -1513,8 +1513,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }
     int restore = 0;
     for (int i = 0; i < rows.size(); i++) if (rows.get(i).key.equals(remembered)) restore = i;
-    optionAction = () -> folderOptions("游戏".equals(name));
-    foot("选项", optionAction, "返回", this::back);
+    optionAction = () -> folderOptions("Jogos".equals(name));
+    foot("Opções", optionAction, "Voltar", this::back);
     select(restore);
     body.post(
         () -> {
@@ -1525,7 +1525,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private Bitmap folderIcon(DeviceServices.Row row, Map<String, Bitmap> rowIcons) {
     Bitmap bitmap = rowIcons.get(row.key);
     if (bitmap != null) return bitmap;
-    if ("files".equals(row.key)) return iconBitmap("程序管理");
+    if ("files".equals(row.key)) return iconBitmap("Gerenciador de aplicações");
     if (row.key.startsWith("sis:") || row.key.startsWith("java:")) return iconBitmap("SIS / Java");
     return iconBitmap(row.title);
   }
@@ -1535,9 +1535,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     boolean grid = !"list".equals(getPreferences(0).getString("menu-view", "grid"));
     ArrayList<String> labels = new ArrayList<>();
     ArrayList<Runnable> callbacks = new ArrayList<>();
-    labels.add("打开");
+    labels.add("Abrir");
     callbacks.add(this::accept);
-    labels.add(grid ? "切换为列表" : "切换为方格");
+    labels.add(grid ? "Alternar para lista" : "Alternar para grade");
     callbacks.add(
         () -> {
           getPreferences(0).edit().putString("menu-view", grid ? "list" : "grid").apply();
@@ -1546,28 +1546,28 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (games) {
       DeviceServices.Row selectedGame = selectedInstalledGame();
       if (selectedGame != null) {
-        labels.add("卸载 " + selectedGame.title);
+        labels.add("Desinstalar " + selectedGame.title);
         callbacks.add(() -> confirmUninstallGame(selectedGame));
       }
-      labels.add("游戏设置");
+      labels.add("Configurações de jogos");
       callbacks.add(() -> push(selectedGame == null
           ? this::gameSettings : () -> gameTypeSettings(selectedGame.key.startsWith("java:"))));
-      labels.add("安装 SIS / Java / N-Gage");
+      labels.add("Instalar SIS / Java / N-Gage");
       callbacks.add(() -> push(this::installationCenter));
-      labels.add("刷新游戏");
+      labels.add("Atualizar jogos");
       callbacks.add(
           () -> {
             invalidateInstalledApps();
             runtimeManager();
           });
     }
-    labels.add("图标风格");
+    labels.add("Estilo de ícones");
     callbacks.add(() -> push(this::iconStyles));
-    labels.add("主菜单");
+    labels.add("Menu principal");
     callbacks.add(this::openMainMenu);
-    labels.add("待机屏幕");
+    labels.add("Tela inicial");
     callbacks.add(this::home);
-    sheet("选项", labels.toArray(new String[0]), callbacks.toArray(new Runnable[0]));
+    sheet("Opções", labels.toArray(new String[0]), callbacks.toArray(new Runnable[0]));
   }
 
   private void addChoice(View v, Runnable action) {
@@ -1610,11 +1610,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     int previous = index;
     boolean hadSelection = previous < choices.size() && choices.get(previous).isSelected();
     index = ((n % choices.size()) + choices.size()) % choices.size();
-    if ("待机".equals(pageName)) {
+    if ("Tela inicial".equals(pageName)) {
       if (index < shortcuts.length) homeShortcutIndex = index;
       if (left != null) {
-        left.setText(index < shortcuts.length ? "信息" : "打开");
-        leftAction = index < shortcuts.length ? () -> push(() -> launch("信息")) : this::accept;
+        left.setText(index < shortcuts.length ? "Mensagens" : "Abrir");
+        leftAction = index < shortcuts.length ? () -> push(() -> launch("Mensagens")) : this::accept;
       }
     }
     for (int i = 0; i < choices.size(); i++) {
@@ -1635,7 +1635,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }
     if (folderRows != null && index < folderRows.size())
       folderSelections.put(pageName, folderRows.get(index).key);
-    if (calendarLunarLabel != null && calendarMonth != null && "日历".equals(pageName)) {
+    if (calendarLunarLabel != null && calendarMonth != null && "Calendário".equals(pageName)) {
       Calendar date = (Calendar) calendarMonth.clone();
       date.set(Calendar.DAY_OF_MONTH, index + 1);
       calendarLunarLabel.setText(lunarFull(date));
@@ -1743,7 +1743,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     scroll.addView(list);
     body.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
     if (rows.isEmpty()) {
-      TextView empty = label("暂无内容", 22, fg);
+      TextView empty = label("Nenhum conteúdo", 22, fg);
       empty.setGravity(Gravity.CENTER);
       list.addView(empty, new LinearLayout.LayoutParams(-1, 100));
     }
@@ -1771,7 +1771,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       addChoice(item, () -> action.accept(row));
     }
     select(0);
-    foot("打开", this::accept, "返回", this::back);
+    foot("Abrir", this::accept, "Voltar", this::back);
   }
 
   private String shorten(String s, int n) {
@@ -1882,8 +1882,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void notice(String name, String text) {
-    if (name.contains("失败") || name.contains("错误")) playEffect(NokiaSoundEffects.Effect.ERROR);
-    sheetContent(name, text, new String[] {"确定"}, new Runnable[] {() -> {}});
+    if (name.contains("Falha") || name.contains("Erro")) playEffect(NokiaSoundEffects.Effect.ERROR);
+    sheetContent(name, text, new String[] {"OK"}, new Runnable[] {() -> {}});
   }
 
   private void sheet(String name, String[] labels, Runnable[] run) {
@@ -2026,8 +2026,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       LinearLayout keys =
           TtpodUi.createSoftKeys(
               this,
-              "选择",
-              "取消",
+              "Selecionar",
+              "Cancelar",
               () -> {
                 for (TextView item : menuItems) {
                   if (item.isSelected()) {
@@ -2054,9 +2054,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (missing.isEmpty()) return true;
     pendingPermission = action;
     sheetContent(
-        "需要授权",
-        "此功能只会在机身内显示。需要 Android 授予相应权限后才能访问真实设备数据。",
-        new String[] {"授权", "取消"},
+        "Requer autorização",
+        "Esta função só será exibida no dispositivo. É necessário conceder as permissões no Android para acessar os dados reais do aparelho.",
+        new String[] {"Autorização", "Cancelar"},
         new Runnable[] {
           () -> device.requestPermissions(missing.toArray(new String[0])),
           () -> pendingPermission = ""
@@ -2067,192 +2067,192 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void launch(String action) {
     switch (action) {
-      case "主菜单":
+      case "Menu principal":
         openMainMenu();
         break;
-      case "工具":
+      case "Ferramentas":
         menu(action, tools);
         break;
-      case "连接功能":
+      case "Conectividade":
         menu(action, connections);
         break;
-      case "影音工具":
+      case "Ferramentas de áudio e vídeo":
         menu(action, multimedia);
         break;
-      case "多媒体":
-        menu(action, new String[] {"相册", "视频", "照相"});
+      case "Multimídia":
+        menu(action, new String[] {"Galeria", "Vídeo", "Câmera"});
         break;
-      case "信息":
+      case "Mensagens":
         messages();
         break;
-      case "名片夹":
-      case "目录":
+      case "Contatos":
+      case "Diretório":
         contacts();
         break;
-      case "文件管理":
-      case "存储卡":
+      case "Arquivos":
+      case "Cartão de memória":
         fileRoots("");
         break;
-      case "传送":
+      case "Enviar":
         fileRoots("");
-        notice("传送", "选择文件可在内屏查看。跨设备传输需对方提供网络服务；本版本不伪装发送。");
+        notice("Enviar", "Selecione um arquivo para ver na tela interna. Transmissão entre dispositivos requer serviço de rede no outro lado; esta versão não simula envio.");
         break;
-      case "拨号":
-      case "单键拨号":
+      case "Discagem":
+      case "Discagem rápida":
         dial = "";
         dialer();
         break;
-      case "照相":
+      case "Câmera":
         cameraPage();
         break;
-      case "相册":
+      case "Galeria":
         fileRoots("image/");
         break;
-      case "播放器":
+      case "Player":
         mediaHome(false);
         break;
-      case "视频":
+      case "Vídeo":
       case "RealPlyr.":
         mediaHome(true);
         break;
-      case "Flash播...":
+      case "Player Flash...":
         flashPage();
         break;
-      case "备忘录":
+      case "Notas":
         notes();
         break;
-      case "日历":
+      case "Calendário":
         calendarPage(0);
         break;
-      case "计算器":
+      case "Calculadora":
         calculator();
         break;
-      case "时钟":
+      case "Relógio":
         clock();
         break;
-      case "闹钟":
+      case "Alarme":
         alarms();
         break;
-      case "录音器":
+      case "Gravador":
         recordPage();
         break;
-      case "浏览器":
-      case "服务":
+      case "Navegador":
+      case "Serviços":
         address();
         break;
-      case "设置":
+      case "Configurações":
         menu(
             action,
             new String[] {
-              "机身外观", "屏幕旋转", "LCD全局滤镜", "按键震动", "主题模式", "主题字体", "主页设置", "通话背景", "情景模式", "显示", "日期和时间", "蓝牙",
-              "连接管理", "声音开关", "游戏设置", "默认电话", "使用向导", "开源协议"
+              "Aparência do aparelho", "Rotação da tela", "Filtro global LCD", "Vibração das teclas", "Modo de tema", "Fonte do tema", "Configurações da tela inicial", "Fundo de chamada", "Perfis", "Exibição", "Data e hora", "Bluetooth",
+              "Gerenc. conexões", "Interruptor de som", "Configurações de jogos", "Telefone padrão", "Guia de uso", "Licença open source"
             });
         break;
-      case "LCD全局滤镜":
+      case "Filtro global LCD":
         lcdScreenFilterSettings();
         break;
-      case "开源协议":
+      case "Licença open source":
         openSourceLicenses();
         break;
-      case "游戏设置":
+      case "Configurações de jogos":
         gameSettings();
         break;
-      case "机身外观":
+      case "Aparência do aparelho":
         handsetSettings();
         break;
-      case "屏幕旋转":
+      case "Rotação da tela":
         rotationSettings();
         break;
-      case "按键震动":
+      case "Vibração das teclas":
         vibrationSettings();
         break;
-      case "主页设置":
+      case "Configurações da tela inicial":
         homeSettings();
         break;
-      case "主题字体":
+      case "Fonte do tema":
         fontSettings();
         break;
-      case "通话背景":
+      case "Fundo de chamada":
         callBackgroundSettings();
         break;
-      case "使用向导":
+      case "Guia de uso":
         showHandsetGuide();
         break;
-      case "主题模式":
+      case "Modo de tema":
         themes();
         break;
-      case "声音开关":
+      case "Interruptor de som":
         soundSettings();
         break;
-      case "游戏":
+      case "Jogos":
         runtimeManager();
         break;
-      case "小型主机":
+      case "Miniconsole":
         portableGamesPage("console");
         break;
-      case "韩版模拟器":
+      case "Emulador da versão coreana":
         portableGamesPage("korean");
         break;
-      case "冒泡社区":
+      case "Mopo Community":
         maopaoCommunityPage();
         break;
-      case "砖块模拟器":
+      case "Emulador Brick":
         brickGamePage();
         break;
-      case "贪吃蛇":
+      case "Snake":
         snakePage();
         break;
-      case "情景模式":
+      case "Perfis":
         profiles();
         break;
-      case "显示":
+      case "Exibição":
         displayPage();
         break;
-      case "日期和时间":
+      case "Data e hora":
         clock();
         break;
-      case "蓝牙":
+      case "Bluetooth":
         bluetooth();
         break;
-      case "连接管理":
-      case "网络电话":
-      case "调制解调":
+      case "Gerenc. conexões":
+      case "Chamada de rede":
+      case "Modem":
         network();
         break;
-      case "默认电话":
+      case "Telefone padrão":
         defaultPhone();
         break;
-      case "程序管理":
+      case "Gerenciador de aplicações":
         apps();
         break;
-      case "设备管理":
-      case "数据线":
+      case "Gerenciamento de dispositivos":
+      case "Cabo de dados":
         deviceInfo();
         break;
-      case "定位":
-      case "导航仪":
-      case "标记":
+      case "Localização":
+      case "Navegador GPS":
+      case "Marcar":
         locationPage();
         break;
-      case "同步处理":
-        notice(action, "备忘录、日程、闹钟、草稿保存在本机应用数据中。本版本没有账户或云同步服务。");
+      case "Processamento síncrono":
+        notice(action, "Notas, agenda, alarmes e rascunhos são salvos nos dados do aplicativo local. Esta versão não possui conta ou serviço de sincronização em nuvem.");
         break;
       case "PTT":
-      case "聊天室":
-        notice(action, "尚未配置对讲或聊天服务器。短信功能可在“信息”中使用。");
+      case "Sala de bate-papo":
+        notice(action, "Servidor de walkie-talkie ou chat não configurado. A função de SMS pode ser usada em \"Mensagens\".");
         break;
-      case "红外":
-        notice(action, "本设备的红外协议尚未接入，无法收发红外数据。");
+      case "Infravermelho":
+        notice(action, "O protocolo infravermelho deste dispositivo ainda não foi integrado; incapaz de enviar/receber dados infravermelhos.");
         break;
       case "SIS / Java":
         runtimeManager();
         break;
-      case "帮助":
-      case "向导":
+      case "Ajuda":
+      case "Assistente":
         help();
         break;
       default:
-        notice(action, "此项尚未实现设备协议。");
+        notice(action, "Este item ainda não implementou o protocolo do dispositivo.");
     }
   }
 
@@ -2261,25 +2261,25 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     rows.add(
         new DeviceServices.Row(
-            "手机文件", "应用文件、照片、录音", device.defaultFilesDirectory().getAbsolutePath()));
-    rows.add(new DeviceServices.Row("F: 手机存储",
-        PhoneStorage.isGranted(this) ? "手机共享存储" : "点击授予手机存储访问权限", "phone-storage"));
+            "Arquivos do celular", "Arquivos do app, fotos, gravações", device.defaultFilesDirectory().getAbsolutePath()));
+    rows.add(new DeviceServices.Row("F: Memória do telefone",
+        PhoneStorage.isGranted(this) ? "Armazenamento compartilhado do celular" : "Clique para conceder acesso ao armazenamento do celular", "phone-storage"));
     for (EkaRuntime.Drive drive : eka.driveRoots())
       rows.add(
           new DeviceServices.Row(
-              drive.letter + ": " + drive.label, eka.getProfile().title + " 模拟盘", drive.root.getAbsolutePath()));
+              drive.letter + ": " + drive.label, eka.getProfile().title + " Disco emulado", drive.root.getAbsolutePath()));
     if (eka.driveRoots().isEmpty())
-      rows.add(new DeviceServices.Row(eka.getProfile().title + " 模拟盘", "首次展开 C: / D: / E: / Z:", "prepare-drives"));
+      rows.add(new DeviceServices.Row(eka.getProfile().title + " Disco emulado", "Expandir C: / D: / E: / Z: pela primeira vez", "prepare-drives"));
     rows.addAll(device.documentRoots());
-    rows.add(new DeviceServices.Row("添加存储目录", "首次由 Android 授权；之后在内屏浏览", "grant"));
-    if ("packages".equals(type)) rows.add(new DeviceServices.Row("从手机文件管理器选择",
-        "仅授权所选文件，支持 Android 16", "phone-picker"));
+    rows.add(new DeviceServices.Row("Adicionar diretório de armazenamento", "Autorizado pela primeira vez via Android; depois navegue na tela interna", "grant"));
+    if ("packages".equals(type)) rows.add(new DeviceServices.Row("Selecionar no gerenciador do celular",
+        "Autorizar apenas arquivos selecionados, suporta Android 16", "phone-picker"));
     list(
         type.isEmpty()
-            ? "文件管理"
-            : "packages".equals(type) ? "选择安装包"
-            : "mrp".equals(type) ? "选择 MRP 软件包"
-            : type.startsWith("image") ? "相册" : type.startsWith("audio") ? "播放器" : "视频",
+            ? "Arquivos"
+            : "packages".equals(type) ? "Selecionar pacote de instalação"
+            : "mrp".equals(type) ? "Selecionar pacote MRP"
+            : type.startsWith("image") ? "Galeria" : type.startsWith("audio") ? "Player" : "Vídeo",
         rows,
         row -> {
           if (row.key.equals("grant")) device.chooseDirectory();
@@ -2293,8 +2293,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     optionAction =
         () ->
             sheet(
-                "存储目录",
-                new String[] {"打开", "从手机文件管理器选择", "F: 手机存储授权", "添加存储目录", "管理 / 取消存储授权", "刷新"},
+                "Diretório de armazenamento",
+                new String[] {"Abrir", "Selecionar no gerenciador do celular", "F: Autorização de armazenamento", "Adicionar diretório de armazenamento", "Gerenciar / Cancelar autorização de armazenamento", "Atualizar"},
                 new Runnable[] {
                   this::accept,
                   this::chooseInstallPackageFromPhone,
@@ -2303,7 +2303,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   () -> push(this::storageGrants),
                   () -> fileRoots(type)
                 });
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void openPhoneStorage(String type) {
@@ -2312,9 +2312,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       pendingPhoneStorageType = null;
       try {
         String root = PhoneStorage.primaryRoot().getAbsolutePath();
-        push(() -> files("F: 手机存储", root, type));
+        push(() -> files("F: Memória do telefone", root, type));
       } catch (IOException | SecurityException error) {
-        notice("手机存储不可用", errorText(error));
+        notice("Armazenamento do celular indisponível", errorText(error));
       }
       return;
     }
@@ -2331,7 +2331,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             PHONE_STORAGE_ACCESS);
       } catch (ActivityNotFoundException | SecurityException unavailable) {
         pendingPhoneStorageType = null;
-        notice("手机存储授权", "系统未提供所有文件访问授权页面，可使用“添加存储目录”选择文件夹。");
+        notice("Permissão de armazenamento do celular", "O sistema não disponibilizou a página de acesso a todos os arquivos; use \"Adicionar diretório de armazenamento\" para escolher uma pasta.");
       }
     }
   }
@@ -2351,13 +2351,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (PhoneStorage.isGranted(this)) openPhoneStorage(type);
     else {
       fileRoots(type);
-      notice("手机存储授权", "尚未获得存储访问权限。打开 F: 手机存储后，请在系统页面允许访问；也可添加单独的存储目录。");
+      notice("Permissão de armazenamento do celular", "Sem permissão de acesso ao armazenamento. Após abrir F: Armazenamento do celular, permita o acesso na página do sistema; você também pode adicionar um diretório de armazenamento separado.");
     }
   }
 
   private void prepareDrives(String type) {
-    base(eka.getProfile().title + " 模拟盘", () -> prepareDrives(type));
-    textPage("正在展开 " + eka.getProfile().title + " 盘符…");
+    base(eka.getProfile().title + " Disco emulado", () -> prepareDrives(type));
+    textPage("Expandindo " + eka.getProfile().title + " Letra de unidade…");
     int epoch = pageEpoch;
     worker.execute(
         () -> {
@@ -2372,7 +2372,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 () -> deliverPageResult(epoch, () -> fileRoots(type)));
           } catch (Exception | LinkageError e) {
             handler.post(
-                () -> deliverPageResult(epoch, () -> notice("准备失败", errorText(e))));
+                () -> deliverPageResult(epoch, () -> notice("Falha na preparação", errorText(e))));
           }
         });
   }
@@ -2382,7 +2382,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         key.startsWith("content:") ? device.documents(key) : device.files(new File(key));
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     for (DeviceServices.Row row : source)
-      if (row.detail.equals("文件夹") || type.isEmpty()
+      if (row.detail.equals("Pasta") || type.isEmpty()
           || ("packages".equals(type) && isInstallPackageName(row.title))
           || ("mrp".equals(type) && row.title.toLowerCase(Locale.ROOT).endsWith(".mrp"))
           || (!"packages".equals(type) && !"mrp".equals(type)
@@ -2392,7 +2392,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         name,
         rows,
         row -> {
-          if (row.detail.equals("文件夹")) push(() -> files(row.title, row.key, type));
+          if (row.detail.equals("Pasta")) push(() -> files(row.title, row.key, type));
           else if (row.title.toLowerCase(Locale.ROOT).endsWith(".mrp")) confirmMrpImport(row);
           else push(() -> viewFile(row));
         },
@@ -2401,24 +2401,24 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     optionAction =
         () ->
             sheet(
-                "文件",
-                new String[] {"打开", "从手机文件管理器选择", "新建文件夹", "重命名", "删除", "刷新"},
+                "Arquivos",
+                new String[] {"Abrir", "Selecionar no gerenciador do celular", "Nova pasta", "Renomear", "Excluir", "Atualizar"},
                 new Runnable[] {
                   this::accept,
                   this::chooseInstallPackageFromPhone,
-                  () -> textEntry("新建文件夹", "", value -> device.createFolder(key, value)),
+                  () -> textEntry("Nova pasta", "", value -> device.createFolder(key, value)),
                   () -> {
                     if (rows.isEmpty()) return;
                     DeviceServices.Row selected = rows.get(index);
-                    textEntry("重命名", selected.title, value -> device.rename(selected.key, value));
+                    textEntry("Renomear", selected.title, value -> device.rename(selected.key, value));
                   },
                   () -> {
                     if (rows.isEmpty()) return;
                     DeviceServices.Row selected = rows.get(index);
                     sheetContent(
-                        "删除确认",
-                        selected.title + "\n只删除所选项目；本地非空目录不会递归删除。",
-                        new String[] {"删除", "取消"},
+                        "Confirmar exclusão",
+                        selected.title + "\nExclui apenas os itens selecionados; diretórios locais não vazios não serão excluídos recursivamente.",
+                        new String[] {"Excluir", "Cancelar"},
                         new Runnable[] {
                           () -> {
                             if (device.delete(selected.key)) files(name, key, type);
@@ -2428,7 +2428,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   },
                   () -> files(name, key, type)
                 });
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void viewFile(DeviceServices.Row row) {
@@ -2452,7 +2452,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }
     base(row.title, () -> viewFile(row));
     final int epoch = pageEpoch;
-    TextView loading = label("正在读取…", 22, fg);
+    TextView loading = label("Lendo…", 22, fg);
     loading.setGravity(Gravity.CENTER);
     body.addView(loading, new FrameLayout.LayoutParams(-1, -1));
     worker.execute(
@@ -2492,7 +2492,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               String text =
                   mime.startsWith("text/") || row.title.matches(".*\\.(txt|json|log|csv|md|xml)$")
                       ? new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8)
-                      : "此文件类型尚无内置解码器。\n\n" + row.title + "\n" + mime + "\n\n" + row.detail;
+                      : "Este tipo de arquivo ainda não possui decodificador integrado.\n\n" + row.title + "\n" + mime + "\n\n" + row.detail;
               handler.post(
                   () -> {
                     deliverPageResult(epoch, () -> {
@@ -2509,11 +2509,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           } catch (Exception e) {
             handler.post(
                 () -> {
-                  if (epoch == pageEpoch) notice("读取失败", String.valueOf(e.getMessage()));
+                  if (epoch == pageEpoch) notice("Falha na leitura", String.valueOf(e.getMessage()));
                 });
           }
         });
-    foot("详情", () -> notice(row.title, mime + "\n" + row.detail), "返回", this::back);
+    foot("Detalhes", () -> notice(row.title, mime + "\n" + row.detail), "Voltar", this::back);
   }
 
   private void playFile(DeviceServices.Row row, boolean video) {
@@ -2564,7 +2564,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       boolean video, boolean restore) {
     ArrayList<MediaPlayerPanel.Track> tracks = new ArrayList<>(source);
     int start = tracks.isEmpty() ? 0 : Math.max(0, Math.min(tracks.size() - 1, selected));
-    base(video ? "RealPlayer · 视频播放" : "天天动听 · 播放",
+    base(video ? "RealPlayer · Reprodução de vídeo" : "TTPod · Reproduzir",
         () -> showMediaPlayer(tracks, start, video, !video));
     ttpodScreen = !video;
     if (video) page.setBackgroundColor(Color.BLACK);
@@ -2614,7 +2614,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               public void onEditText(EditText field, Runnable complete) {
                 if (epoch != pageEpoch) return;
                 field.setShowSoftInputOnFocus(false);
-                inputOverlay("音乐源地址", field.getText().toString(), value -> {
+                inputOverlay("Endereço da fonte de música", field.getText().toString(), value -> {
                   if (epoch == pageEpoch) { field.setText(value.trim()); complete.run(); }
                   return true;
                 }, () -> {});
@@ -2641,7 +2641,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
               @Override
               public void onError(MediaPlayerPanel.Track track, String message) {
-                if (epoch == pageEpoch) notice("播放失败", message);
+                if (epoch == pageEpoch) notice("Falha na reprodução", message);
               }
             },
             video);
@@ -2653,7 +2653,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     updateBackdropPlayback();
     acceptAction = this::toggleMedia;
     optionAction = () -> mediaOptions(epoch);
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void toggleMedia() {
@@ -2664,8 +2664,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (epoch != pageEpoch || mediaPanel == null) return;
     if (mediaPanel.isVideoMode()) {
       sheet(
-          "RealPlayer 选项",
-          new String[] {"暂停 / 继续", "上一个视频", "下一个视频", "视频播放列表", "视频库", "添加文件", "添加文件夹", "播放模式", "播放工具", "全屏 / 窗口", "横屏 / 竖屏", "退出"},
+          "Opções do RealPlayer",
+          new String[] {"Pausar / Continuar", "Vídeo anterior", "Próximo vídeo", "Playlist de vídeos", "Biblioteca de vídeos", "Adicionar arquivo", "Adicionar pasta", "Modo de reprodução", "Ferramentas de reprodução", "Tela cheia / Janela", "Paisagem / Retrato", "Sair"},
           new Runnable[] {
             this::toggleMedia,
             () -> {
@@ -2687,8 +2687,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       return;
     }
     sheet(
-        "选项",
-        new String[] {"1. 歌曲 ▶", "2. 模式 ▶", "3. 工具 ▶", "4. 在线音乐库", "5. 退出播放器"},
+        "Opções",
+        new String[] {"1. Músicas ▶", "2. Modo ▶", "3. Ferramentas ▶", "4. Biblioteca de música online", "5. Sair do Player"},
         new Runnable[] {
           () -> mediaSongOptions(epoch),
           () -> mediaModes(epoch),
@@ -2703,16 +2703,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     MediaPlayerPanel.Track track = mediaPanel.getCurrentTrack();
     boolean custom = track != null && mediaLibrary.isCustom(track.key);
     sheet(
-        "歌曲",
+        "Música",
         new String[] {
-          "1. 暂停 / 继续",
-          "2. 上一曲",
-          "3. 下一曲",
-          "4. 当前播放列表",
-          custom ? "5. 移出自定义列表" : "5. 加入自定义列表",
-          "6. 音乐库",
-          "7. 添加文件",
-          "8. 添加文件夹"
+          "1. Pausar / Continuar",
+          "2. Anterior",
+          "3. Próxima",
+          "4. Lista de reprodução atual",
+          custom ? "5. Remover da lista personalizada" : "5. Adicionar à lista personalizada",
+          "6. Biblioteca de música",
+          "7. Adicionar arquivo",
+          "8. Adicionar pasta"
         },
         new Runnable[] {
           this::toggleMedia,
@@ -2726,7 +2726,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           () -> {
             if (track != null) {
               mediaLibrary.toggleCustom(track.key);
-              notice("自定义列表", custom ? "已移出；不会删除媒体文件。" : "已加入自定义列表。");
+              notice("Lista personalizada", custom ? "Removido; os arquivos de mídia não serão excluídos." : "Adicionado à lista personalizada.");
             }
           },
           () -> {
@@ -2750,14 +2750,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             if (epoch == pageEpoch && mediaPanel != null) mediaPanel.play(choice);
           };
     }
-    sheet("当前播放列表", labels, callbacks);
+    sheet("Lista de reprodução atual", labels, callbacks);
   }
 
   private void mediaTools(int epoch) {
     if (epoch != pageEpoch || mediaPanel == null) return;
     sheet(
-        "工具",
-        new String[] {"快退 10 秒", "快进 10 秒", "音量 +", "音量 −", "显示歌词", "导入 LRC 歌词", "播放器设置", "按键说明"},
+        "Ferramentas",
+        new String[] {"Retroceder 10 seg", "Avançar 10 seg", "Volume +", "Volume −", "Exibir letra", "Importar letras LRC", "Configurações do player", "Descrição das teclas"},
         new Runnable[] {
           () -> {
             if (mediaPanel != null) mediaPanel.seekBy(-10000);
@@ -2778,16 +2778,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           () -> { if (mediaPanel != null) { mediaPanel.showSettings(); bindMusicSettingsEditor(mediaPanel); } },
           () ->
               notice(
-                  "按键操作说明",
-                  "方向键：选择屏内控件\n"
-                      + "确认：操作选中控件；5：暂停或继续\n"
+                  "Instruções de operação das teclas",
+                  "Direcionais: selecionar controles na tela\n"
+                      + "OK: opera o controle selecionado; 5: pausa ou continua\n"
                       + (mediaPanel != null && mediaPanel.isVideoMode()
-                          ? "4、6：上一个 / 下一个视频；长按快退 / 快进\n"
-                          : "4、6：上一曲 / 下一曲；长按快退 / 快进\n")
-                      + "2、8：调节音量\n"
-                      + "进度条：拖动定位\n"
-                      + "左软键：选项；右软键：返回\n"
-                      + "手机音量键：系统媒体音量")
+                          ? "4, 6: Vídeo anterior / próximo; manter pressionado p/ retroceder / avançar rápido\n"
+                          : "4, 6: Música anterior / próxima; manter pressionado p/ retroceder / avançar rápido\n")
+                      + "2, 8: Ajustar volume\n"
+                      + "Barra de progresso: arraste para posicionar\n"
+                      + "Tecla de seleção esq.: Opções; Tecla de seleção dir.: Voltar\n"
+                      + "Teclas de volume do celular: Volume de mídia do sistema")
         });
   }
 
@@ -2827,7 +2827,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   .apply();
           };
     }
-    sheet("播放模式", labels, callbacks);
+    sheet("Modo de reprodução", labels, callbacks);
   }
 
   private void mediaChrome(String name) {
@@ -2842,7 +2842,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     FrameLayout center = new FrameLayout(this);
     content.addView(center, new LinearLayout.LayoutParams(-1, 0, 1));
     LinearLayout keys =
-        TtpodUi.createSoftKeys(this, "选项", "返回", () -> leftAction.run(), () -> rightAction.run());
+        TtpodUi.createSoftKeys(this, "Opções", "Voltar", () -> leftAction.run(), () -> rightAction.run());
     content.addView(keys, new LinearLayout.LayoutParams(-1, 28));
     left = (TextView) keys.getChildAt(0);
     right = (TextView) keys.getChildAt(1);
@@ -2868,7 +2868,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     scroll.addView(content);
     body.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
     if (rows.isEmpty()) {
-      TextView empty = label("列表为空\n选项 → 添加文件 / 扫描媒体", 14, TtpodUi.MUTED);
+      TextView empty = label("Lista vazia\nOpções → Adicionar arquivo / Escanear mídia", 14, TtpodUi.MUTED);
       empty.setGravity(Gravity.CENTER);
       content.addView(empty, new LinearLayout.LayoutParams(-1, 150));
     }
@@ -2878,7 +2878,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           || "custom".equals(row.key)
           || "category".equals(row.key)
           || "recent".equals(row.key)
-          || "媒体分类".equals(name)) {
+          || "Categorias de mídia".equals(name)) {
         item.setCompoundDrawablesWithIntrinsicBounds(TtpodUi.folderIcon(), null, null, null);
         item.setCompoundDrawablePadding(6);
       }
@@ -2889,37 +2889,37 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     select(0);
     optionAction =
         () ->
-            sheet("选项", new String[] {"1. 打开", "2. 返回"}, new Runnable[] {this::accept, this::back});
-    foot("选项", optionAction, "返回", this::back);
+            sheet("Opções", new String[] {"1. Abrir", "2. Voltar"}, new Runnable[] {this::accept, this::back});
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void mediaHome(boolean video) {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     rows.add(
         new DeviceServices.Row(
-            "默认列表",
-            mediaLibrary.entries(video).size() + " 个本地" + (video ? "视频" : "音频"),
+            "Lista padrão",
+            mediaLibrary.entries(video).size() + " locais" + (video ? "Vídeo" : "Áudio"),
             "default"));
     if (!video) {
-      rows.add(0, new DeviceServices.Row("正在播放", "恢复后台音乐与当前播放列表", "now-playing"));
-      rows.add(1, new DeviceServices.Row("在线音乐库", "搜索歌曲、歌手与在线歌词", "online"));
-      rows.add(new DeviceServices.Row("播放器设置", "歌词字号、显示与音乐源", "settings"));
+      rows.add(0, new DeviceServices.Row("Reproduzindo", "Restaurar música em segundo plano e lista atual", "now-playing"));
+      rows.add(1, new DeviceServices.Row("Biblioteca de música online", "Buscar músicas, artistas e letras online", "online"));
+      rows.add(new DeviceServices.Row("Configurações do player", "Tamanho da fonte da letra, exibição e fonte de música", "settings"));
     }
-    rows.add(new DeviceServices.Row("自定义列表", "自己收藏的播放项目", "custom"));
+    rows.add(new DeviceServices.Row("Lista personalizada", "Itens de reprodução favoritados por você", "custom"));
     rows.add(
         new DeviceServices.Row(
-            video ? "视频分类" : "歌曲分类", video ? "按视频格式浏览" : "按歌手、专辑与格式浏览", "category"));
-    rows.add(new DeviceServices.Row("最近播放", "最近 50 个本地项目", "recent"));
-    rows.add(new DeviceServices.Row("添加文件", "在内屏浏览并选择本地媒体", "add"));
-    rows.add(new DeviceServices.Row("添加文件夹", "递归加入当前类别，自动跳过重复项目", "add-folder"));
-    rows.add(new DeviceServices.Row("扫描媒体", "手机媒体、SD 授权目录与模拟盘", "scan"));
-    rows.add(new DeviceServices.Row("浏览文件夹", "在内屏文件管理中打开媒体", "browse"));
+            video ? "Categorias de vídeo" : "Categorias de música", video ? "Navegar por formato de vídeo" : "Navegar por artista, álbum e formato", "category"));
+    rows.add(new DeviceServices.Row("Tocados recentemente", "Últimos 50 itens locais", "recent"));
+    rows.add(new DeviceServices.Row("Adicionar arquivo", "Navegar e selecionar mídia local na tela interna", "add"));
+    rows.add(new DeviceServices.Row("Adicionar pasta", "Adicionar recursivamente à categoria atual, pulando duplicatas", "add-folder"));
+    rows.add(new DeviceServices.Row("Escanear mídia", "Mídia do celular, diretório SD autorizado e discos emulados", "scan"));
+    rows.add(new DeviceServices.Row("Explorar pasta", "Abrir mídia no gerenciador de arquivos interno", "browse"));
     rows.add(
         new DeviceServices.Row(
-            video ? "打开天天动听" : "打开 RealPlayer", video ? "前往音乐播放器" : "前往视频播放器", "switch"));
+            video ? "Abrir TTPod" : "Abrir RealPlayer", video ? "Ir p/ player de música" : "Ir p/ player de vídeo", "switch"));
     mediaList(
         video,
-        video ? "RealPlayer · 视频库" : "天天动听 · 音乐",
+        video ? "RealPlayer · Biblioteca de vídeos" : "TTPod · Música",
         rows,
         row -> {
           switch (row.key) {
@@ -2956,7 +2956,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         },
         () -> mediaHome(video));
     optionAction = () -> mediaLibraryOptions(video);
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void exitMusicPlayer() {
@@ -2967,8 +2967,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void onlineMusic() {
-    base("天天动听 · 在线音乐库", this::onlineMusic);
-    mediaChrome("在线音乐库");
+    base("TTPod · Biblioteca online", this::onlineMusic);
+    mediaChrome("Biblioteca de música online");
     final int epoch = pageEpoch;
     onlineMusicPage = new TtpodOnlinePage(this, new TtpodOnlinePage.Host() {
       public void onPlay(MediaPlayerPanel.Track track) {
@@ -2979,7 +2979,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       public void onEditText(EditText field, Runnable complete) {
         if (epoch != pageEpoch) return;
         field.setShowSoftInputOnFocus(false);
-        inputOverlay("音乐源地址", field.getText().toString(), value -> {
+        inputOverlay("Endereço da fonte de música", field.getText().toString(), value -> {
           if (epoch == pageEpoch) { field.setText(value.trim()); complete.run(); }
           return true;
         }, () -> {});
@@ -2992,7 +2992,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     TtpodOnlinePage owner = onlineMusicPage;
     EditText query = owner.getQueryField();
     query.setShowSoftInputOnFocus(false);
-    query.setOnClickListener(v -> inputOverlay("搜索在线音乐", query.getText().toString(), value -> {
+    query.setOnClickListener(v -> inputOverlay("Buscar música online", query.getText().toString(), value -> {
       if (epoch == pageEpoch && onlineMusicPage == owner) {
         owner.setQueryText(value);
         owner.submitSearch();
@@ -3000,18 +3000,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       return true;
     }, () -> {}));
     acceptAction = owner::submitSearch;
-    optionAction = () -> sheet("在线音乐", new String[] {"搜索", "音乐源与歌词设置", "返回"},
+    optionAction = () -> sheet("Música online", new String[] {"Buscar", "Configurações de fonte de música e letras", "Voltar"},
         new Runnable[] {owner::submitSearch, () -> push(this::musicSettings), this::back});
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void musicSettings() {
-    base("天天动听 · 设置", this::musicSettings);
-    mediaChrome("播放器设置");
+    base("TTPod · Configurações", this::musicSettings);
+    mediaChrome("Configurações do player");
     View settings = TtpodSettings.createView(this, this::back);
     body.addView(settings, new FrameLayout.LayoutParams(-1, -1));
     bindMusicSettingsEditor(settings);
-    foot("返回", this::back, "返回", this::back);
+    foot("Voltar", this::back, "Voltar", this::back);
   }
 
   private boolean embeddedMusicKey(View root, String key) {
@@ -3048,7 +3048,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     EditText field = (EditText) target;
     field.setShowSoftInputOnFocus(false);
     int epoch = pageEpoch;
-    field.setOnClickListener(v -> inputOverlay("音乐源地址", field.getText().toString(), value -> {
+    field.setOnClickListener(v -> inputOverlay("Endereço da fonte de música", field.getText().toString(), value -> {
       if (epoch == pageEpoch) field.setText(value.trim());
       return true;
     }, () -> {}));
@@ -3058,8 +3058,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     final int epoch = pageEpoch;
     if (video) {
       sheet(
-          "RealPlayer 视频库",
-          new String[] {"打开选中项目", "添加文件", "添加文件夹", "扫描视频", "浏览视频文件夹", "播放模式", "按键说明", "退出"},
+          "Biblioteca de vídeos RealPlayer",
+          new String[] {"Abrir item selecionado", "Adicionar arquivo", "Adicionar pasta", "Escanear vídeos", "Explorar pasta de vídeos", "Modo de reprodução", "Descrição das teclas", "Sair"},
           new Runnable[] {
             this::accept,
             () -> chooseMediaFiles(true),
@@ -3069,20 +3069,20 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             () -> mediaModes(epoch, true),
             () ->
                 notice(
-                    "视频库按键",
-                    "方向键选择项目，确认键打开；左软键打开选项，右软键返回。\n播放时方向键选择控件，5 暂停/继续，2/8 音量，4/6 前后视频、长按快退/快进。"),
+                    "Botão da biblioteca de vídeos",
+                    "Direcionais selecionam item, OK abre; tecla esq. abre opções, tecla dir. volta.\nAo reproduzir, direcionais selecionam controles, 5 pausa/continua, 2/8 volume, 4/6 vídeo ant./prox., pressione e segure para retroceder/avançar."),
             this::back
           });
       return;
     }
     sheet(
-        "选项",
-        new String[] {"1. 歌曲 ▶", "2. 模式 ▶", "3. 工具 ▶", "4. 退出"},
+        "Opções",
+        new String[] {"1. Músicas ▶", "2. Modo ▶", "3. Ferramentas ▶", "4. Sair"},
         new Runnable[] {
           () ->
               sheet(
-                  "歌曲",
-                  new String[] {"1. 打开选中列表", "2. 扫描媒体", "3. 添加文件", "4. 添加文件夹", "5. 浏览文件夹"},
+                  "Música",
+                  new String[] {"1. Abrir lista selecionada", "2. Escanear mídia", "3. Adicionar arquivo", "4. Adicionar pasta", "5. Navegar pelas pastas"},
                   new Runnable[] {
                     this::accept,
                     () -> requestMediaScan(video),
@@ -3093,13 +3093,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           () -> mediaModes(epoch),
           () ->
               sheet(
-                  "工具",
-                  new String[] {"1. 切换音乐 / 视频", "2. 按键说明"},
+                  "Ferramentas",
+                  new String[] {"1. Alternar Música / Vídeo", "2. Instruções de teclas"},
                   new Runnable[] {
                     () -> mediaHome(!video),
                     () ->
                         notice(
-                            "按键说明", "上下：选择列表项目\n确认：打开项目\n左右：打开 / 返回层级菜单\n左软键：选项 / 选择\n右软键：返回 / 取消")
+                            "Descrição das teclas", "Cima/Baixo: Selecionar item\nOK: Abrir item\nEsq/Dir: Abrir/Voltar menu\nSoftkey esq.: Opções/Selecionar\nSoftkey dir.: Voltar/Cancelar")
                   }),
           this::back
         });
@@ -3124,7 +3124,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     String heading =
         !field.isEmpty()
             ? value
-            : "custom".equals(group) ? "自定义列表" : "recent".equals(group) ? "最近播放" : "默认列表";
+            : "custom".equals(group) ? "Lista personalizada" : "recent".equals(group) ? "Tocados recentemente" : "Lista padrão";
     mediaList(
         video,
         video ? "RealPlayer · " + heading : heading,
@@ -3141,14 +3141,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         () -> {
           MediaLibrary.Entry entry = rows.isEmpty() ? null : mediaLibrary.find(rows.get(index).key);
           sheet(
-              "列表选项",
+              "Opções da lista",
               new String[] {
-                "播放",
-                entry != null && mediaLibrary.isCustom(entry.key) ? "移出自定义列表" : "加入自定义列表",
-                "从媒体库移除",
-                "添加文件",
-                "添加文件夹",
-                "扫描媒体"
+                "Reproduzir",
+                entry != null && mediaLibrary.isCustom(entry.key) ? "Remover da lista personalizada" : "Adicionar à lista personalizada",
+                "Remover da biblioteca de mídia",
+                "Adicionar arquivo",
+                "Adicionar pasta",
+                "Escanear mídia"
               },
               new Runnable[] {
                 this::accept,
@@ -3169,25 +3169,25 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 () -> requestMediaScan(video)
               });
         };
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private String mediaCategoryValue(MediaLibrary.Entry entry, String field) {
-    if (field.equals("artist")) return entry.artist.isEmpty() ? "未填写歌手" : entry.artist;
-    if (field.equals("album")) return entry.album.isEmpty() ? "未填写专辑" : entry.album;
+    if (field.equals("artist")) return entry.artist.isEmpty() ? "Artista não informado" : entry.artist;
+    if (field.equals("album")) return entry.album.isEmpty() ? "Álbum não informado" : entry.album;
     return entry.mime;
   }
 
   private void mediaCategories(boolean video) {
     List<DeviceServices.Row> rows = new ArrayList<>();
     if (!video) {
-      rows.add(new DeviceServices.Row("歌手", "文件标签中的演唱者", "artist"));
-      rows.add(new DeviceServices.Row("专辑", "文件标签中的专辑", "album"));
+      rows.add(new DeviceServices.Row("Artista", "Artista nas marcas da tag do arquivo", "artist"));
+      rows.add(new DeviceServices.Row("Álbum", "Álbum nas marcas da tag do arquivo", "album"));
     }
-    rows.add(new DeviceServices.Row("格式", video ? "视频文件类型" : "音频文件类型", "format"));
+    rows.add(new DeviceServices.Row("Formato", video ? "Tipo de arquivo de vídeo" : "Tipo de arquivo de áudio", "format"));
     mediaList(
         video,
-        video ? "RealPlayer · 视频分类" : "媒体分类",
+        video ? "RealPlayer · Categorias de vídeo" : "Categorias de mídia",
         rows,
         row -> push(() -> mediaCategoryGroups(video, row.key)),
         () -> mediaCategories(video));
@@ -3201,10 +3201,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     for (Map.Entry<String, Integer> count : counts.entrySet())
-      rows.add(new DeviceServices.Row(count.getKey(), count.getValue() + " 个项目", count.getKey()));
+      rows.add(new DeviceServices.Row(count.getKey(), count.getValue() + " itens", count.getKey()));
     mediaList(
         video,
-        video ? "RealPlayer · 视频格式" : "媒体分类",
+        video ? "RealPlayer · Formatos de vídeo" : "Categorias de mídia",
         rows,
         row -> push(() -> mediaEntriesPage(video, "default", field, row.key)),
         () -> mediaCategoryGroups(video, field));
@@ -3222,10 +3222,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     dismissOverlay();
     final int epoch = pageEpoch;
     ArrayList<MediaImportPicker.Root> roots = new ArrayList<>();
-    roots.add(new MediaImportPicker.Root("手机文件 · 应用目录",
+    roots.add(new MediaImportPicker.Root("Arquivos do celular · Diretório do aplicativo",
         device.defaultFilesDirectory().getAbsolutePath(), false));
     try {
-      roots.add(new MediaImportPicker.Root("F: 手机存储",
+      roots.add(new MediaImportPicker.Root("F: Memória do telefone",
           PhoneStorage.primaryRoot().getAbsolutePath(), true));
     } catch (IOException | SecurityException ignored) {
     }
@@ -3233,7 +3233,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       roots.add(new MediaImportPicker.Root(drive.letter + ": " + drive.label,
           drive.root.getAbsolutePath(), false));
     for (DeviceServices.Row row : device.documentRoots())
-      roots.add(new MediaImportPicker.Root(row.title + " · 已授权目录", row.key, false));
+      roots.add(new MediaImportPicker.Root(row.title + " · Diretório autorizado", row.key, false));
     MediaImportPicker picker = new MediaImportPicker(this, device, mediaLibrary, worker, handler,
         new MediaImportPicker.Host() {
           @Override
@@ -3272,11 +3272,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void scanMedia(boolean video) {
-    base(video ? "RealPlayer · 扫描视频" : "扫描媒体", () -> mediaHome(video));
-    if (!video) mediaChrome("扫描音乐");
-    foot("扫描中", () -> {}, "返回", this::back);
+    base(video ? "RealPlayer · Escanear vídeos" : "Escanear mídia", () -> mediaHome(video));
+    if (!video) mediaChrome("Escanear músicas");
+    foot("Escaneando", () -> {}, "Voltar", this::back);
     TextView progress =
-        label(video ? "正在扫描已授权的本地视频…" : "正在扫描已授权的本地音乐…", 21, video ? fg : TtpodUi.FG);
+        label(video ? "Escaneando vídeos locais autorizados…" : "Escaneando músicas locais autorizadas…", 21, video ? fg : TtpodUi.FG);
     progress.setGravity(Gravity.CENTER);
     progress.setPadding(12, 8, 12, 8);
     body.addView(progress, new FrameLayout.LayoutParams(-1, -1));
@@ -3306,30 +3306,30 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                       () -> {
                         if (epoch == pageEpoch)
                           progress.setText(
-                              "请稍候，正在扫描文件\n\n"
+                              "Aguarde, escaneando arquivos...\n\n"
                                   + shorten(path, 40)
-                                  + "\n\n已检查文件："
+                                  + "\n\nArquivos verificados:"
                                   + files
-                                  + "\n已检查目录："
+                                  + "\nDiretórios verificados:"
                                   + directories);
                       }));
           handler.post(
               () -> deliverPageResult(epoch, () -> {
                 mediaHome(video);
                 notice(
-                    "扫描完成",
-                    "媒体库现有 "
+                    "Escanear concluído",
+                    "Biblioteca de mídia atual: "
                         + mediaLibrary.entries(video).size()
-                        + " 个项目。\n仅读取本机与已授权目录；可通过“添加文件”或“添加文件夹”加入其它媒体。");
+                        + " itens.\nLê apenas o dispositivo e diretórios autorizados; adicione outras mídias via “Adicionar arquivo” ou “Adicionar pasta”.");
               }));
         });
-    foot("等待", () -> {}, "返回", this::back);
+    foot("Aguarde", () -> {}, "Voltar", this::back);
   }
 
   private void cameraPage() {
     if (resumeRetainedShellResource("camera")) return;
-    base("照相", this::cameraPage);
-    if (!require("照相", Manifest.permission.CAMERA)) return;
+    base("Câmera", this::cameraPage);
+    if (!require("Câmera", Manifest.permission.CAMERA)) return;
     final int epoch = pageEpoch;
     camera =
         new CameraPanel(
@@ -3339,12 +3339,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               public void saved(File f) {
                 deliverPageResult(epoch, () -> {
                   shell.flash();
-                  notice("照片已保存", f.getName() + "\n可在内屏相册 / 手机文件中查看。");
+                  notice("Foto salva", f.getName() + "\nPode ser visualizado na Galeria da tela interna / Arquivos.");
                 });
               }
 
               public void error(String m) {
-                deliverPageResult(epoch, () -> notice("照相", m));
+                deliverPageResult(epoch, () -> notice("Câmera", m));
               }
             });
     body.addView(camera, new FrameLayout.LayoutParams(-1, -1));
@@ -3358,12 +3358,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         () -> {
           if (camera != null) camera.capture();
         };
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void contacts() {
     List<DeviceServices.Row> rows = device.contacts("");
-    list("名片夹", rows, row -> push(() -> contact(row)), this::contacts);
+    list("Contatos", rows, row -> push(() -> contact(row)), this::contacts);
     final int epoch = pageEpoch;
     for (int i = 0; i < rows.size() && i < choices.size(); i++) {
       DeviceServices.Row row = rows.get(i);
@@ -3372,20 +3372,20 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (!row.photoUri.isEmpty()) loadContactAvatar(row, epoch, item, null);
     }
     foot(
-        "选项",
+        "Opções",
         () ->
             sheet(
-                "名片夹",
-                new String[] {"打开", "新建联系人", "授权读取"},
+                "Contatos",
+                new String[] {"Abrir", "Novo contato", "Autorizar leitura"},
                 new Runnable[] {
                   this::accept,
                   () -> contactForm(),
-                  () -> require("名片夹", Manifest.permission.READ_CONTACTS)
+                  () -> require("Contatos", Manifest.permission.READ_CONTACTS)
                 }),
-        "返回",
+        "Voltar",
         this::back);
     if (!device.hasPermission(Manifest.permission.READ_CONTACTS))
-      require("名片夹", Manifest.permission.READ_CONTACTS);
+      require("Contatos", Manifest.permission.READ_CONTACTS);
   }
 
   private void contact(DeviceServices.Row row) {
@@ -3395,18 +3395,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     ImageView photo = new ImageView(this);
     photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
     photo.setImageBitmap(contactPlaceholder(row.title));
-    photo.setContentDescription(row.title + "的头像");
+    photo.setContentDescription(row.title + "Avatar de ");
     details.addView(photo, new LinearLayout.LayoutParams(88, 88));
     TextView text = label(row.title + "\n\n" + row.detail, 25, fg);
     text.setGravity(Gravity.CENTER);
     details.addView(text, new LinearLayout.LayoutParams(-1, 140));
     if (!row.photoUri.isEmpty()) loadContactAvatar(row, pageEpoch, null, photo);
     foot(
-        "选项",
+        "Opções",
         () ->
             sheet(
-                "联系人",
-                new String[] {"拨打电话", "写信息"},
+                "Contatos",
+                new String[] {"Fazer chamada de voz", "Nova mensagem"},
                 new Runnable[] {
                   () -> {
                     dial = row.key;
@@ -3414,7 +3414,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   },
                   () -> startCompose(row.key)
                 }),
-        "返回",
+        "Voltar",
         this::back);
   }
 
@@ -3423,32 +3423,32 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void contactEditor() {
-    base("新建联系人", this::contactEditor);
-    if (!require("名片夹", Manifest.permission.WRITE_CONTACTS)) return;
+    base("Novo contato", this::contactEditor);
+    if (!require("Contatos", Manifest.permission.WRITE_CONTACTS)) return;
     LinearLayout form = form();
-    EditText name = field(form, "姓名", "", false, 56);
-    EditText number = field(form, "电话号码", "", true, 56);
+    EditText name = field(form, "Nome", "", false, 56);
+    EditText number = field(form, "Número de telefone", "", true, 56);
     innerKeyboard(form, name, false);
     foot(
-        "保存",
+        "Salvar",
         () -> {
-          if (!require("名片夹", Manifest.permission.WRITE_CONTACTS)) return;
+          if (!require("Contatos", Manifest.permission.WRITE_CONTACTS)) return;
           device.addContact(name.getText().toString(), number.getText().toString());
         },
-        "返回",
+        "Voltar",
         this::back);
   }
 
   private void messages() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("写新信息", "编辑短信并保存草稿", "new"));
-    rows.add(new DeviceServices.Row("收件箱", "收到的信息", "folder:1"));
-    rows.add(new DeviceServices.Row("已发送", "已发送的信息", "folder:2"));
-    rows.add(new DeviceServices.Row("发件箱", "待发送、失败或排队中的信息", "folder:4"));
-    rows.add(new DeviceServices.Row("草稿箱", "本地保存的信息草稿", "drafts"));
-    rows.add(new DeviceServices.Row("会话", "按联系人查看短信往来", "threads"));
+    rows.add(new DeviceServices.Row("Escrever nova mensagem", "Editar SMS e salvar rascunho", "new"));
+    rows.add(new DeviceServices.Row("Caixa de entrada", "Mensagens recebidas", "folder:1"));
+    rows.add(new DeviceServices.Row("Enviado", "Mensagens enviadas", "folder:2"));
+    rows.add(new DeviceServices.Row("Caixa de saída", "Mensagens pendentes, com falha ou na fila", "folder:4"));
+    rows.add(new DeviceServices.Row("Rascunhos", "Rascunhos de mensagens salvos localmente", "drafts"));
+    rows.add(new DeviceServices.Row("Sessão", "Ver histórico de SMS por contato", "threads"));
     list(
-        "信息",
+        "Mensagens",
         rows,
         row -> {
           if (row.key.equals("new")) {
@@ -3460,15 +3460,15 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         },
         this::messages);
     foot(
-        "打开",
+        "Abrir",
         this::accept,
-        "选项",
+        "Opções",
         () ->
             sheet(
-                "信息",
-                new String[] {"打开", "授权收件箱", "刷新", "返回"},
+                "Mensagens",
+                new String[] {"Abrir", "Caixa de entrada autorizada", "Atualizar", "Voltar"},
                 new Runnable[] {
-                  this::accept, () -> require("信息", Manifest.permission.READ_SMS), this::messages,
+                  this::accept, () -> require("Mensagens", Manifest.permission.READ_SMS), this::messages,
                   this::back
                 }));
   }
@@ -3476,7 +3476,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void messageThreads() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>(device.smsThreads());
     list(
-        "会话",
+        "Sessão",
         rows,
         row -> push(() -> conversation(row.key)),
         this::messageThreads);
@@ -3487,11 +3487,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     try {
       rows = device.smsFolder(type);
     } catch (IllegalArgumentException unsupported) {
-      notice("信息", "不支持这个短信文件夹。");
+      notice("Mensagens", "Pasta de SMS não suportada.");
       return;
     }
     list(
-        "信息 · " + (type == 1 ? "收件箱" : type == 2 ? "已发送" : "发件箱"),
+        "Mensagens · " + (type == 1 ? "Caixa de entrada" : type == 2 ? "Enviado" : "Caixa de saída"),
         rows,
         row -> notice(row.title, row.detail),
         () -> smsFolder(type));
@@ -3501,9 +3501,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     List<DeviceServices.Row> rows = device.smsMessages(address);
     list(address, rows, row -> notice(row.title, row.detail), () -> conversation(address));
     foot(
-        "回复",
+        "Responder",
         () -> startCompose(address),
-        "返回",
+        "Voltar",
         this::back);
   }
 
@@ -3527,10 +3527,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void compose() {
-    base("写新信息", this::compose);
+    base("Escrever nova mensagem", this::compose);
     LinearLayout form = form();
-    EditText number = field(form, "收件人", messageAddress, true, 45);
-    EditText content = field(form, "正文", getPreferences(0).getString("composeText", ""), false, 88);
+    EditText number = field(form, "Destinatário", messageAddress, true, 45);
+    EditText content = field(form, "Corpo do texto", getPreferences(0).getString("composeText", ""), false, 88);
     number.addTextChangedListener(
         new TextWatcher() {
           public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
@@ -3553,17 +3553,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         });
     innerKeyboard(form, content, false);
     foot(
-        "选项",
+        "Opções",
         () ->
             sheet(
-                "信息",
-                new String[] {"发送短信", "保存草稿", "清空正文"},
+                "Mensagens",
+                new String[] {"Enviar SMS", "Salvar rascunho", "Limpar texto principal"},
                 new Runnable[] {
                   () ->
                       sheetContent(
-                          "发送确认",
-                          "收件人：" + number.getText() + "\n短信可能产生运营商费用。",
-                          new String[] {"确认发送", "取消"},
+                          "Confirmar envio",
+                          "Destinatário:" + number.getText() + "\nMensagens SMS podem gerar custos de operadora.",
+                          new String[] {"Confirmar envio", "Cancelar"},
                           new Runnable[] {
                             () ->
                                 device.sendSms(
@@ -3583,13 +3583,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                         editingDraftIndex = drafts.length() - 1;
                       }
                       store("drafts", drafts);
-                      notice("草稿", "已保存至草稿箱。");
+                      notice("Rascunho", "Salvo em Rascunhos.");
                     } catch (JSONException ignored) {
                     }
                   },
                   () -> content.setText("")
                 }),
-        "返回",
+        "Voltar",
         this::back);
   }
 
@@ -3599,35 +3599,35 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     for (int i = 0; i < data.length(); i++) {
       JSONObject d = data.optJSONObject(i);
       if (d != null)
-        rows.add(new DeviceServices.Row(d.optString("to", "未填写号码"), d.optString("body"), "" + i));
+        rows.add(new DeviceServices.Row(d.optString("to", "Número não informado"), d.optString("body"), "" + i));
     }
     list(
-        "草稿箱",
+        "Rascunhos",
         rows,
         row -> openDraft(Integer.parseInt(row.key)),
         this::drafts);
     foot(
-        "打开",
+        "Abrir",
         () -> {
           if (index >= 0 && index < rows.size()) openDraft(Integer.parseInt(rows.get(index).key));
         },
-        "选项",
+        "Opções",
         () -> {
           if (index < 0 || index >= rows.size()) {
-            notice("草稿箱", "请先选择一条草稿。");
+            notice("Rascunhos", "Selecione um rascunho primeiro.");
             return;
           }
           final int selectedIndex = Integer.parseInt(rows.get(index).key);
           sheet(
-              "草稿箱",
-              new String[] {"打开", "删除", "返回"},
+              "Rascunhos",
+              new String[] {"Abrir", "Excluir", "Voltar"},
               new Runnable[] {
                 () -> openDraft(selectedIndex),
                 () ->
                     sheetContent(
-                        "删除草稿",
-                        "确认删除所选草稿？",
-                        new String[] {"删除", "取消"},
+                        "Excluir rascunho",
+                        "Confirmar exclusão do rascunho selecionado?",
+                        new String[] {"Excluir", "Cancelar"},
                         new Runnable[] {
                           () -> {
                             JSONArray current = stored("drafts"), updated = new JSONArray();
@@ -3646,7 +3646,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void openDraft(int draftIndex) {
     JSONObject draft = stored("drafts").optJSONObject(draftIndex);
     if (draft == null) {
-      notice("草稿箱", "这条草稿已不存在。");
+      notice("Rascunhos", "Este rascunho não existe mais.");
       drafts();
       return;
     }
@@ -3659,29 +3659,29 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void notes() {
     JSONArray data = stored("notes");
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("＋ 新建备忘录", "", "new"));
+    rows.add(new DeviceServices.Row("+ Nova nota", "", "new"));
     for (int i = 0; i < data.length(); i++)
       rows.add(
           new DeviceServices.Row(
               shorten(data.optString(i).replace('\n', ' '), 28), "", String.valueOf(i)));
     list(
-        "备忘录",
+        "Notas",
         rows,
         row -> push(() -> note(row.key.equals("new") ? -1 : Integer.parseInt(row.key))),
         this::notes);
   }
 
   private void note(int n) {
-    base("备忘录", () -> note(n));
+    base("Notas", () -> note(n));
     LinearLayout form = form();
-    EditText edit = field(form, "内容", n < 0 ? "" : stored("notes").optString(n), false, 142);
+    EditText edit = field(form, "Conteúdo", n < 0 ? "" : stored("notes").optString(n), false, 142);
     innerKeyboard(form, edit, false);
     foot(
-        "选项",
+        "Opções",
         () ->
             sheet(
-                "备忘录",
-                new String[] {"保存", "删除"},
+                "Notas",
+                new String[] {"Salvar", "Excluir"},
                 new Runnable[] {
                   () -> {
                     JSONArray data = stored("notes");
@@ -3695,9 +3695,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   },
                   () ->
                       sheetContent(
-                          "删除备忘录",
-                          "确认删除此备忘录？",
-                          new String[] {"删除", "取消"},
+                          "Excluir nota",
+                          "Confirmar exclusão desta nota?",
+                          new String[] {"Excluir", "Cancelar"},
                           new Runnable[] {
                             () -> {
                               JSONArray source = stored("notes"), data = new JSONArray();
@@ -3709,14 +3709,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                             () -> {}
                           })
                 }),
-        "返回",
+        "Voltar",
         this::back);
   }
 
   private void calculator() {
-    base("计算器", this::calculator);
+    base("Calculadora", this::calculator);
     LinearLayout form = form();
-    EditText e = field(form, "算式", "", false, 70);
+    EditText e = field(form, "Expressão", "", false, 70);
     TextView result = label("", 24, fg);
     form.addView(result, new LinearLayout.LayoutParams(-1, 40));
     innerKeyboard(form, e, true);
@@ -3728,17 +3728,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             result.setText("= " + formatted);
             getPreferences(0).edit().putString("calculator-last-result", formatted).apply();
           } catch (IllegalArgumentException ex) {
-            notice("计算器", ex.getMessage());
+            notice("Calculadora", ex.getMessage());
           }
         };
     Runnable options =
         () -> sheet(
-            "计算器选项",
-            new String[] {"上一个结果", "存储", "提取", "清除存储", "清除屏幕", "平方根", "返回"},
+            "Opções da calculadora",
+            new String[] {"Resultado anterior", "Armazenamento", "Extrair", "Limpar armazenamento", "Limpar tela", "Raiz quadrada", "Voltar"},
             new Runnable[] {
               () -> {
                 String previous = getPreferences(0).getString("calculator-last-result", "");
-                if (previous.isEmpty()) notice("计算器", "尚无上一个结果。");
+                if (previous.isEmpty()) notice("Calculadora", "Nenhum resultado anterior.");
                 else e.append(previous);
               },
               () -> {
@@ -3747,17 +3747,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   getPreferences(0).edit().putString("calculator-memory", value).apply();
                   result.setText("M = " + value);
                 } catch (IllegalArgumentException ex) {
-                  notice("计算器", ex.getMessage());
+                  notice("Calculadora", ex.getMessage());
                 }
               },
               () -> {
                 String value = getPreferences(0).getString("calculator-memory", "");
-                if (value.isEmpty()) notice("计算器", "记忆中没有数值。");
+                if (value.isEmpty()) notice("Calculadora", "Não há valor na memória.");
                 else e.append(value);
               },
               () -> {
                 getPreferences(0).edit().remove("calculator-memory").apply();
-                notice("计算器", "记忆已清除。");
+                notice("Calculadora", "Memória limpa.");
               },
               () -> {
                 e.setText("");
@@ -3766,19 +3766,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               () -> {
                 try {
                   double value = AndroidBridge.Expression.evaluate(e.getText().toString());
-                  if (value < 0) throw new IllegalArgumentException("无法计算负数的平方根。");
+                  if (value < 0) throw new IllegalArgumentException("Não é possível calcular a raiz quadrada de um número negativo.");
                   String root = calculatorFormat(Math.sqrt(value));
                   e.setText(root);
                   result.setText("√ = " + root);
                   getPreferences(0).edit().putString("calculator-last-result", root).apply();
                 } catch (IllegalArgumentException ex) {
-                  notice("计算器", ex.getMessage());
+                  notice("Calculadora", ex.getMessage());
                 }
               },
               this::back
             });
     acceptAction = calculate;
-    foot("计算", calculate, "选项", options);
+    foot("Calcular", calculate, "Opções", options);
   }
 
   private String calculatorFormat(double value) {
@@ -3853,15 +3853,15 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void calendarPage(Calendar selection) {
     final Calendar selected = (Calendar) selection.clone();
-    base("日历", () -> calendarPage(selected));
+    base("Calendário", () -> calendarPage(selected));
     Calendar cal = (Calendar) selected.clone();
     LinearLayout content = vertical();
     body.addView(content, new FrameLayout.LayoutParams(-1, -1));
     TextView month =
-        label(new SimpleDateFormat("yyyy 年 MM 月", Locale.CHINA).format(cal.getTime()), 25, fg);
+        label(new SimpleDateFormat("MM/yyyy", Locale.CHINA).format(cal.getTime()), 25, fg);
     month.setGravity(Gravity.CENTER);
     content.addView(month, new LinearLayout.LayoutParams(-1, 30));
-    String[] names = {"一", "二", "三", "四", "五", "六", "日"};
+    String[] names = {"1", "2", "3", "4", "5", "6", "Dom"};
     LinearLayout days = new LinearLayout(this);
     for (String name : names) {
       TextView d = label(name, 19, fg);
@@ -3891,7 +3891,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           if (CalendarNavigation.monthOffset(today, date) == 0
               && day == today.get(Calendar.DAY_OF_MONTH)) {
             v.today = true;
-            v.setContentDescription(value + "，" + lunarFull(date) + "，今天");
+            v.setContentDescription(value + "，" + lunarFull(date) + ", hoje");
           } else v.setContentDescription(value + "，" + lunarFull(date));
           addChoice(
               v,
@@ -3916,18 +3916,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           calendarPage(CalendarNavigation.move(date, direction));
           playEffect(NokiaSoundEffects.Effect.MOVE);
         };
-    TextView hint = label("四向选日期 · 确认新建 · 日程 " + events().length() + " 项", 14, fg);
+    TextView hint = label("Navegação 4 direções p/ data · Confirmar p/ criar · Agenda " + events().length() + " itens", 14, fg);
     hint.setGravity(Gravity.CENTER);
     content.addView(hint, new LinearLayout.LayoutParams(-1, 20));
     foot(
-        "选项",
+        "Opções",
         () -> {
           Calendar date = (Calendar) selected.clone();
           date.set(Calendar.DAY_OF_MONTH, index + 1);
           selected.setTimeInMillis(date.getTimeInMillis());
           sheet(
-              "日历",
-              new String[] {"上一月", "下一月", "新建所选日期日程", "日程列表", "返回今天"},
+              "Calendário",
+              new String[] {"Mês anterior", "Próximo mês", "Novo compromisso na data", "Lista de compromissos", "Voltar para hoje"},
               new Runnable[] {
                 () -> calendarPage(CalendarNavigation.changeMonth(date, -1)),
                 () -> calendarPage(CalendarNavigation.changeMonth(date, 1)),
@@ -3938,7 +3938,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 () -> calendarPage(0)
               });
         },
-        "返回",
+        "Voltar",
         this::back);
   }
 
@@ -3947,20 +3947,20 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void buildEventEditor(String day) {
-    base("新建日程", () -> buildEventEditor(day));
+    base("Novo compromisso", () -> buildEventEditor(day));
     LinearLayout form = form();
-    EditText date = field(form, "日期 yyyy-MM-dd", day, false, 46);
-    EditText subject = field(form, "日程内容", "", false, 90);
+    EditText date = field(form, "Data aaaa-MM-dd", day, false, 46);
+    EditText subject = field(form, "Conteúdo do compromisso", "", false, 90);
     innerKeyboard(form, subject, false);
     foot(
-        "保存",
+        "Salvar",
         () -> {
           JSONArray data = events();
           data.put(date.getText() + "  " + subject.getText());
           store("events", data);
           back();
         },
-        "返回",
+        "Voltar",
         this::back);
   }
 
@@ -3969,11 +3969,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     for (int i = 0; i < data.length(); i++)
       rows.add(new DeviceServices.Row(data.optString(i), "", "" + i));
-    list("本地日程", rows, row -> notice("日程", row.title), this::eventList);
+    list("Agenda local", rows, row -> notice("Agenda", row.title), this::eventList);
   }
 
   private void clock() {
-    base("时钟", this::clock);
+    base("Relógio", this::clock);
     TextView clock = label("", 43, fg);
     clock.setGravity(Gravity.CENTER);
     body.addView(clock, new FrameLayout.LayoutParams(-1, -1));
@@ -3989,26 +3989,26 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           }
         };
     handler.post(tick);
-    foot("闹钟", () -> push(this::alarms), "返回", this::back);
+    foot("Alarme", () -> push(this::alarms), "Voltar", this::back);
   }
 
   private void alarms() {
     JSONArray data = stored("alarms");
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("＋ 新建闹钟", "Android 节电策略可能推迟响铃", "new"));
+    rows.add(new DeviceServices.Row("+ Novo alarme", "A política de economia de bateria do Android pode atrasar o alarme", "new"));
     for (int i = 0; i < data.length(); i++)
-      rows.add(new DeviceServices.Row(data.optString(i), "点选取消", "" + i));
+      rows.add(new DeviceServices.Row(data.optString(i), "Clique em Cancelar", "" + i));
     list(
-        "闹钟",
+        "Alarme",
         rows,
         row -> {
           if (row.key.equals("new")) push(this::alarmEditor);
           else {
             int id = Integer.parseInt(row.key);
             sheetContent(
-                "取消闹钟",
+                "Cancelar alarme",
                 row.title,
-                new String[] {"取消此闹钟", "返回"},
+                new String[] {"Cancelar este alarme", "Voltar"},
                 new Runnable[] {
                   () -> {
                     AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
@@ -4019,7 +4019,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                             new Intent(this, AlarmReceiver.class).setAction("alarm." + id),
                             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
                     JSONArray copy = new JSONArray();
-                    for (int i = 0; i < data.length(); i++) copy.put(i == id ? "已取消" : data.opt(i));
+                    for (int i = 0; i < data.length(); i++) copy.put(i == id ? "Cancelado" : data.opt(i));
                     store("alarms", copy);
                     alarms();
                   },
@@ -4031,12 +4031,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void alarmEditor() {
-    base("新建闹钟", this::alarmEditor);
+    base("Novo alarme", this::alarmEditor);
     LinearLayout form = form();
-    EditText time = field(form, "时间 HH:mm", "07:00", false, 58);
+    EditText time = field(form, "Hora HH:mm", "07:00", false, 58);
     innerKeyboard(form, time, true);
     foot(
-        "保存",
+        "Salvar",
         () -> {
           try {
             String[] parts = time.getText().toString().split(":");
@@ -4059,32 +4059,32 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             ((AlarmManager) getSystemService(ALARM_SERVICE))
                 .setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), pi);
-            notice("闹钟已设置", "会在指定时间附近由 Android 提醒；节电模式可能推迟。请允许通知以显示响铃入口。");
+            notice("Alarme definido", "Será notificado pelo Android no horário especificado; o modo de economia pode adiar. Permita notificações para mostrar a entrada do alarme.");
             if (Build.VERSION.SDK_INT >= 33)
               device.requestPermissions(Manifest.permission.POST_NOTIFICATIONS);
           } catch (Exception e) {
-            notice("时间错误", "请输入 00:00 到 23:59。");
+            notice("Erro de horário", "Digite de 00:00 a 23:59.");
           }
         },
-        "返回",
+        "Voltar",
         this::back);
   }
 
   private void recordPage() {
     if (resumeRetainedShellResource("recorder")) return;
-    base("录音器", this::recordPage);
-    TextView state = label("●\n\n确认键开始录音\n录音保存至手机文件", 26, fg);
+    base("Gravador", this::recordPage);
+    TextView state = label("●\n\nOK Inicia gravação\nGravação salva nos arquivos do celular", 26, fg);
     state.setGravity(Gravity.CENTER);
     body.addView(state, new FrameLayout.LayoutParams(-1, -1));
     acceptAction =
         () -> {
           if (recorder != null) {
             stopRecording();
-            state.setText("录音已保存\n可在内屏播放器中打开");
-            left.setText("开始");
+            state.setText("Gravação salva\nPode ser aberta no player da tela interna");
+            left.setText("Iniciar");
             return;
           }
-          if (!require("录音器", Manifest.permission.RECORD_AUDIO)) return;
+          if (!require("Gravador", Manifest.permission.RECORD_AUDIO)) return;
           try {
             File file =
                 new File(
@@ -4097,17 +4097,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             recorder.setOutputFile(file.getAbsolutePath());
             recorder.prepare();
             recorder.start();
-            state.setText("● 正在录音\n\n确认键停止\n离开页面自动保存");
-            left.setText("停止");
+            state.setText("● Gravando\n\nOK Para\nSalva auto ao sair da página");
+            left.setText("Parar");
           } catch (Exception e) {
             if (recorder != null) {
               recorder.release();
               recorder = null;
             }
-            notice("录音失败", String.valueOf(e.getMessage()));
+            notice("Falha na gravação", String.valueOf(e.getMessage()));
           }
         };
-    foot("开始", acceptAction, "返回", this::back);
+    foot("Iniciar", acceptAction, "Voltar", this::back);
   }
 
   private void stopRecording() {
@@ -4235,7 +4235,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private boolean readyToSubmitText() {
     if (!hasPendingPinyin()) return true;
-    Toast.makeText(this, "请先选择候选汉字，或退格清除拼音", Toast.LENGTH_SHORT).show();
+    Toast.makeText(this, "Selecione o caractere chinês candidato ou use o backspace para apagar o pinyin", Toast.LENGTH_SHORT).show();
     return false;
   }
 
@@ -4254,7 +4254,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (filtered != null) accepted = filtered;
     }
     if (!text.contentEquals(accepted)) {
-      Toast.makeText(this, "此字段的格式或长度限制不允许输入该候选", Toast.LENGTH_SHORT).show();
+      Toast.makeText(this, "O formato ou limite de comprimento deste campo não permite inserir este candidato", Toast.LENGTH_SHORT).show();
       return;
     }
     pinyin.select(index);
@@ -4315,22 +4315,22 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     keyboard.addView(toolbar, new LinearLayout.LayoutParams(-1, 27));
     String[] modes =
         calc
-            ? new String[] {"清屏", "←"}
+            ? new String[] {"Limpar tela", "←"}
             : editing != null && OfflinePinyinEngine.allowsChinese(editing.getInputType())
-                ? new String[] {"123", "abc", "中文", "⇧", "粘贴", "←"}
-                : new String[] {"123", "abc", "⇧", "粘贴", "←"};
+                ? new String[] {"123", "abc", "中文", "⇧", "Colar", "←"}
+                : new String[] {"123", "abc", "⇧", "Colar", "←"};
     for (String mode : modes)
       addKeyboardButton(
           toolbar,
           mode,
           () -> {
             if (mode.equals("←")) erase();
-            else if (mode.equals("清屏")) {
+            else if (mode.equals("Limpar tela")) {
               if (editing != null) editing.setText("");
             } else if (mode.equals("⇧")) {
               uppercase = !uppercase;
               renderKeyboard(calc);
-            } else if (mode.equals("粘贴")) {
+            } else if (mode.equals("Colar")) {
               android.content.ClipboardManager cb =
                   (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
               if (cb.hasPrimaryClip() && cb.getPrimaryClip().getItemCount() > 0)
@@ -4345,8 +4345,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (!calc && "中文".equals(inputMode)) {
       boolean loaded = ensurePinyinEngine();
       TextView composition = label(loaded
-          ? (pinyin.hasComposition() ? pinyin.composition() : "输入拼音 · v 代表 ü")
-          : (pinyinError.isEmpty() ? "正在加载离线拼音词库…" : "词库加载失败，请切换英文重试"), 17, ink);
+          ? (pinyin.hasComposition() ? pinyin.composition() : "Entrada Pinyin · v representa ü")
+          : (pinyinError.isEmpty() ? "Carregando dicionário Pinyin offline…" : "Falha ao carregar dicionário, mude para inglês e tente novamente"), 17, ink);
       composition.setSingleLine(true);
       keyboard.addView(composition, new LinearLayout.LayoutParams(-1, 23));
       LinearLayout candidateRow = new LinearLayout(this);
@@ -4392,14 +4392,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     LinearLayout last = new LinearLayout(this);
     keyboard.addView(last, new LinearLayout.LayoutParams(-1, 28));
     if (calc) {
-      addKeyboardButton(last, "退格", this::erase);
-      addKeyboardButton(last, "完成", () -> hideSystemKeyboard());
+      addKeyboardButton(last, "Backspace", this::erase);
+      addKeyboardButton(last, "Concluído", () -> hideSystemKeyboard());
     } else {
-      addKeyboardButton(last, "空格", () -> keyboardText(" "));
-      addKeyboardButton(last, "换行", () -> keyboardText("\n"));
+      addKeyboardButton(last, "Espaço", () -> keyboardText(" "));
+      addKeyboardButton(last, "Nova linha", () -> keyboardText("\n"));
       addKeyboardButton(
           last,
-          "完成",
+          "Concluído",
           () -> {
             if (!readyToSubmitText()) return;
             hideSystemKeyboard();
@@ -4564,9 +4564,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void dialer() {
-    base("拨号", this::dialer);
+    base("Discagem", this::dialer);
     LinearLayout form = form();
-    TextView number = label(dial.isEmpty() ? "输入号码" : dial, 31, fg);
+    TextView number = label(dial.isEmpty() ? "Inserir número" : dial, 31, fg);
     number.setGravity(Gravity.CENTER);
     number.setMaxLines(2);
     form.addView(number, new LinearLayout.LayoutParams(-1, 67));
@@ -4596,19 +4596,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }
     columns = 3;
     select(0);
-    foot("拨打", this::confirmCall, "返回", this::back);
+    foot("Discar", this::confirmCall, "Voltar", this::back);
   }
 
   private void confirmCall() {
     if (dial.trim().isEmpty()) {
-      notice("拨号", "请使用机身数字键或内屏键盘输入号码。");
+      notice("Discagem", "Use as teclas numéricas do aparelho ou o teclado da tela interna para digitar o número.");
       return;
     }
     final String number = dial;
     sheetContent(
-        "选择拨号方式",
-        number + "\n手机电话会先填入号码，由你确认拨打；机身内通话可能产生运营商费用。",
-        new String[] {"使用手机电话 / 其他应用", "使用 Ultra 机身内通话", "更改 Android 默认电话", "取消"},
+        "Selecionar modo de discagem",
+        number + "\nO telefone preencherá o número primeiro para sua confirmação; chamadas podem gerar custos de operadora.",
+        new String[] {"Usar telefone do celular / outros apps", "Usar chamada interna no corpo Ultra", "Alterar telefone padrão do Android", "Cancelar"},
         new Runnable[] {
           () -> device.openExternalDialer(number),
           () -> confirmUltraCall(number),
@@ -4621,9 +4621,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     TelecomManager telecom = (TelecomManager) getSystemService(TELECOM_SERVICE);
     if (telecom == null || !getPackageName().equals(telecom.getDefaultDialerPackage())) {
       sheetContent(
-          "机身内通话（可选）",
-          "只有机身内接听和通话界面需要 Ultra 的默认电话角色。你也可直接使用手机电话，不需授予该角色。",
-          new String[] {"使用手机电话", "申请 Ultra 默认电话角色", "取消"},
+          "Chamada interna do dispositivo (opcional)",
+          "Apenas as telas de atendimento e chamada internas exigem a função de telefone padrão do Ultra. Você também pode usar o telefone do celular diretamente sem conceder essa função.",
+          new String[] {"Usar telefone do celular", "Solicitar a função de telefone padrão Ultra", "Cancelar"},
           new Runnable[] {
             () -> device.openExternalDialer(number), this::requestDefaultPhoneRole, () -> {}
           });
@@ -4633,29 +4633,29 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void defaultPhone() {
-    base("默认电话", this::defaultPhone);
+    base("Telefone padrão", this::defaultPhone);
     TelecomManager telecom = (TelecomManager) getSystemService(TELECOM_SERVICE);
     boolean selected =
         telecom != null && getPackageName().equals(telecom.getDefaultDialerPackage());
     textPage(
-        (selected ? "当前 Android 默认电话为 Ultra。\n\n" : "当前未将 Ultra 设为默认电话。\n\n")
-            + "每次拨号均可选择手机电话或 Ultra 机身内通话。手机电话选项会打开其他拨号应用并填入号码，不强制申请 Ultra 角色。\n\n"
-            + "实际来电和通话界面由 Android 默认电话设置决定；要切换请打开系统默认电话设置。紧急呼叫由系统电话处理。");
+        (selected ? "O telefone padrão atual do Android é Ultra.\n\n" : "Ultra não está definido atualmente como o telefone padrão.\n\n")
+            + "Em cada discagem, você pode escolher o telefone do celular ou a chamada interna do Ultra. A opção do celular abrirá outro app de discagem e preencherá o número, sem solicitar a função Ultra.\n\n"
+            + "As telas reais de chamada recebida e em andamento são determinadas pelas configurações de telefone padrão do Android; para alterar, abra as configurações padrão do sistema. Chamadas de emergência são tratadas pelo telefone do sistema.");
     optionAction =
         () -> {
           ArrayList<String> labels = new ArrayList<>();
           ArrayList<Runnable> callbacks = new ArrayList<>();
-          labels.add("更改 Android 默认电话");
+          labels.add("Alterar telefone padrão do Android");
           callbacks.add(this::systemDefaultPhoneSettings);
           if (!selected) {
-            labels.add("申请 Ultra 默认电话角色");
+            labels.add("Solicitar a função de telefone padrão Ultra");
             callbacks.add(this::requestDefaultPhoneRole);
           }
-          labels.add("返回拨号");
+          labels.add("Voltar à discagem");
           callbacks.add(this::dialer);
-          sheet("电话选项", labels.toArray(new String[0]), callbacks.toArray(new Runnable[0]));
+          sheet("Opções de telefone", labels.toArray(new String[0]), callbacks.toArray(new Runnable[0]));
         };
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void systemDefaultPhoneSettings() {
@@ -4667,7 +4667,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   : Settings.ACTION_SETTINGS);
       startActivityForResult(settings, 45);
     } catch (ActivityNotFoundException e) {
-      notice("默认电话", "此设备没有可打开的默认应用设置，请在手机设置中更改默认电话。");
+      notice("Telefone padrão", "Este dispositivo não possui configurações de app padrão para abrir. Altere o telefone padrão nas configurações do celular.");
     }
   }
 
@@ -4676,7 +4676,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (Build.VERSION.SDK_INT >= 29) {
         RoleManager roles = (RoleManager) getSystemService(ROLE_SERVICE);
         if (roles == null || !roles.isRoleAvailable(RoleManager.ROLE_DIALER)) {
-          notice("默认电话", "此设备不提供电话角色，可使用手机电话选项。");
+          notice("Telefone padrão", "Este dispositivo não fornece a função de telefone; use a opção de telefone do celular.");
           return;
         }
         startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_DIALER), 44);
@@ -4688,18 +4688,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             44);
       }
     } catch (Exception e) {
-      notice("默认电话", "无法申请电话角色，可使用手机电话选项。");
+      notice("Telefone padrão", "Não foi possível solicitar a função de telefone. Você pode usar a opção de telefone do celular.");
     }
   }
 
   private void refreshCallPageIfVisible() {
     if (!powered
-        || !"电话".equals(pageName)
+        || !"Telefone".equals(pageName)
         || overlay != null
         || taskSwitcherOpen) return;
     int previousSelection = index;
     callPage();
-    if ("电话".equals(pageName) && !choices.isEmpty())
+    if ("Telefone".equals(pageName) && !choices.isEmpty())
       select(Math.min(previousSelection, choices.size() - 1));
   }
 
@@ -4713,10 +4713,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private String audioRouteName(int route) {
-    if (route == CallAudioState.ROUTE_EARPIECE) return "手机听筒";
-    if (route == CallAudioState.ROUTE_WIRED_HEADSET) return "有线耳机";
-    if (route == CallAudioState.ROUTE_BLUETOOTH) return "蓝牙设备";
-    return "其他音频设备";
+    if (route == CallAudioState.ROUTE_EARPIECE) return "Alto-falante do celular";
+    if (route == CallAudioState.ROUTE_WIRED_HEADSET) return "Fone de ouvido com fio";
+    if (route == CallAudioState.ROUTE_BLUETOOTH) return "Dispositivo Bluetooth";
+    return "Outros dispositivos de áudio";
   }
 
   private boolean supportsSpeakerRoute(CallAudioState audio) {
@@ -4726,12 +4726,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void callPage() {
     if (!powered) return;
     if (UltraCallService.active == null) {
-      if ("电话".equals(pageName)) home();
+      if ("Telefone".equals(pageName)) home();
       return;
     }
     booting = false;
     releaseBoot();
-    base("电话", this::callPage);
+    base("Telefone", this::callPage);
     boolean customBackground = applyCallBackground();
     LinearLayout panel = form();
     android.telecom.Call call = UltraCallService.active;
@@ -4750,23 +4750,23 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             customBackground ? Color.WHITE : fg);
     state.setGravity(Gravity.CENTER);
     panel.addView(state, new LinearLayout.LayoutParams(-1, 150));
-    String routeAction = speaker ? "切换到" + audioRouteName(alternateAudioRoute) : "切换到扬声器";
-    String visibleRouteAction = canSwitchAudioRoute ? routeAction : "无可用替代音频路线";
+    String routeAction = speaker ? "Alternar para" + audioRouteName(alternateAudioRoute) : "Alternar para alto-falante";
+    String visibleRouteAction = canSwitchAudioRoute ? routeAction : "Sem rota de áudio alternativa disponível";
     String[] labels =
         ringing
             ? new String[] {
-              "接听", "拒绝", visibleRouteAction, callMuted ? "取消静音" : "静音"
+              "Atender", "Recusar", visibleRouteAction, callMuted ? "Desativar mudo" : "Silencioso"
             }
             : new String[] {
-              "挂断", visibleRouteAction, callMuted ? "取消静音" : "静音", "发送信息"
+              "Desconectar", visibleRouteAction, callMuted ? "Desativar mudo" : "Silencioso", "Enviar mensagem"
             };
     for (String action : labels) {
       TextView button = label(action, 24, ink);
       button.setGravity(Gravity.CENTER);
       button.setBackground(gradient(Color.WHITE, accent));
-      button.setEnabled(!action.equals("无可用替代音频路线"));
+      button.setEnabled(!action.equals("Sem rota de áudio alternativa disponível"));
       panel.addView(button, new LinearLayout.LayoutParams(-1, 39));
-      if (action.equals("无可用替代音频路线")) continue;
+      if (action.equals("Sem rota de áudio alternativa disponível")) continue;
       addChoice(
           button,
           () -> {
@@ -4775,16 +4775,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               home();
               return;
             }
-            if (action.equals("接听")) activeCall.answer(VideoProfile.STATE_AUDIO_ONLY);
-            else if (action.equals("拒绝") || action.equals("挂断")) activeCall.disconnect();
+            if (action.equals("Atender")) activeCall.answer(VideoProfile.STATE_AUDIO_ONLY);
+            else if (action.equals("Recusar") || action.equals("Desconectar")) activeCall.disconnect();
             else if (action.equals(routeAction)) {
               int route = speaker ? alternateAudioRoute : CallAudioState.ROUTE_SPEAKER;
               if (UltraCallService.service != null && route >= 0)
                 UltraCallService.service.setAudioRoute(route);
-            } else if (action.equals("静音") || action.equals("取消静音")) {
+            } else if (action.equals("Silencioso") || action.equals("Desativar mudo")) {
               if (UltraCallService.service != null)
-                UltraCallService.service.setMuted(action.equals("静音"));
-            } else if (action.equals("发送信息")) {
+                UltraCallService.service.setMuted(action.equals("Silencioso"));
+            } else if (action.equals("Enviar mensagem")) {
               startCompose(UltraCallService.number());
             }
           });
@@ -4792,7 +4792,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     select(0);
     Runnable showOptions =
         () -> {
-          String muteAction = callMuted ? "取消静音" : "静音";
+          String muteAction = callMuted ? "Desativar mudo" : "Silencioso";
           Runnable sendMessage = () -> startCompose(UltraCallService.number());
           Runnable changeMute =
               () -> {
@@ -4804,10 +4804,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 if (UltraCallService.active != null) UltraCallService.active.disconnect();
               };
           if (canSwitchAudioRoute) {
-            String routeOption = speaker ? "使用" + audioRouteName(alternateAudioRoute) : "使用扬声器";
+            String routeOption = speaker ? "Usar" + audioRouteName(alternateAudioRoute) : "Usar alto-falante";
             sheet(
-                "通话选项",
-                new String[] {"发送信息", routeOption, muteAction, "挂断"},
+                "Opções de chamada",
+                new String[] {"Enviar mensagem", routeOption, muteAction, "Desconectar"},
                 new Runnable[] {
                   sendMessage,
                   () -> {
@@ -4820,19 +4820,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 });
           } else {
             sheet(
-                "通话选项",
-                new String[] {"发送信息", muteAction, "挂断"},
+                "Opções de chamada",
+                new String[] {"Enviar mensagem", muteAction, "Desconectar"},
                 new Runnable[] {sendMessage, changeMute, hangUp});
           }
         };
     foot(
-        ringing ? "接听" : "选项",
+        ringing ? "Atender" : "Opções",
         () -> {
           if (ringing && UltraCallService.active != null)
             UltraCallService.active.answer(VideoProfile.STATE_AUDIO_ONLY);
           else if (!ringing) showOptions.run();
         },
-        ringing ? "拒绝" : "挂断",
+        ringing ? "Recusar" : "Desconectar",
         () -> {
           if (UltraCallService.active != null) UltraCallService.active.disconnect();
           else home();
@@ -4861,7 +4861,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               fit,
               dim,
               worker,
-              message -> wallpaperError = message == null ? "背景无法读取" : message);
+              message -> wallpaperError = message == null ? "Não foi possível ler o plano de fundo" : message);
       lcd.addView(themeBackdrop, 0, new FrameLayout.LayoutParams(-1, -1));
     }
     themeBackdrop.setBackground(gradient(top, bottom));
@@ -4896,18 +4896,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     rows.add(
         new DeviceServices.Row(
-            "当前背景",
+            "Plano de fundo atual",
             path.isEmpty()
-                ? "跟随主题配色"
-                : (video ? "自定义视频 · 静音循环" : "自定义图片") + (wallpaperError.isEmpty() ? "" : " · 无法读取"),
+                ? "Seguir cores do tema"
+                : (video ? "Vídeo personalizado · Loop mudo" : "Imagem personalizada") + (wallpaperError.isEmpty() ? "" : " · Ilegível"),
             "status"));
-    rows.add(new DeviceServices.Row("选择图片背景", "复制到应用内，重启后继续使用", "image"));
-    rows.add(new DeviceServices.Row("选择视频背景", "静音循环；游戏与媒体播放时暂停", "video"));
-    rows.add(new DeviceServices.Row("显示方式", fit ? "完整显示 · 选择切换为填满" : "居中填满 · 选择切换为完整显示", "fit"));
-    rows.add(new DeviceServices.Row("背景遮罩", dim + "% · 选择调整明暗", "dim"));
-    rows.add(new DeviceServices.Row("恢复主题默认背景", "仅移除导入副本，不修改原文件", "reset"));
+    rows.add(new DeviceServices.Row("Selecionar imagem de fundo", "Copiar para o aplicativo, continuar usando após reiniciar", "image"));
+    rows.add(new DeviceServices.Row("Selecionar vídeo de fundo", "Loop silencioso; pausado durante jogos e reprodução de mídia", "video"));
+    rows.add(new DeviceServices.Row("Modo de exibição", fit ? "Exibição inteira · Selecionar p/ preencher" : "Centralizar e preencher · Selecionar p/ exibição inteira", "fit"));
+    rows.add(new DeviceServices.Row("Máscara de fundo", dim + "% · Selecione p/ ajustar o brilho", "dim"));
+    rows.add(new DeviceServices.Row("Restaurar plano de fundo padrão do tema", "Remover apenas cópia importada, sem alterar arquivo original", "reset"));
     list(
-        "自定义背景",
+        "Fundo personalizado",
         rows,
         row -> {
           switch (row.key) {
@@ -4923,8 +4923,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               break;
             case "dim":
               sheet(
-                  "背景遮罩",
-                  new String[] {"无遮罩", "20%", "35%（默认）", "50%", "65%"},
+                  "Máscara de fundo",
+                  new String[] {"Sem máscara", "20%", "35% (Padrão)", "50%", "65%"},
                   new Runnable[] {
                     () -> setWallpaperDim(0),
                     () -> setWallpaperDim(20),
@@ -4942,10 +4942,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               break;
             default:
               notice(
-                  "当前背景",
+                  "Plano de fundo atual",
                   path.isEmpty()
-                      ? "正在使用所选主题的默认背景。"
-                      : (video ? "视频背景静音循环，在游戏、相机、录音、浏览器与媒体播放时暂停。" : "图片背景已保存在应用私有目录。")
+                      ? "Usando o plano de fundo padrão do tema selecionado."
+                      : (video ? "O vídeo de fundo é reproduzido em loop silencioso e entra em pausa durante jogos, câmera, gravação, navegador e reprodução de mídia." : "O plano de fundo de imagem foi salvo no diretório privado do aplicativo.")
                           + (wallpaperError.isEmpty() ? "" : "\n\n" + wallpaperError));
           }
         },
@@ -4966,13 +4966,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     try {
       startActivityForResult(intent, video ? WALLPAPER_VIDEO : WALLPAPER_IMAGE);
     } catch (ActivityNotFoundException error) {
-      notice("选择背景", "系统文件选择器不可用。");
+      notice("Selecionar plano de fundo", "Seletor de arquivos do sistema indisponível.");
     }
   }
 
   private void importWallpaper(Uri uri, boolean video) {
-    base("导入背景", this::backgroundSettings);
-    textPage("正在导入" + (video ? "视频" : "图片") + "背景…\n\n只复制所选文件，不修改原文件。视频不超过 512 MB。");
+    base("Importar plano de fundo", this::backgroundSettings);
+    textPage("Importando" + (video ? "Vídeo" : "Imagem") + "Plano de fundo…\n\nApenas copia os arquivos selecionados, sem alterar os originais. O vídeo não deve exceder 512 MB.");
     int epoch = pageEpoch;
     int generation = ++wallpaperImportGeneration;
     worker.execute(
@@ -4980,17 +4980,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           File imported = null;
           try {
             File directory = new File(getFilesDir(), "wallpapers");
-            if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("无法创建背景目录");
+            if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Não foi possível criar o diretório de plano de fundo");
             imported = File.createTempFile("background-", video ? ".video" : ".image", directory);
             try (InputStream input = getContentResolver().openInputStream(uri);
                 FileOutputStream out = new FileOutputStream(imported)) {
-              if (input == null) throw new IOException("无法读取所选文件");
+              if (input == null) throw new IOException("Não foi possível ler o arquivo selecionado");
               byte[] buffer = new byte[65536];
               int count;
               long size = 0;
               while ((count = input.read(buffer)) != -1) {
                 size += count;
-                if (size > 512L * 1024 * 1024) throw new IOException("背景文件超过 512 MB");
+                if (size > 512L * 1024 * 1024) throw new IOException("O arquivo de fundo excede 512 MB");
                 out.write(buffer, 0, count);
               }
             }
@@ -5001,7 +5001,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 if (!"yes"
                     .equalsIgnoreCase(
                         metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO)))
-                  throw new IOException("所选文件没有可读取的视频画面");
+                  throw new IOException("O arquivo selecionado não possui quadros de vídeo legíveis");
               } finally {
                 metadata.release();
               }
@@ -5010,7 +5010,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               options.inJustDecodeBounds = true;
               BitmapFactory.decodeFile(imported.getAbsolutePath(), options);
               if (options.outWidth <= 0 || options.outHeight <= 0)
-                throw new IOException("此图片格式无法解码");
+                throw new IOException("Este formato de imagem não pode ser decodificado");
             }
             File ready = imported;
             handler.post(
@@ -5035,12 +5035,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 () -> {
                   if (epoch == pageEpoch) {
                     backgroundSettings();
-                    notice("导入失败", errorText(error));
+                    notice("Falha ao importar", errorText(error));
                   }
                 });
           }
         });
-    foot("等待", () -> {}, "返回", this::back);
+    foot("Aguarde", () -> {}, "Voltar", this::back);
   }
 
   private void deleteOwnedWallpaper(String path) {
@@ -5061,8 +5061,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       for (int i = 0; i < data.getClipData().getItemCount() && selected.size() < 200; i++)
         selected.add(data.getClipData().getItemAt(i).getUri());
     boolean video = pendingMediaVideo;
-    base("添加媒体", () -> mediaHome(video));
-    textPage("正在将所选文件加入本地媒体库…");
+    base("Adicionar mídia", () -> mediaHome(video));
+    textPage("Adicionando arquivos selecionados à biblioteca local…");
     int epoch = pageEpoch;
     worker.execute(
         () -> {
@@ -5090,7 +5090,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               () -> {
                 if (epoch == pageEpoch) {
                   mediaHome(video);
-                  notice("媒体库", "已加入 " + count + " 个文件。\n解码能力取决于手机支持的格式。");
+                  notice("Biblioteca de mídia", "Adicionado " + count + " arquivos.\nA capacidade de decodificação depende dos formatos suportados pelo celular.");
                 }
               });
         });
@@ -5115,7 +5115,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         drawable.draw(new Canvas(bitmap));
         return bitmap;
       } catch (PackageManager.NameNotFoundException ignored) {
-        return iconBitmap("程序管理");
+        return iconBitmap("Gerenciador de aplicações");
       }
     }
     return iconBitmap(key.startsWith("sis:") || key.startsWith("java:") ? "SIS / Java" : caption);
@@ -5125,22 +5125,22 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     String key = homeShortcutKey(slot), name = homeShortcutTitle(slot);
     if (key.startsWith("android:")) {
       Intent intent = getPackageManager().getLaunchIntentForPackage(key.substring(8));
-      if (intent == null) notice("快捷方式失效", "应用已卸载或不可启动，请在设置中重新选择。");
+      if (intent == null) notice("Atalho inválido", "O aplicativo foi desinstalado ou não pode ser iniciado. Reselecione nas Configurações.");
       else
         try {
           startActivity(intent);
         } catch (ActivityNotFoundException | SecurityException e) {
-          notice("无法打开", errorText(e));
+          notice("Não foi possível abrir", errorText(e));
         }
     } else if (key.startsWith("java:")) {
-      if (!new File(key.substring(5)).isDirectory()) notice("快捷方式失效", "该 Java 程序已被移除，请重新设置。");
+      if (!new File(key.substring(5)).isDirectory()) notice("Atalho inválido", "Este aplicativo Java foi removido, configure novamente.");
       else push(() -> startJava(key.substring(5), name));
     } else if (key.startsWith("sis:")) {
       try {
         int uid = Integer.parseInt(key.substring(4));
         push(() -> startSymbian(uid, name));
       } catch (NumberFormatException e) {
-        notice("快捷方式失效", "请重新设置此快捷方式。");
+        notice("Atalho inválido", "Reconfigure este atalho.");
       }
     } else push(() -> launch(key));
   }
@@ -5149,7 +5149,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     SharedPreferences preferences = getPreferences(0);
     LcdScreenFilter defaults = LcdScreenFilter.defaults();
     try {
-      return LcdScreenFilter.normalize(
+      return new LcdScreenFilter(
           preferences.getBoolean("lcd-filter-enabled", defaults.enabled),
           preferences.getString("lcd-filter-preset", defaults.preset),
           preferences.getInt("lcd-filter-strength", defaults.strength),
@@ -5163,7 +5163,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           preferences.getString("lcd-filter-style", defaults.style),
           preferences.getInt("lcd-filter-glass", defaults.glassThickness),
           preferences.getInt("lcd-filter-frost", defaults.frost),
-          preferences.getInt("lcd-filter-noise", defaults.noise));
+          preferences.getInt("lcd-filter-noise", defaults.noise),
+          preferences.getInt("lcd-filter-saturation", defaults.saturation),
+          preferences.getInt("lcd-filter-contrast", defaults.contrast),
+          preferences.getInt("lcd-filter-brightness", defaults.brightness),
+          preferences.getInt("lcd-filter-gamma", defaults.gamma),
+          preferences.getInt("lcd-filter-ntsc", defaults.ntsc));
     } catch (ClassCastException e) {
       return defaults;
     }
@@ -5184,7 +5189,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         .putString("lcd-filter-style", lcdScreenFilter.style)
         .putInt("lcd-filter-glass", lcdScreenFilter.glassThickness)
         .putInt("lcd-filter-frost", lcdScreenFilter.frost)
-        .putInt("lcd-filter-noise", lcdScreenFilter.noise).apply();
+        .putInt("lcd-filter-noise", lcdScreenFilter.noise)
+        .putInt("lcd-filter-saturation", lcdScreenFilter.saturation)
+        .putInt("lcd-filter-contrast", lcdScreenFilter.contrast)
+        .putInt("lcd-filter-brightness", lcdScreenFilter.brightness)
+        .putInt("lcd-filter-gamma", lcdScreenFilter.gamma)
+        .putInt("lcd-filter-ntsc", lcdScreenFilter.ntsc).apply();
   }
 
   private void setLcdScreenFilter(LcdScreenFilter filter, boolean save) {
@@ -5212,22 +5222,22 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     int value = lcdScreenFilter.value(control);
     if (control == LcdScreenFilter.Control.PITCH) return value + "×";
     if (control == LcdScreenFilter.Control.WARMTH)
-      return value == 0 ? "中性" : (value < 0 ? "冷 " : "暖 ") + Math.abs(value);
+      return value == 0 ? "Neutro" : (value < 0 ? "Frio " : "Quente ") + Math.abs(value);
     return value + "%";
   }
 
   private void lcdScreenFilterSettings() {
     List<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("滤镜开关", lcdScreenFilter.enabled ? "已启用" : "已关闭", "enabled"));
-    rows.add(new DeviceServices.Row("质感预设",
+    rows.add(new DeviceServices.Row("Alternar filtro", lcdScreenFilter.enabled ? "Ativado" : "Desativado", "enabled"));
+    rows.add(new DeviceServices.Row("Predefinição de textura",
         LcdScreenFilter.presetLabel(lcdScreenFilter.preset), "preset"));
-    rows.add(new DeviceServices.Row("渲染风格",
+    rows.add(new DeviceServices.Row("Estilo de renderização",
         LcdScreenFilter.styleLabel(lcdScreenFilter.style), "style"));
     for (LcdScreenFilter.Control control : LcdScreenFilter.Control.values())
       rows.add(new DeviceServices.Row(control.label, lcdFilterValue(control), control.name()));
-    rows.add(new DeviceServices.Row("预览与说明", "全 LCD 生效 · 参数自动保存", "preview"));
-    rows.add(new DeviceServices.Row("恢复默认", "关闭滤镜并还原参数", "reset"));
-    list("LCD全局滤镜", rows, row -> {
+    rows.add(new DeviceServices.Row("Visualização e instruções", "LCD completo ativo · Parâmetros salvos auto", "preview"));
+    rows.add(new DeviceServices.Row("Restaurar padrão", "Desativar filtro e restaurar parâmetros", "reset"));
+    list("Filtro global LCD", rows, row -> {
       switch (row.key) {
         case "enabled":
           setLcdScreenFilter(lcdScreenFilter.withEnabled(!lcdScreenFilter.enabled), true);
@@ -5251,7 +5261,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           push(() -> lcdScreenFilterControl(control));
       }
     }, this::lcdScreenFilterSettings);
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void lcdScreenFilterPresets() {
@@ -5259,37 +5269,40 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     for (String id : LcdScreenFilter.presetIds()) {
       String detail;
       switch (id) {
-        case LcdScreenFilter.OFF: detail = "关闭滤镜并恢复默认参数"; break;
-        case LcdScreenFilter.TFT: detail = "RGB 栅格、轻微纹理与背光"; break;
-        case LcdScreenFilter.IPS: detail = "轻纹理、柔和反光与边缘层次"; break;
-        case LcdScreenFilter.STN: detail = "较粗纹理、暖色与雾感"; break;
-        case LcdScreenFilter.GLASS: detail = "玻璃厚边、表面反射与细微纹理"; break;
-        case LcdScreenFilter.GREEN_LCD: detail = "经典绿色单色像素与玻璃表面"; break;
-        case LcdScreenFilter.AMBER_LCD: detail = "琥珀单色、扫描纹理与细噪点"; break;
-        default: detail = "早期诺基亚的低对比绿灰屏";
+        case LcdScreenFilter.OFF: detail = "Desativar filtro e restaurar parâmetros padrão"; break;
+        case LcdScreenFilter.TFT: detail = "Grade RGB, textura leve e luz de fundo"; break;
+        case LcdScreenFilter.IPS: detail = "Textura leve, reflexo suave e relevo de borda"; break;
+        case LcdScreenFilter.STN: detail = "Textura mais áspera, cores quentes e névoa"; break;
+        case LcdScreenFilter.GLASS: detail = "Borda espessa de vidro, reflexo de superfície e textura sutil"; break;
+        case LcdScreenFilter.GREEN_LCD: detail = "Pixels monocromáticos verdes clássicos e superfície de vidro"; break;
+        case LcdScreenFilter.AMBER_LCD: detail = "Âmbar monocromático, textura de varredura e ruído fino"; break;
+        case LcdScreenFilter.CRT: detail = "Grade RGB, linhas de varredura e vinheta de TV de tubo"; break;
+        case LcdScreenFilter.NTSC: detail = "Frange de cor e ruído de TV antiga (sinal composto)"; break;
+        case LcdScreenFilter.VIVID: detail = "Saturação e contraste reforçados, sem textura"; break;
+        default: detail = "Tela cinza-esverdeada de baixo contraste dos Nokias antigos";
       }
       rows.add(new DeviceServices.Row(LcdScreenFilter.presetLabel(id), detail, id));
     }
-    list("LCD屏幕风格", rows, row -> {
+    list("Estilo de tela LCD", rows, row -> {
       setLcdScreenFilter(LcdScreenFilter.preset(row.key), true);
       back();
     }, this::lcdScreenFilterPresets);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void lcdRenderStyles() {
     List<DeviceServices.Row> rows = new ArrayList<>();
     for (String style : LcdScreenFilter.styleIds()) {
-      String detail = style.equals(lcdScreenFilter.style) ? "当前渲染风格" : "独立调节；保留玻璃与纹理参数";
-      if (LcdScreenFilter.LOW_COLOR.equals(style)) detail += " · 降低饱和度";
+      String detail = style.equals(lcdScreenFilter.style) ? "Estilo de renderização atual" : "Ajuste independente; mantém parâmetros de vidro e textura";
+      if (LcdScreenFilter.LOW_COLOR.equals(style)) detail += " · Reduzir saturação";
       rows.add(new DeviceServices.Row(LcdScreenFilter.styleLabel(style), detail, style));
     }
-    list("LCD渲染风格", rows, row -> {
+    list("Estilo de renderização LCD", rows, row -> {
       setLcdScreenFilter(lcdScreenFilter.withStyle(row.key).withEnabled(true), true);
       back();
     }, this::lcdRenderStyles);
     for (int i = 0; i < rows.size(); i++) if (rows.get(i).key.equals(lcdScreenFilter.style)) select(i);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void lcdScreenFilterControl(LcdScreenFilter.Control control) {
@@ -5304,9 +5317,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     slider.setMax(control.max - control.min);
     slider.setProgress(lcdScreenFilter.value(control) - control.min);
     form.addView(slider, new LinearLayout.LayoutParams(-1, 44));
-    TextView guide = label("拖动调节；左右键微调。左软键开关对比，调整即启用。", 16, fg);
+    TextView guide = label("Arraste para ajustar; teclas esq./dir. para ajuste fino. Tecla de seleção esquerda altera o contraste; o ajuste é ativado imediatamente.", 16, fg);
     form.addView(guide, new LinearLayout.LayoutParams(-1, -2));
-    TextView light = label("LCD  Aa 123  中文文字", 22, Color.BLACK);
+    TextView light = label("LCD  Aa 123  Texto 中文", 22, Color.BLACK);
     light.setBackgroundColor(Color.WHITE);
     form.addView(light, new LinearLayout.LayoutParams(-1, 38));
     LinearLayout bars = new LinearLayout(this);
@@ -5317,10 +5330,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       bars.addView(swatch, new LinearLayout.LayoutParams(0, 26, 1));
     }
     form.addView(bars, new LinearLayout.LayoutParams(-1, 26));
-    TextView dark = label("黑底层次  ░ ▒ ▓  Aa", 21, Color.WHITE);
+    TextView dark = label("Camadas no fundo preto  ░ ▒ ▓  Aa", 21, Color.WHITE);
     dark.setBackgroundColor(Color.BLACK);
     form.addView(dark, new LinearLayout.LayoutParams(-1, 36));
-    TextView scope = label("模拟内容颜色与像素、背光、厚玻璃、磨砂微纹和固定细噪点。总强度 0% 为原画；磨砂是表面纹理，不模糊文字。参数自动保存。", 15, fg);
+    TextView scope = label("Simula cor do conteúdo, pixels, luz de fundo, vidro espesso, textura fosca e ruído fino. Intensidade 0% é a imagem original; o fosco é textura de superfície e não desfoca o texto. Parâmetros salvos automaticamente.", 15, fg);
     form.addView(scope, new LinearLayout.LayoutParams(-1, -2));
     scroll.addView(form);
     body.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
@@ -5349,11 +5362,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void updateLcdFilterControlLabel(LcdScreenFilter.Control control, TextView label) {
-    label.setText(lcdFilterValue(control) + (lcdScreenFilter.enabled ? " · 已启用" : " · 已关闭"));
-    foot(lcdScreenFilter.enabled ? "关滤镜" : "启滤镜", () -> {
+    label.setText(lcdFilterValue(control) + (lcdScreenFilter.enabled ? " · Ativado" : " · Desligado"));
+    foot(lcdScreenFilter.enabled ? "Desligar filtro" : "Ativar filtro", () -> {
       setLcdScreenFilter(lcdScreenFilter.withEnabled(!lcdScreenFilter.enabled), true);
       updateLcdFilterControlLabel(control, label);
-    }, "返回", this::back);
+    }, "Voltar", this::back);
   }
 
   private int lcdContentWidth() {
@@ -5481,19 +5494,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void rotationSettings() {
     if (handset.isQd()) {
-      base("QD 屏幕方向", this::rotationSettings);
-      textPage("N-Gage QD 自动使用横向机身；中央 LCD 保持 176×208 竖向比例。切换其他机身后恢复原有内屏方向设置。");
-      foot("机身", () -> push(this::handsetSettings), "返回", this::back);
+      base("Orientação da tela QD", this::rotationSettings);
+      textPage("O N-Gage QD usa corpo na horizontal automaticamente; o LCD central mantém proporção vertical de 176×208. Ao alternar para outro aparelho, a orientação original da tela interna é restaurada.");
+      foot("Aparelho", () -> push(this::handsetSettings), "Voltar", this::back);
       return;
     }
     List<DeviceServices.Row> rows =
         Arrays.asList(
-            new DeviceServices.Row("自动旋转", "方向稳定约 0.8 秒后旋转内屏，轻晃和斜放不切换", "auto"),
-            new DeviceServices.Row("竖屏", "固定正常竖向显示", "portrait"),
-            new DeviceServices.Row("横屏（顺时针）", "仅内容向右旋转 90°", "landscape"),
-            new DeviceServices.Row("横屏（逆时针）", "仅内容向左旋转 90°", "landscape-reverse"));
+            new DeviceServices.Row("Rotação automática", "Gira a tela interna após ~0,8s estável; batidas leves e inclinações são ignoradas", "auto"),
+            new DeviceServices.Row("Modo retrato", "Exibição vertical normal fixa", "portrait"),
+            new DeviceServices.Row("Paisagem (sentido horário)", "Girar apenas conteúdo 90° à direita", "landscape"),
+            new DeviceServices.Row("Paisagem (anti-horário)", "Girar apenas conteúdo 90° à esquerda", "landscape-reverse"));
     list(
-        "屏幕旋转",
+        "Rotação da tela",
         rows,
         row -> {
           lcdRotationMode = row.key;
@@ -5511,33 +5524,33 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         },
         this::rotationSettings);
     for (int n = 0; n < rows.size(); n++) if (rows.get(n).key.equals(lcdRotationMode)) select(n);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private static String gameFrameRateLabel(String mode) {
     if ("30".equals(mode)) return "30 FPS";
     if ("60".equals(mode)) return "60 FPS";
-    if ("unlimited".equals(mode)) return "无限制";
-    return "游戏原生帧数";
+    if ("unlimited".equals(mode)) return "Sem limite";
+    return "FPS nativo do jogo";
   }
 
   private String mrpFilterSummary(String filter, int scale) {
     String saved = GameGraphicsPolicy.filterLabel(filter);
-    return scale == 1 ? "已保存：" + saved + "；1×时旁路" : saved;
+    return scale == 1 ? "Salvo:" + saved + "; bypass em 1×" : saved;
   }
 
   private void gameSettings() {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     list(
-        "游戏设置",
+        "Configurações de jogos",
         Arrays.asList(
-            new DeviceServices.Row("Java 游戏设置", GameGraphicsPolicy.filterLabel(graphics.getFilter(true))
+            new DeviceServices.Row("Configurações de jogos Java", GameGraphicsPolicy.filterLabel(graphics.getFilter(true))
                 + " · " + GameGraphicsPolicy.upscaleLabel(graphics.getUpscale(true)), "java"),
-            new DeviceServices.Row("Java 内部逻辑分辨率",
-                graphics.getJavaInternalWidth() + "×" + graphics.getJavaInternalHeight() + " · 每个 Canvas 像素", "java-resolution"),
-            new DeviceServices.Row("SIS 游戏设置", GameGraphicsPolicy.filterLabel(graphics.getFilter(false))
+            new DeviceServices.Row("Resolução lógica interna do Java",
+                graphics.getJavaInternalWidth() + "×" + graphics.getJavaInternalHeight() + " · Cada pixel do Canvas", "java-resolution"),
+            new DeviceServices.Row("Configurações de jogos SIS", GameGraphicsPolicy.filterLabel(graphics.getFilter(false))
                 + " · " + GameGraphicsPolicy.upscaleLabel(graphics.getUpscale(false)), "sis"),
-            new DeviceServices.Row("冒泡 / MRP 游戏设置", mrpFilterSummary(graphics.getMrpFilter(), graphics.getMrpUpscale())
+            new DeviceServices.Row("Configurações de jogos Mopo / MRP", mrpFilterSummary(graphics.getMrpFilter(), graphics.getMrpUpscale())
                 + " · " + GameGraphicsPolicy.mrpPresentationLabel(graphics.getMrpUpscale()), "mrp")),
         row -> push(() -> {
           if ("mrp".equals(row.key)) mrpGraphicsOptions(false);
@@ -5545,26 +5558,26 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           else gameTypeSettings("java".equals(row.key));
         }),
         this::gameSettings);
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void gameTypeSettings(boolean javaGame) {
     GameFrameRateSettings rates = new GameFrameRateSettings(this);
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     List<DeviceServices.Row> rows = new ArrayList<>(Arrays.asList(
-        new DeviceServices.Row("帧数限制", gameFrameRateLabel(javaGame ? rates.getJavaMode() : rates.getSisMode()), "fps"),
-        new DeviceServices.Row("画面滤镜", GameGraphicsPolicy.filterLabel(graphics.getFilter(javaGame)), "filter"),
-        new DeviceServices.Row("复合滤镜", "组合预设与最多三层自定义叠加", "composite"),
-        new DeviceServices.Row("渲染分辨率倍率", GameGraphicsPolicy.upscaleLabel(graphics.getUpscale(javaGame)), "upscale")));
+        new DeviceServices.Row("Limite de FPS", gameFrameRateLabel(javaGame ? rates.getJavaMode() : rates.getSisMode()), "fps"),
+        new DeviceServices.Row("Filtro de imagem", GameGraphicsPolicy.filterLabel(graphics.getFilter(javaGame)), "filter"),
+        new DeviceServices.Row("Filtro composto", "Predefinições de combinação e sobreposição personalizada de até 3 camadas", "composite"),
+        new DeviceServices.Row("Escala de resolução de renderização", GameGraphicsPolicy.upscaleLabel(graphics.getUpscale(javaGame)), "upscale")));
     if (javaGame) {
-      rows.add(new DeviceServices.Row("内部逻辑分辨率",
+      rows.add(new DeviceServices.Row("Resolução lógica interna",
           graphics.getJavaInternalWidth() + "×" + graphics.getJavaInternalHeight(), "resolution"));
-      rows.add(new DeviceServices.Row("画面比例", graphics.isStretch(true) ? "拉伸全屏" : "保持比例", "aspect"));
+      rows.add(new DeviceServices.Row("Proporção da tela", graphics.isStretch(true) ? "Esticar para tela cheia" : "Manter proporção", "aspect"));
     }
-    rows.add(new DeviceServices.Row("当前运行状态", "查看实际渲染倍率、滤镜与兼容回退", "status"));
-    rows.add(new DeviceServices.Row("分辨率与滤镜说明", "高倍率绘图、位图重建与复合滤镜", "help"));
+    rows.add(new DeviceServices.Row("Status de execução atual", "Ver taxa de renderização real, filtros e fallback de compatibilidade", "status"));
+    rows.add(new DeviceServices.Row("Descrição de resolução e filtros", "Desenho em alta escala, reconstrução de bitmap e filtros compostos", "help"));
     list(
-        (javaGame ? "Java" : "SIS") + " 游戏设置",
+        (javaGame ? "Java" : "SIS") + " Configurações de jogo",
         rows,
         row -> {
           if ("fps".equals(row.key)) push(() -> gameFrameRateOptions(javaGame));
@@ -5576,17 +5589,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           else if ("status".equals(row.key)) {
             String status = javaGame ? javax.microedition.lcdui.Canvas.getRenderScaleStatus()
                 + "。" + javax.microedition.lcdui.Canvas.getPresentationStatus()
-                : nativePresentation == null ? "尚无运行中的 SIS 画面" : nativePresentation.getGraphicsStatus();
-            notice("当前运行状态", status);
+                : nativePresentation == null ? "Nenhuma tela SIS em execução" : nativePresentation.getGraphicsStatus();
+            notice("Status de execução atual", status);
           }
-          else notice("分辨率与滤镜", "倍率与像素滤镜分别设置：1× 强制旁路游戏重建滤镜及全局 LCD 质感层，保留原生像素；选定滤镜偏好保存在设置中，切换到 2× 以上才恢复。"
-              + "Java 2×/3×/4× 会提高 Canvas 文字、矢量与绘图缓冲的栅格精度，逻辑布局尺寸不变；固定分辨率位图只保留源像素，不再偷偷自动做 xBR 类重建。"
-              + "SIS 倍率向 EKA 请求原生渲染缓冲宽高等比扩展，运行状态会显示实际缓冲及兼容回退；游戏的源素材本身没有的细节仍不能凭倍率恢复。"
-              + "HQX / xBR 是可单独选择的像素边缘重建滤镜，不等同于原生超分辨率；1× 时旁路。复合滤镜最多三层，按顺序执行。"
-              + "MRP 的 Mythroad 客体画面保持固定逻辑帧缓冲，1×—4× 只改变呈现/重采样尺寸，并不生成原素材没有的真实超分细节。资源限制和各运行时回退见当前运行状态。");
+          else notice("Resolução e filtros", "Escala e filtro de pixels configurados separadamente: 1× força o desvio do filtro de reconstrução e camada de textura LCD, mantendo pixels nativos; preferências salvas nas Configurações só restauram em 2× ou superior."
+              + "Java 2×/3×/4× aumenta a precisão de rasterização de textos Canvas, vetores e buffers de desenho, mantendo o layout lógico; bitmaps de resolução fixa mantêm os pixels originais sem aplicar reconstruções tipo xBR automaticamente."
+              + "A escala SIS solicita ao EKA expansão proporcional de largura/altura do buffer de renderização nativo. O status exibirá o buffer real e recuos de compatibilidade; detalhes que não existem no material original do jogo não podem ser recuperados pelo aumento de escala."
+              + "HQX / xBR são filtros de reconstrução de bordas de pixel selecionáveis individualmente, não equivalentes a uma super-resolução nativa; ignorados em 1×. Filtros compostos suportam até três camadas, executadas em ordem."
+              + "A tela do objeto Mythroad do MRP mantém um buffer de quadros lógico fixo; 1×—4× altera apenas os tamanhos de apresentação/reamostragem, sem gerar detalhes reais não presentes no original. Veja limitações de recursos e retornos em status de execução.");
         },
         () -> gameTypeSettings(javaGame));
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void javaResolutionOptions() {
@@ -5595,10 +5608,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     List<DeviceServices.Row> resolutions = new ArrayList<>();
     int[][] sizes = JavaResolutionPolicy.presets();
     for (int[] size : sizes) resolutions.add(new DeviceServices.Row(size[0] + "×" + size[1],
-        "改变 Java 游戏逻辑屏幕尺寸；画面完整适配 LCD", size[0] + "x" + size[1]));
-    resolutions.add(new DeviceServices.Row("自定义宽高", "当前：" + currentWidth + "×" + currentHeight
-        + "；每边 64..1280", "custom"));
-    list("Java 内部逻辑分辨率", resolutions, row -> {
+        "Altera o tamanho da tela lógica de jogos Java; a imagem se adapta totalmente ao LCD", size[0] + "x" + size[1]));
+    resolutions.add(new DeviceServices.Row("Largura/Altura personalizadas", "Atual:" + currentWidth + "×" + currentHeight
+        + "; cada lado 64..1280", "custom"));
+    list("Resolução lógica interna do Java", resolutions, row -> {
       if ("custom".equals(row.key)) {
         push(this::javaResolutionEditor);
         return;
@@ -5607,27 +5620,27 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       saveJavaResolution(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), false);
     }, this::javaResolutionOptions);
     select(JavaResolutionPolicy.selectionIndex(currentWidth, currentHeight));
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void javaResolutionEditor() {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
-    base("自定义 Java 分辨率", this::javaResolutionEditor);
+    base("Resolução Java personalizada", this::javaResolutionEditor);
     LinearLayout panel = form();
     LinearLayout dimensions = new LinearLayout(this);
     panel.addView(dimensions, new LinearLayout.LayoutParams(-1, -2));
     LinearLayout widthColumn = vertical(), heightColumn = vertical();
     dimensions.addView(widthColumn, new LinearLayout.LayoutParams(0, -2, 1));
     dimensions.addView(heightColumn, new LinearLayout.LayoutParams(0, -2, 1));
-    widthColumn.addView(label("宽度（像素）", 20, fg), new LinearLayout.LayoutParams(-1, 25));
-    EditText width = field(widthColumn, "宽度", "" + graphics.getJavaInternalWidth(), true, 46);
-    heightColumn.addView(label("高度（像素）", 20, fg), new LinearLayout.LayoutParams(-1, 25));
-    EditText height = field(heightColumn, "高度", "" + graphics.getJavaInternalHeight(), true, 46);
+    widthColumn.addView(label("Largura (pixels)", 20, fg), new LinearLayout.LayoutParams(-1, 25));
+    EditText width = field(widthColumn, "Largura", "" + graphics.getJavaInternalWidth(), true, 46);
+    heightColumn.addView(label("Altura (pixels)", 20, fg), new LinearLayout.LayoutParams(-1, 25));
+    EditText height = field(heightColumn, "Altura", "" + graphics.getJavaInternalHeight(), true, 46);
     width.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
     height.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
     width.setSelectAllOnFocus(true);
     height.setSelectAllOnFocus(true);
-    TextView message = label("每边 64..1280；上下键切换宽高。", 18, fg);
+    TextView message = label("Cada lado 64..1280; teclas Cima/Baixo alternam largura/altura.", 18, fg);
     panel.addView(message, new LinearLayout.LayoutParams(-1, 46));
     innerKeyboard(panel, width, false);
     width.selectAll();
@@ -5636,19 +5649,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       try {
         parsedWidth = JavaResolutionPolicy.parseDimension(width.getText().toString());
       } catch (IllegalArgumentException invalid) {
-        javaResolutionInputError(width, message, "宽度：" + invalid.getMessage());
+        javaResolutionInputError(width, message, "Largura:" + invalid.getMessage());
         return;
       }
       try {
         parsedHeight = JavaResolutionPolicy.parseDimension(height.getText().toString());
       } catch (IllegalArgumentException invalid) {
-        javaResolutionInputError(height, message, "高度：" + invalid.getMessage());
+        javaResolutionInputError(height, message, "Altura: " + invalid.getMessage());
         return;
       }
       saveJavaResolution(parsedWidth, parsedHeight, true);
     };
     keyboardComplete = save;
-    foot("保存", save, "取消", this::back);
+    foot("Salvar", save, "Cancelar", this::back);
   }
 
   private void javaResolutionInputError(EditText field, TextView message, String error) {
@@ -5664,40 +5677,40 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     new GameGraphicsSettings(this).setJavaInternalSize(width, height);
     boolean running = javaRunning;
     boolean live = running && setInlineCanvasResolution(width, height);
-    String result = live ? "已通知当前游戏尺寸改变；少数固定布局游戏需重新启动。"
-        : running ? "当前游戏尚未确认尺寸更新，请重新启动 Java 游戏后应用。"
-        : "下次启动 Java 游戏时应用。";
+    String result = live ? "Alteração de tamanho do jogo atual notificada; alguns jogos com layout fixo exigem reinicialização."
+        : running ? "Atualização de tamanho do jogo atual ainda não confirmada. Reinicie o jogo Java para aplicar."
+        : "Aplicado na próxima vez que iniciar um jogo Java.";
     if (fromEditor) back();
     else javaResolutionOptions();
-    notice("Java 内部分辨率已保存", width + "×" + height + "。" + result
-        + "此设置不是高清倍率，LCD 内仍完整显示画面。");
+    notice("Resolução interna do Java salva", width + "×" + height + "。" + result
+        + "Esta configuração não é em alta definição; a tela ainda exibe a imagem completa dentro do LCD.");
   }
 
   private void javaAspectOptions() {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     List<DeviceServices.Row> rows = Arrays.asList(
-        new DeviceServices.Row("保持比例", "按游戏原始比例显示，空余区域留边", "fit"),
-        new DeviceServices.Row("拉伸全屏", "铺满内屏可用游戏区域，画面比例可能改变", "stretch"));
-    list("Java 画面比例", rows, row -> {
+        new DeviceServices.Row("Manter proporção", "Exibir na proporção original do jogo, deixando bordas nas áreas restantes", "fit"),
+        new DeviceServices.Row("Esticar para tela cheia", "Preenche a área utilizável do jogo na tela interna, a proporção da imagem pode mudar", "stretch"));
+    list("Proporção da tela Java", rows, row -> {
       graphics.setStretch(true, "stretch".equals(row.key));
       String result = applyLiveGameGraphics(true);
       javaAspectOptions();
-      notice("Java 画面比例已更新", row.title + "。" + result);
+      notice("Proporção da tela Java atualizada", row.title + "。" + result);
     }, this::javaAspectOptions);
     select(graphics.isStretch(true) ? 1 : 0);
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void gameFilterOptions(boolean javaGame) {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     String selected = graphics.getFilter(javaGame);
     List<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("复合滤镜", "组合预设 / 自定义最多三层", "composite"));
+    rows.add(new DeviceServices.Row("Filtro composto", "Predefinição de combinação / Até 3 camadas personalizadas", "composite"));
     for (String filter : GameGraphicsPolicy.filters()) {
       rows.add(new DeviceServices.Row(GameGraphicsPolicy.filterLabel(filter),
           GameGraphicsPolicy.filterDescription(filter), filter));
     }
-    list((javaGame ? "Java" : "SIS") + " 画面滤镜", rows,
+    list((javaGame ? "Java" : "SIS") + " Filtro de imagem", rows,
         row -> {
           if ("composite".equals(row.key)) {
             push(() -> gameCompositePresets(javaGame));
@@ -5706,22 +5719,22 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           graphics.setFilter(javaGame, row.key);
           String result = applyLiveGameGraphics(javaGame);
           gameFilterOptions(javaGame);
-          notice("滤镜设置已更新", row.title + "。" + result);
+          notice("Configurações de filtro atualizadas", row.title + "。" + result);
         }, () -> gameFilterOptions(javaGame));
     for (int n = 0; n < rows.size(); n++) if (rows.get(n).key.equals(selected)
         || (selected.contains("+") && "composite".equals(rows.get(n).key))) select(n);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void gameCompositePresets(boolean javaGame) {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     String selected = graphics.getFilter(javaGame);
     List<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("自定义组合", "选择一至三层，按顺序叠加", "custom"));
+    rows.add(new DeviceServices.Row("Combinação personalizada", "Selecione de 1 a 3 camadas para sobrepor em ordem", "custom"));
     for (String preset : GameGraphicsPolicy.compositePresets())
       rows.add(new DeviceServices.Row(GameGraphicsPolicy.filterLabel(preset),
           GameGraphicsPolicy.filterDescription(preset), preset));
-    list((javaGame ? "Java" : "SIS") + " 复合滤镜", rows, row -> {
+    list((javaGame ? "Java" : "SIS") + " Filtro composto", rows, row -> {
       if ("custom".equals(row.key)) {
         List<String> draft = new ArrayList<>(Arrays.asList(graphics.getFilter(javaGame).split("\\+")));
         push(() -> gameCompositeEditor(javaGame, draft));
@@ -5730,48 +5743,48 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       graphics.setFilter(javaGame, row.key);
       String result = applyLiveGameGraphics(javaGame);
       gameCompositePresets(javaGame);
-      notice("复合滤镜已更新", row.title + "。" + result);
+      notice("Filtro composto atualizado", row.title + "。" + result);
     }, () -> gameCompositePresets(javaGame));
     for (int n = 0; n < rows.size(); n++) if (rows.get(n).key.equals(selected)) select(n);
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void gameCompositeEditor(boolean javaGame, List<String> draft) {
     String chain = android.text.TextUtils.join("+", draft);
     List<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("应用当前组合", GameGraphicsPolicy.filterLabel(chain), "apply"));
+    rows.add(new DeviceServices.Row("Aplicar combinação atual", GameGraphicsPolicy.filterLabel(chain), "apply"));
     for (int n = 0; n < draft.size(); n++)
-      rows.add(new DeviceServices.Row("第 " + (n + 1) + " 层", GameGraphicsPolicy.filterLabel(draft.get(n)), "" + n));
+      rows.add(new DeviceServices.Row("Nº " + (n + 1) + " camadas", GameGraphicsPolicy.filterLabel(draft.get(n)), "" + n));
     if (draft.size() < 3)
-      rows.add(new DeviceServices.Row("添加第 " + (draft.size() + 1) + " 层", "最多三层，按列表顺序执行", "" + draft.size()));
-    rows.add(new DeviceServices.Row("组合说明", "建议先 HQX / xBR，再锐化或 CRT / Dot", "help"));
-    list("自定义复合滤镜", rows, row -> {
+      rows.add(new DeviceServices.Row("Adicionar o " + (draft.size() + 1) + " camadas", "Até 3 camadas, executadas na ordem da lista", "" + draft.size()));
+    rows.add(new DeviceServices.Row("Descrição da combinação", "Recomendado usar HQX / xBR primeiro, depois nitidez ou CRT / Dot", "help"));
+    list("Filtro composto personalizado", rows, row -> {
       if ("apply".equals(row.key)) {
         GameGraphicsSettings graphics = new GameGraphicsSettings(this);
         graphics.setFilter(javaGame, android.text.TextUtils.join("+", draft));
         String result = applyLiveGameGraphics(javaGame);
         gameCompositeEditor(javaGame, draft);
-        notice("复合滤镜已更新", GameGraphicsPolicy.filterLabel(graphics.getFilter(javaGame)) + "。" + result);
+        notice("Filtro composto atualizado", GameGraphicsPolicy.filterLabel(graphics.getFilter(javaGame)) + "。" + result);
       } else if ("help".equals(row.key)) {
-        notice("组合顺序", "从第 1 层依次处理。通常先用 HQX / xBR 重建像素边缘，再锐化、平滑或叠加 CRT / Dot。"
-            + "首次使用扫描线、Dot 或 CRT 后，后续层固定按显示像素处理，以保持纹理细密。"
-            + "多层重建会增加开销，资源不足时会降低中间尺寸或回退滤镜，实际结果见“当前运行状态”。编辑后按“应用当前组合”保存。");
+        notice("Ordem de combinação", "Processar em ordem a partir da camada 1. Geralmente usa HQX / xBR para reconstruir bordas, depois nitidez, suavização ou sobreposição CRT / Dot."
+            + "Após o primeiro uso de Scanlines, Dot ou CRT, as camadas subsequentes são processadas por pixels de tela para manter a textura detalhada."
+            + "A reconstrução de várias camadas aumenta a carga; quando os recursos forem insuficientes, reduzirá o tamanho intermediário ou reverterá filtros. Veja os resultados reais em \"Status atual de execução\". Após editar, pressione \"Aplicar combinação atual\" para salvar.");
       } else {
         int index = Integer.parseInt(row.key);
         push(() -> gameCompositeLayer(javaGame, draft, index));
       }
     }, () -> gameCompositeEditor(javaGame, draft));
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void gameCompositeLayer(boolean javaGame, List<String> draft, int index) {
     List<DeviceServices.Row> rows = new ArrayList<>();
     if (index < draft.size() && draft.size() > 1)
-      rows.add(new DeviceServices.Row("移除此层", "后面的滤镜依次前移", "remove"));
+      rows.add(new DeviceServices.Row("Remover esta camada", "Os filtros posteriores avançam em sequência", "remove"));
     for (String filter : GameGraphicsPolicy.filters())
       rows.add(new DeviceServices.Row(GameGraphicsPolicy.filterLabel(filter),
           GameGraphicsPolicy.filterDescription(filter), filter));
-    list("选择第 " + (index + 1) + " 层", rows, row -> {
+    list("Selecionar o " + (index + 1) + " camadas", rows, row -> {
       if ("remove".equals(row.key)) draft.remove(index);
       else if (index < draft.size()) draft.set(index, row.key);
       else draft.add(row.key);
@@ -5779,26 +5792,26 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }, () -> gameCompositeLayer(javaGame, draft, index));
     if (index < draft.size())
       for (int n = 0; n < rows.size(); n++) if (rows.get(n).key.equals(draft.get(index))) select(n);
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void gameUpscaleOptions(boolean javaGame) {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     int selected = graphics.getUpscale(javaGame);
     List<DeviceServices.Row> rows = Arrays.asList(
-        new DeviceServices.Row("1× 原生渲染", "旁路显式重建滤镜和全局 LCD 质感；暂存的滤镜偏好保留", "1"),
-        new DeviceServices.Row("2× 渲染分辨率", javaGame ? "文字、矢量与Canvas绘图缓冲提升至2×栅格" : "向EKA请求原生2×渲染缓冲；受内核与游戏模式支持情况影响", "2"),
-        new DeviceServices.Row("3× 渲染分辨率", javaGame ? "文字、矢量与Canvas绘图缓冲提升至3×栅格" : "向EKA请求原生3×渲染缓冲；像素数为逻辑画面的9倍", "3"),
-        new DeviceServices.Row("4× 渲染分辨率", javaGame ? "文字、矢量与Canvas绘图缓冲提升至4×栅格" : "向EKA请求原生4×渲染缓冲；像素数为逻辑画面的16倍", "4"));
-    list((javaGame ? "Java" : "SIS") + " 渲染分辨率", rows,
+        new DeviceServices.Row("1× Renderização nativa", "Bypass de reconstrução de filtros e textura LCD global; preferências salvas são mantidas", "1"),
+        new DeviceServices.Row("2× Resolução de renderização", javaGame ? "Buffer de renderização de texto, vetores e Canvas elevado para 2× raster" : "Solicitar ao EKA buffer de renderização nativo 2×; afetado pelo suporte do kernel e modo de jogo", "2"),
+        new DeviceServices.Row("3× Resolução de renderização", javaGame ? "Buffer de renderização de texto, vetores e Canvas elevado para 3× raster" : "Solicitar ao EKA buffer de renderização nativo 3×; contagem de pixels é 9 vezes a tela lógica", "3"),
+        new DeviceServices.Row("4× Resolução de renderização", javaGame ? "Buffer de renderização de texto, vetores e Canvas elevado para 4× raster" : "Solicitar ao EKA buffer de renderização nativo 4×; contagem de pixels é 16 vezes a tela lógica", "4"));
+    list((javaGame ? "Java" : "SIS") + " Resolução de renderização", rows,
         row -> {
           graphics.setUpscale(javaGame, Integer.parseInt(row.key));
           String result = applyLiveGameGraphics(javaGame);
           gameUpscaleOptions(javaGame);
-          notice("渲染倍率已更新", row.title + "。" + result);
+          notice("Escala de renderização atualizada", row.title + "。" + result);
         }, () -> gameUpscaleOptions(javaGame));
     for (int n = 0; n < rows.size(); n++) if (Integer.toString(selected).equals(rows.get(n).key)) select(n);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   /** Update retained runtime objects as well as the saved defaults; never relaunch a game. */
@@ -5807,16 +5820,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (javaGame) {
       graphics.applyJava();
       return javaRunning ? javax.microedition.lcdui.Canvas.getRenderScaleStatus()
-          + "。返回游戏后下一帧使用新设置。" : "已保存，新启动游戏时使用。";
+          + ". As novas configurações serão usadas no próximo quadro ao voltar ao jogo." : "Salvo, será usado ao reiniciar o jogo.";
     }
     if (nativePresentation != null) {
       nativePresentation.updateGraphics(graphics.getFilter(false), graphics.getUpscale(false));
     }
-    if (!nativeRunning || !nativeLaunchReady) return "已保存，新启动游戏时使用。";
+    if (!nativeRunning || !nativeLaunchReady) return "Salvo, será usado ao reiniciar o jogo.";
     boolean applied = eka.setRenderScale(graphics.getUpscale(false));
     if (applied && nativeAttached) updateNativeRenderBuffer();
-    return applied ? "SIS 渲染请求已提交；返回游戏后使用新倍率，细节随重绘刷新，无需重启。"
-        : "滤镜设置已更新；当前 SIS 内核不支持独立渲染倍率，保留原倍率。";
+    return applied ? "Solicitação de renderização SIS enviada. Ao voltar ao jogo, a nova escala será usada e os detalhes serão atualizados com o redesenho, sem necessidade de reiniciar."
+        : "Configurações de filtro atualizadas; o núcleo SIS atual não suporta escala de renderização independente, mantendo a escala original.";
   }
 
   private void showMrpGraphicsChoices(String title, List<DeviceServices.Row> rows, RowAction action,
@@ -5830,24 +5843,24 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         labels[n] = row.title + (row.detail.isEmpty() ? "" : "\n" + row.detail);
         callbacks[n] = () -> action.accept(row);
       }
-      sheetContent(title, "设置作用于当前 MRP 画面，存档与游戏进度保留。", labels, callbacks);
+      sheetContent(title, "Configurações aplicadas à tela MRP atual; salvamento e progresso mantidos.", labels, callbacks);
       overlayMenuBack = backAction;
     } else {
       list(title, rows, action, refresh);
-      foot("选择", this::accept, "返回", this::back);
+      foot("Selecionar", this::accept, "Voltar", this::back);
     }
   }
 
   private void mrpGraphicsOptions(boolean floating) {
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     List<DeviceServices.Row> rows = Arrays.asList(
-        new DeviceServices.Row("画面滤镜", mrpFilterSummary(graphics.getMrpFilter(), graphics.getMrpUpscale()), "filter"),
-        new DeviceServices.Row("复合滤镜", "组合预设 / 自定义最多三层", "composite"),
-        new DeviceServices.Row("呈现缓冲倍率", GameGraphicsPolicy.mrpPresentationLabel(graphics.getMrpUpscale()), "scale"),
-        new DeviceServices.Row("画面比例", graphics.isMrpStretch() ? "拉伸全屏" : "保持比例", "aspect"),
-        new DeviceServices.Row("当前运行状态", mrpGame == null ? "尚无运行中的 MRP" : mrpGame.getGraphicsStatus(), "status"),
-        new DeviceServices.Row("滤镜与倍数说明", "MRP 固定逻辑分辨率；倍率只改变呈现缓冲", "help"));
-    showMrpGraphicsChoices("冒泡 / MRP 画面设置", rows, row -> {
+        new DeviceServices.Row("Filtro de imagem", mrpFilterSummary(graphics.getMrpFilter(), graphics.getMrpUpscale()), "filter"),
+        new DeviceServices.Row("Filtro composto", "Predefinição de combinação / Até 3 camadas personalizadas", "composite"),
+        new DeviceServices.Row("Escala do buffer de renderização", GameGraphicsPolicy.mrpPresentationLabel(graphics.getMrpUpscale()), "scale"),
+        new DeviceServices.Row("Proporção da tela", graphics.isMrpStretch() ? "Esticar para tela cheia" : "Manter proporção", "aspect"),
+        new DeviceServices.Row("Status de execução atual", mrpGame == null ? "Nenhum MRP em execução" : mrpGame.getGraphicsStatus(), "status"),
+        new DeviceServices.Row("Explicação de filtros e escalas", "Resolução lógica fixa do MRP; o multiplicador altera apenas o buffer de apresentação", "help"));
+    showMrpGraphicsChoices("Configurações de vídeo Mopo / MRP", rows, row -> {
       if ("filter".equals(row.key)) {
         if (floating) mrpFilterOptions(true); else push(() -> mrpFilterOptions(false));
       } else if ("composite".equals(row.key)) {
@@ -5857,11 +5870,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       } else if ("aspect".equals(row.key)) {
         if (floating) mrpAspectOptions(true); else push(() -> mrpAspectOptions(false));
       } else if ("status".equals(row.key)) {
-        notice("MRP 运行状态", mrpGame == null ? "已保存默认设置，新启动 MRP 时生效。" : mrpGame.getGraphicsStatus());
-      } else notice("MRP 呈现尺寸", "Mythroad 客体继续使用原逻辑帧缓冲。1×—4×只改变呈现缓冲尺寸并重采样，不产生真实超分细节。1×旁路滤镜及 LCD 质感；选用 HQX / xBR 时仅执行明确选择的边缘重建。"
-          + "MRP 的逻辑分辨率与存档不变，可选择保持比例或拉伸全屏，触摸坐标随画面映射。原始素材没有的细节不能凭倍率恢复。"
-          + "滤镜可单独选择或按顺序叠加最多三层，与 Java / SIS 共用 HQX、xBR、锐化、CRT 等呈现链。"
-          + "设置实时应用；当前有效倍率、滤镜及资源不足时的回退见运行状态。");
+        notice("Status de execução do MRP", mrpGame == null ? "Configurações padrão salvas, serão aplicadas ao reiniciar o MRP." : mrpGame.getGraphicsStatus());
+      } else notice("Tamanho de apresentação MRP", "O objeto Mythroad continua usando o buffer de quadros lógico original. 1×—4× altera apenas o tamanho do buffer de apresentação e reamostra, sem gerar detalhes reais. 1× ignora filtros e textura LCD; ao usar HQX / xBR, apenas a reconstrução de bordas selecionada é executada."
+          + "A resolução lógica e os dados salvos do MRP permanecem inalterados. Escolha manter a proporção ou esticar para tela cheia; as coordenadas de toque se mapeiam com a tela. Detalhes inexistentes no material original não podem ser restaurados por multiplicadores."
+          + "Filtros podem ser selecionados individualmente ou empilhados em até 3 camadas, compartilhando cadeias de renderização HQX, xBR, Nitidez, CRT etc. com Java / SIS."
+          + "Configurações aplicadas em tempo real; escala efetiva, filtros e fallback por recursos insuficientes no status.");
     }, floating, () -> mrpGraphicsOptions(false), this::mrpOptions);
   }
 
@@ -5870,21 +5883,21 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     for (String filter : GameGraphicsPolicy.filters())
       rows.add(new DeviceServices.Row(GameGraphicsPolicy.filterLabel(filter),
           GameGraphicsPolicy.filterDescription(filter), filter));
-    showMrpGraphicsChoices("MRP 画面滤镜", rows, row -> {
+    showMrpGraphicsChoices("Filtro de imagem MRP", rows, row -> {
       new GameGraphicsSettings(this).setMrpFilter(row.key);
       String result = applyLiveMrpGraphics();
       if (!floating) mrpFilterOptions(false);
-      notice("MRP 滤镜已更新", row.title + "。" + result);
+      notice("Filtro MRP atualizado", row.title + "。" + result);
     }, floating, () -> mrpFilterOptions(false), () -> mrpGraphicsOptions(true));
   }
 
   private void mrpCompositeOptions(boolean floating) {
     List<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("自定义组合", "选择一至三层，按顺序处理", "custom"));
+    rows.add(new DeviceServices.Row("Combinação personalizada", "Selecione de 1 a 3 camadas para processar em ordem", "custom"));
     for (String preset : GameGraphicsPolicy.compositePresets())
       rows.add(new DeviceServices.Row(GameGraphicsPolicy.filterLabel(preset),
           GameGraphicsPolicy.filterDescription(preset), preset));
-    showMrpGraphicsChoices("MRP 复合滤镜", rows, row -> {
+    showMrpGraphicsChoices("Filtro composto MRP", rows, row -> {
       if ("custom".equals(row.key)) {
         List<String> draft = new ArrayList<>(Arrays.asList(new GameGraphicsSettings(this).getMrpFilter().split("\\+")));
         if (floating) mrpCompositeEditor(true, draft); else push(() -> mrpCompositeEditor(false, draft));
@@ -5892,32 +5905,32 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         new GameGraphicsSettings(this).setMrpFilter(row.key);
         String result = applyLiveMrpGraphics();
         if (!floating) mrpCompositeOptions(false);
-        notice("MRP 复合滤镜已更新", row.title + "。" + result);
+        notice("Filtro composto MRP atualizado", row.title + "。" + result);
       }
     }, floating, () -> mrpCompositeOptions(false), () -> mrpGraphicsOptions(true));
   }
 
   private void mrpCompositeEditor(boolean floating, List<String> draft) {
     List<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("应用当前组合", GameGraphicsPolicy.filterLabel(android.text.TextUtils.join("+", draft)), "apply"));
-    for (int n = 0; n < draft.size(); n++) rows.add(new DeviceServices.Row("第 " + (n + 1) + " 层",
+    rows.add(new DeviceServices.Row("Aplicar combinação atual", GameGraphicsPolicy.filterLabel(android.text.TextUtils.join("+", draft)), "apply"));
+    for (int n = 0; n < draft.size(); n++) rows.add(new DeviceServices.Row("Nº " + (n + 1) + " camadas",
         GameGraphicsPolicy.filterLabel(draft.get(n)), Integer.toString(n)));
-    if (draft.size() < 3) rows.add(new DeviceServices.Row("添加一层", "最多三层", Integer.toString(draft.size())));
-    showMrpGraphicsChoices("MRP 自定义组合", rows, row -> {
+    if (draft.size() < 3) rows.add(new DeviceServices.Row("Adicionar uma camada", "Até 3 camadas", Integer.toString(draft.size())));
+    showMrpGraphicsChoices("Combinação personalizada MRP", rows, row -> {
       if ("apply".equals(row.key)) {
         new GameGraphicsSettings(this).setMrpFilter(android.text.TextUtils.join("+", draft));
         String result = applyLiveMrpGraphics();
         if (!floating) mrpCompositeEditor(false, draft);
-        notice("MRP 组合已更新", result);
+        notice("Combinação MRP atualizada", result);
         return;
       }
       int layer = Integer.parseInt(row.key);
       List<DeviceServices.Row> filters = new ArrayList<>();
       if (layer < draft.size() && draft.size() > 1)
-        filters.add(new DeviceServices.Row("移除此层", "后面的层依次前移", "remove"));
+        filters.add(new DeviceServices.Row("Remover esta camada", "As camadas posteriores avançam em sequência", "remove"));
       for (String filter : GameGraphicsPolicy.filters()) filters.add(new DeviceServices.Row(
           GameGraphicsPolicy.filterLabel(filter), GameGraphicsPolicy.filterDescription(filter), filter));
-      Runnable chooseLayer = () -> showMrpGraphicsChoices("MRP 第 " + (layer + 1) + " 层", filters, selected -> {
+      Runnable chooseLayer = () -> showMrpGraphicsChoices("MRP Nº " + (layer + 1) + " camadas", filters, selected -> {
         if ("remove".equals(selected.key)) draft.remove(layer);
         else if (layer < draft.size()) draft.set(layer, selected.key);
         else draft.add(selected.key);
@@ -5929,67 +5942,67 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void mrpUpscaleOptions(boolean floating) {
     List<DeviceServices.Row> rows = new ArrayList<>();
-    for (int scale = 1; scale <= 4; scale++) rows.add(new DeviceServices.Row(scale + "× 呈现倍率",
-        scale == 1 ? "游戏逻辑帧缓冲原尺寸；1×时绕过滤镜" : "仅扩大呈现缓冲宽高各 " + scale + " 倍；不生成更高分辨率游戏画面，可搭配重建滤镜", Integer.toString(scale)));
-    showMrpGraphicsChoices("MRP 呈现缓冲倍率", rows, row -> {
+    for (int scale = 1; scale <= 4; scale++) rows.add(new DeviceServices.Row(scale + "× Escala de exibição",
+        scale == 1 ? "Tamanho original do buffer de quadros da lógica; ignora filtro em 1×" : "Expandir apenas largura e altura do buffer de exibição em " + scale + "x; não gera imagens de maior resolução, pode usar com filtro de reconstrução", Integer.toString(scale)));
+    showMrpGraphicsChoices("Multiplicador do buffer de apresentação MRP", rows, row -> {
       new GameGraphicsSettings(this).setMrpUpscale(Integer.parseInt(row.key));
       String result = applyLiveMrpGraphics();
       if (!floating) mrpUpscaleOptions(false);
-      notice("MRP 呈现倍率已更新", row.title + "。" + result);
+      notice("Multiplicador de apresentação MRP atualizado", row.title + "。" + result);
     }, floating, () -> mrpUpscaleOptions(false), () -> mrpGraphicsOptions(true));
   }
 
   private void mrpAspectOptions(boolean floating) {
     List<DeviceServices.Row> rows = Arrays.asList(
-        new DeviceServices.Row("保持比例", "按游戏原始比例显示，空余区域留边", "fit"),
-        new DeviceServices.Row("拉伸全屏", "铺满内屏可用游戏区域，画面比例可能改变", "stretch"));
-    showMrpGraphicsChoices("MRP 画面比例", rows, row -> {
+        new DeviceServices.Row("Manter proporção", "Exibir na proporção original do jogo, deixando bordas nas áreas restantes", "fit"),
+        new DeviceServices.Row("Esticar para tela cheia", "Preenche a área utilizável do jogo na tela interna, a proporção da imagem pode mudar", "stretch"));
+    showMrpGraphicsChoices("Proporção da tela MRP", rows, row -> {
       new GameGraphicsSettings(this).setMrpStretch("stretch".equals(row.key));
       String result = applyLiveMrpGraphics();
       if (!floating) mrpAspectOptions(false);
-      notice("MRP 画面比例已更新", row.title + "。" + result);
+      notice("Proporção da tela MRP atualizada", row.title + "。" + result);
     }, floating, () -> mrpAspectOptions(false), () -> mrpGraphicsOptions(true));
   }
 
   private String applyLiveMrpGraphics() {
-    if (mrpGame == null) return "已保存，新启动 MRP 时使用。";
+    if (mrpGame == null) return "Salvo, será usado ao reiniciar o MRP.";
     GameGraphicsSettings graphics = new GameGraphicsSettings(this);
     mrpGame.setStretchToFill(graphics.isMrpStretch());
     mrpGame.updateGraphics(graphics.getMrpFilter(), graphics.getMrpUpscale());
     applyEffectiveLcdScreenFilter();
-    return "已提交当前画面，无需重新启动游戏。";
+    return "Tela atual enviada, não é necessário reiniciar o jogo.";
   }
 
   private void gameFrameRateOptions(boolean javaGame) {
     GameFrameRateSettings settings = new GameFrameRateSettings(this);
     String selected = javaGame ? settings.getJavaMode() : settings.getSisMode();
     List<DeviceServices.Row> rows = Arrays.asList(
-        new DeviceServices.Row("游戏原生帧数", "沿用游戏或其运行配置的帧率", "native"),
-        new DeviceServices.Row("30 FPS", "最高 30 帧／秒", "30"),
-        new DeviceServices.Row("60 FPS", "最高 60 帧／秒", "60"),
-        new DeviceServices.Row("无限制", javaGame ? "不额外限制游戏绘制帧数" : "使用 SIS 内核最高帧率：255 FPS", "unlimited"));
+        new DeviceServices.Row("FPS nativo do jogo", "Usar a taxa de quadros do jogo ou de sua configuração", "native"),
+        new DeviceServices.Row("30 FPS", "Até 30 fps", "30"),
+        new DeviceServices.Row("60 FPS", "Até 60 fps", "60"),
+        new DeviceServices.Row("Sem limite", javaGame ? "Sem limite adicional de FPS do jogo" : "Uso de taxa de quadros máxima do núcleo SIS: 255 FPS", "unlimited"));
     list(
-        (javaGame ? "Java" : "SIS") + " 帧数限制",
+        (javaGame ? "Java" : "SIS") + " Limite de quadros",
         rows,
         row -> {
           if (javaGame) settings.setJavaMode(row.key);
           else settings.setSisMode(row.key);
           gameFrameRateOptions(javaGame);
-          notice("帧数设置已保存", gameFrameRateLabel(row.key) + "，下次启动" + (javaGame ? " Java" : " SIS") + " 游戏时生效。");
+          notice("Configurações de FPS salvas", gameFrameRateLabel(row.key) + ", na próxima inicialização" + (javaGame ? " Java" : " SIS") + " Efeito ativo durante os jogos.");
         },
         () -> gameFrameRateOptions(javaGame));
     for (int n = 0; n < rows.size(); n++) if (rows.get(n).key.equals(selected)) select(n);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void homeSettings() {
     list(
-        "主页设置",
+        "Configurações da tela inicial",
         Arrays.asList(
-            new DeviceServices.Row("六个快捷方式", "内置应用、已安装 SIS / Java 或 Android 应用", "shortcuts"),
-            new DeviceServices.Row("时钟样式", homeClockName(), "clock"),
+            new DeviceServices.Row("Seis atalhos", "Apps integrados, SIS / Java instalados ou apps Android", "shortcuts"),
+            new DeviceServices.Row("Estilo do relógio", homeClockName(), "clock"),
             new DeviceServices.Row(
-                "主页农历", getPreferences(0).getBoolean("home-lunar", true) ? "已显示" : "已隐藏", "lunar")),
+                "Calendário lunar da tela inicial", getPreferences(0).getBoolean("home-lunar", true) ? "Exibido" : "Oculto", "lunar")),
         row -> {
           if (row.key.equals("shortcuts")) push(this::homeShortcutSettings);
           else if (row.key.equals("clock")) push(this::homeClockSettings);
@@ -6006,17 +6019,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private String homeClockName() {
     String style = getPreferences(0).getString("home-clock-style", "digital");
-    return "analog".equals(style) ? "模拟时钟" : "hybrid".equals(style) ? "模拟 + 数字" : "数字时钟";
+    return "analog".equals(style) ? "Relógio analógico" : "hybrid".equals(style) ? "Analógico + Digital" : "Relógio digital";
   }
 
   private void homeClockSettings() {
     List<DeviceServices.Row> rows =
         Arrays.asList(
-            new DeviceServices.Row("数字时钟", "大号时分显示", "digital"),
-            new DeviceServices.Row("模拟时钟", "经典指针表盘", "analog"),
-            new DeviceServices.Row("模拟 + 数字", "指针与数字同时显示", "hybrid"));
+            new DeviceServices.Row("Relógio digital", "Exibição de hora/minuto grande", "digital"),
+            new DeviceServices.Row("Relógio analógico", "Mostrador analógico clássico", "analog"),
+            new DeviceServices.Row("Analógico + Digital", "Exibir ponteiro e números simultaneamente", "hybrid"));
     list(
-        "主页时钟",
+        "Relógio da tela inicial",
         rows,
         row -> {
           getPreferences(0).edit().putString("home-clock-style", row.key).apply();
@@ -6025,23 +6038,23 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         this::homeClockSettings);
     String selected = getPreferences(0).getString("home-clock-style", "digital");
     for (int n = 0; n < rows.size(); n++) if (rows.get(n).key.equals(selected)) select(n);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void homeShortcutSettings() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     for (int n = 0; n < shortcuts.length; n++)
-      rows.add(new DeviceServices.Row("快捷方式 " + (n + 1), homeShortcutTitle(n), "" + n));
+      rows.add(new DeviceServices.Row("Atalho " + (n + 1), homeShortcutTitle(n), "" + n));
     list(
-        "六个快捷方式",
+        "Seis atalhos",
         rows,
         row -> push(() -> shortcutCategories(Integer.parseInt(row.key))),
         this::homeShortcutSettings);
     optionAction =
         () ->
             sheet(
-                "快捷方式",
-                new String[] {"更改所选位置", "恢复六项默认设置"},
+                "Atalho",
+                new String[] {"Alterar local selecionado", "Restaurar seis configurações padrão"},
                 new Runnable[] {
                   this::accept,
                   () -> {
@@ -6052,7 +6065,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                     homeShortcutSettings();
                   }
                 });
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void saveHomeShortcut(int slot, DeviceServices.Row row) {
@@ -6066,11 +6079,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void shortcutCategories(int slot) {
     list(
-        "快捷方式 " + (slot + 1),
+        "Atalho " + (slot + 1),
         Arrays.asList(
-            new DeviceServices.Row("内置应用", "选择菜单中的功能", "builtin"),
-            new DeviceServices.Row("SIS / Java 应用", "选择已安装程序或游戏", "runtime"),
-            new DeviceServices.Row("Android 应用", "打开手机上的其他应用", "android")),
+            new DeviceServices.Row("Aplicativos integrados", "Selecionar função no menu", "builtin"),
+            new DeviceServices.Row("Aplicativos SIS / Java", "Selecionar programa ou jogo instalado", "runtime"),
+            new DeviceServices.Row("Aplicativo Android", "Abrir outros aplicativos no celular", "android")),
         row -> {
           if (row.key.equals("builtin")) {
             LinkedHashSet<String> names = new LinkedHashSet<>();
@@ -6078,13 +6091,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             names.addAll(Arrays.asList(tools));
             names.addAll(Arrays.asList(connections));
             names.addAll(Arrays.asList(multimedia));
-            names.addAll(Arrays.asList("时钟", "相册", "视频", "照相", "贪吃蛇", "主页设置", "主题字体", "通话背景"));
+            names.addAll(Arrays.asList("Relógio", "Galeria", "Vídeo", "Câmera", "Snake", "Configurações da tela inicial", "Fonte do tema", "Fundo de chamada"));
             ArrayList<DeviceServices.Row> builtins = new ArrayList<>();
-            for (String name : names) builtins.add(new DeviceServices.Row(name, "内置应用", name));
+            for (String name : names) builtins.add(new DeviceServices.Row(name, "Aplicativos integrados", name));
             push(
                 () ->
                     list(
-                        "选择内置应用",
+                        "Selecionar app nativo",
                         builtins,
                         app -> saveHomeShortcut(slot, app),
                         () -> shortcutCategories(slot)));
@@ -6103,13 +6116,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (pkg.equals(getPackageName()) || !packages.add(pkg)) continue;
       apps.add(
           new DeviceServices.Row(
-              info.loadLabel(getPackageManager()).toString(), "Android 应用", "android:" + pkg));
+              info.loadLabel(getPackageManager()).toString(), "Aplicativo Android", "android:" + pkg));
     }
     Collections.sort(apps, (a, b) -> a.title.compareToIgnoreCase(b.title));
     push(
         () ->
             list(
-                "选择 Android 应用",
+                "Selecionar app Android",
                 apps,
                 row -> saveHomeShortcut(slot, row),
                 () -> chooseAndroidShortcut(slot)));
@@ -6126,14 +6139,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       for (DeviceServices.Row app : cachedGames)
         if (app.key.startsWith("sis:") || app.key.startsWith("java:")) apps.add(app);
     list(
-        "选择已安装程序",
+        "Selecionar app instalado",
         apps,
         row -> saveHomeShortcut(slot, row),
         () -> chooseRuntimeShortcut(slot),
         cachedGameIcons);
     watchInstalledCatalogPage(() -> showRuntimeShortcut(slot));
-    if (!installedCatalog.isCurrent()) title.setText("已安装程序 · 正在读取");
-    if (installedCatalogError != null) title.setText("已安装程序 · 读取失败，可重新进入重试");
+    if (!installedCatalog.isCurrent()) title.setText("Programas instalados · Lendo");
+    if (installedCatalogError != null) title.setText("Programas instalados · Falha na leitura, entre novamente para tentar");
   }
 
   private void fontSettings() {
@@ -6141,11 +6154,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     String[] names = ThemeTypography.names();
     for (int n = 0; n < ThemeTypography.count(); n++) {
       String key = ThemeTypography.key(n);
-      rows.add(new DeviceServices.Row(names[n], key.equals(themeFont) ? "当前字体" : "应用至主题界面", key));
+      rows.add(new DeviceServices.Row(names[n], key.equals(themeFont) ? "Fonte atual" : "Aplicar à interface do tema", key));
     }
-    rows.add(new DeviceServices.Row("导入字体文件…", "选择 TTF / OTF / TTC 中文字体", "import"));
+    rows.add(new DeviceServices.Row("Importando arquivo de fonte…", "Selecionar fonte chinesa TTF / OTF / TTC", "import"));
     list(
-        "主题字体",
+        "Fonte do tema",
         rows,
         row -> {
           if (row.key.equals("import")
@@ -6165,24 +6178,24 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (choices.get(n) instanceof TextView)
         ((TextView) choices.get(n)).setTypeface(ThemeTypography.load(this, ThemeTypography.key(n)));
     select(ThemeTypography.indexOf(themeFont));
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void callBackgroundSettings() {
     boolean custom = new File(getFilesDir(), "call-background.jpg").isFile();
     list(
-        "通话背景",
+        "Fundo de chamada",
         Arrays.asList(
-            new DeviceServices.Row("选择图片", custom ? "当前使用自定义图片" : "当前跟随主题", "choose"),
-            new DeviceServices.Row("预览通话界面", "预览背景与通话按钮", "preview"),
-            new DeviceServices.Row("恢复主题背景", "仅清除本应用保存的通话背景", "reset")),
+            new DeviceServices.Row("Selecionar imagem", custom ? "Usando imagem personalizada atual" : "Seguindo tema atual", "choose"),
+            new DeviceServices.Row("Visualizar interface de chamada", "Visualizar plano de fundo e botões de chamada", "preview"),
+            new DeviceServices.Row("Restaurar plano de fundo do tema", "Limpar apenas fundo de chamada salvo por este app", "reset")),
         row -> {
           if (row.key.equals("choose")) chooseAppearanceFile(false);
           else if (row.key.equals("preview")) push(this::callPage);
           else {
             File image = new File(getFilesDir(), "call-background.jpg");
             if (image.exists() && !image.delete()) {
-              notice("恢复失败", "无法清除通话背景。");
+              notice("Falha na restauração", "Não foi possível limpar o plano de fundo da chamada.");
               return;
             }
             callBackgroundBitmap = null;
@@ -6200,7 +6213,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     try {
       startActivityForResult(intent, font ? THEME_FONT_FILE : CALL_BACKGROUND_IMAGE);
     } catch (ActivityNotFoundException e) {
-      notice("文件选择", "此设备没有系统文件选择器。");
+      notice("Seleção de arquivo", "Este dispositivo não possui um seletor de arquivos do sistema.");
     }
   }
 
@@ -6215,37 +6228,37 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             if (font) {
               try (InputStream in = getContentResolver().openInputStream(uri);
                   OutputStream out = new FileOutputStream(temporary)) {
-                if (in == null) throw new IOException("无法读取字体");
+                if (in == null) throw new IOException("Não foi possível ler a fonte");
                 byte[] buffer = new byte[8192];
                 int count;
                 long total = 0;
                 while ((count = in.read(buffer)) != -1) {
                   total += count;
-                  if (total > 32L * 1024 * 1024) throw new IOException("字体超过 32 MiB");
+                  if (total > 32L * 1024 * 1024) throw new IOException("Fonte excede 32 MiB");
                   out.write(buffer, 0, count);
                 }
               }
               byte[] magic = new byte[4];
               try (InputStream in = new FileInputStream(temporary)) {
-                if (in.read(magic) != 4) throw new IOException("字体文件不完整");
+                if (in.read(magic) != 4) throw new IOException("Arquivo de fonte incompleto");
               }
               String signature = new String(magic, java.nio.charset.StandardCharsets.ISO_8859_1);
               if (!(magic[0] == 0 && magic[1] == 1 && magic[2] == 0 && magic[3] == 0)
                   && !signature.equals("OTTO")
-                  && !signature.equals("ttcf")) throw new IOException("请选择有效的 TTF / OTF / TTC 字体");
+                  && !signature.equals("ttcf")) throw new IOException("Selecione uma fonte TTF / OTF / TTC válida");
               Typeface.createFromFile(temporary);
             } else {
               Bitmap image = decodeContactOrImage(uri.toString(), 1280);
-              if (image == null) throw new IOException("无法解码所选图片");
+              if (image == null) throw new IOException("Não foi possível decodificar a imagem selecionada");
               try (OutputStream out = new FileOutputStream(temporary)) {
                 if (!image.compress(Bitmap.CompressFormat.JPEG, 92, out))
-                  throw new IOException("图片保存失败");
+                  throw new IOException("Falha ao salvar imagem");
               } finally {
                 image.recycle();
               }
             }
             File target = new File(getFilesDir(), font ? "theme-font.bin" : "call-background.jpg");
-            if (!temporary.renameTo(target)) throw new IOException("无法替换应用内文件，原有设置已保留");
+            if (!temporary.renameTo(target)) throw new IOException("Não foi possível substituir arquivos do app; configurações originais foram mantidas");
             handler.post(
                 () -> {
                   if (isDestroyed()) return;
@@ -6264,7 +6277,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             if (temporary.isFile()) temporary.delete();
             handler.post(
                 () -> {
-                  if (!isDestroyed()) notice("导入失败", errorText(e));
+                  if (!isDestroyed()) notice("Falha ao importar", errorText(e));
                 });
           }
         });
@@ -6293,18 +6306,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       String name = row.title.toLowerCase(Locale.ROOT);
       String type =
           roots
-              ? "存储卡"
-              : row.detail.equals("文件夹")
-                  ? "文件管理"
+              ? "Cartão de memória"
+              : row.detail.equals("Pasta")
+                  ? "Arquivos"
                   : name.matches(".*\\.(sis|sisx|jar|jad)$")
                       ? "SIS / Java"
                       : name.matches(".*\\.(jpg|jpeg|png|webp|gif|bmp|heic)$")
-                          ? "相册"
+                          ? "Galeria"
                           : name.matches(".*\\.(mp3|aac|m4a|ogg|wav|flac|amr|mid|midi)$")
-                              ? "播放器"
+                              ? "Player"
                               : name.matches(".*\\.(mp4|3gp|mkv|avi|webm|mov)$")
-                                  ? "视频"
-                                  : name.endsWith(".swf") ? "Flash播..." : "备忘录";
+                                  ? "Vídeo"
+                                  : name.endsWith(".swf") ? "Player Flash..." : "Notas";
       Bitmap icon = iconBitmap(type);
       if (icon != null) icons.put(row.key, icon);
     }
@@ -6314,13 +6327,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void storageGrants() {
     List<DeviceServices.Row> roots = device.documentRoots();
     list(
-        "管理存储授权",
+        "Gerenciar autorizações de armazenamento",
         roots,
         row ->
             sheetContent(
-                "取消目录授权",
-                row.title + "\n" + row.detail + "\n文件会保留；此应用将停止访问该目录。",
-                new String[] {"取消此目录授权", "保留"},
+                "Revogar autorização de diretório",
+                row.title + "\n" + row.detail + "\nOs arquivos serão mantidos; este aplicativo deixará de acessar o diretório.",
+                new String[] {"Revogar autorização deste diretório", "Manter"},
                 new Runnable[] {
                   () -> {
                     if (device.revokeDirectoryGrant(row.key)) {
@@ -6332,7 +6345,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 }),
         this::storageGrants,
         fileRowIcons(roots, true));
-    foot("取消授权", this::accept, "返回", this::back);
+    foot("Revogar autorização", this::accept, "Voltar", this::back);
   }
 
   private Bitmap contactPlaceholder(String name) {
@@ -6391,7 +6404,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     try (InputStream in = device.open(source)) {
       BitmapFactory.decodeStream(in, null, options);
     }
-    if (options.outWidth <= 0 || options.outHeight <= 0) throw new IOException("无法识别图片");
+    if (options.outWidth <= 0 || options.outHeight <= 0) throw new IOException("Não foi possível reconhecer a imagem");
     options.inSampleSize = 1;
     while (Math.max(options.outWidth, options.outHeight) / options.inSampleSize > size)
       options.inSampleSize *= 2;
@@ -6409,7 +6422,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               date.get(Calendar.DAY_OF_MONTH))
           .fullText();
     } catch (IllegalArgumentException e) {
-      return "此日期超出农历支持范围";
+      return "Esta data está fora do intervalo suportado pelo calendário lunar";
     }
   }
 
@@ -6426,7 +6439,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void themes() {
-    base("主题模式", this::themes);
+    base("Modo de tema", this::themes);
     ScrollView scroll = new ScrollView(this);
     LinearLayout rows = vertical();
     scroll.addView(rows);
@@ -6435,7 +6448,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       final int choice = n;
       TextView item = label((n == theme ? "✓  " : "    ") + ShellThemes.name(n), 22, fg);
       item.setPadding(10, 0, 8, 0);
-      Bitmap preview = ThemeIcons.load(this, ThemeIcons.defaultStyleForTheme(n), "信息");
+      Bitmap preview = ThemeIcons.load(this, ThemeIcons.defaultStyleForTheme(n), "Mensagens");
       if (preview != null) {
         BitmapDrawable drawable = new BitmapDrawable(getResources(), preview);
         drawable.setBounds(0, 0, 42, 42);
@@ -6453,28 +6466,28 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             themes();
           });
     }
-    TextView style = label("图标风格  ›", 24, fg);
+    TextView style = label("Estilo de ícones  ›", 24, fg);
     style.setPadding(12, 0, 0, 0);
     rows.addView(style, new LinearLayout.LayoutParams(-1, 60));
     addChoice(style, () -> push(this::iconStyles));
-    TextView background = label("自定义背景  ›", 24, fg);
+    TextView background = label("Fundo personalizado  ›", 24, fg);
     background.setPadding(12, 0, 0, 0);
     rows.addView(background, new LinearLayout.LayoutParams(-1, 60));
     addChoice(background, () -> push(this::backgroundSettings));
-    TextView font = label("字体设置  ›  " + ThemeTypography.name(themeFont), 23, fg);
+    TextView font = label("Configurações de fonte  ›  " + ThemeTypography.name(themeFont), 23, fg);
     font.setPadding(12, 0, 0, 0);
     rows.addView(font, new LinearLayout.LayoutParams(-1, 60));
     addChoice(font, () -> push(this::fontSettings));
-    TextView corners = label("屏幕圆角  ›  " + lcdCornerRadius, 23, fg);
+    TextView corners = label("Cantos arredondados da tela  ›  " + lcdCornerRadius, 23, fg);
     corners.setPadding(12, 0, 0, 0);
     rows.addView(corners, new LinearLayout.LayoutParams(-1, 60));
     addChoice(corners, () -> push(this::lcdCornerSettings));
-    TextView material = label("LCD 质感与风格  ›", 23, fg);
+    TextView material = label("Textura e estilo LCD  ›", 23, fg);
     material.setPadding(12, 0, 0, 0);
     rows.addView(material, new LinearLayout.LayoutParams(-1, 60));
     addChoice(material, () -> push(this::lcdScreenFilterSettings));
     select(theme);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void setLcdCornerRadius(int radius) {
@@ -6485,24 +6498,24 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void lcdCornerSettings() {
-    base("屏幕圆角", this::lcdCornerSettings);
+    base("Cantos arredondados", this::lcdCornerSettings);
     LinearLayout form = vertical();
     form.setPadding(12, 12, 12, 12);
-    TextView value = label("圆角半径  " + lcdCornerRadius, 25, fg);
+    TextView value = label("Raio dos cantos  " + lcdCornerRadius, 25, fg);
     form.addView(value, new LinearLayout.LayoutParams(-1, 44));
     SeekBar slider = new SeekBar(this);
-    slider.setContentDescription("屏幕圆角半径");
+    slider.setContentDescription("Raio dos cantos da tela");
     slider.setMax(LcdAppearancePolicy.MAX_RADIUS);
     slider.setProgress(lcdCornerRadius);
     form.addView(slider, new LinearLayout.LayoutParams(-1, 48));
-    TextView guide = label("0 为直角；拖动或左右键调节。实时应用到整块 LCD，自动保存，旋转后保留。", 20, fg);
+    TextView guide = label("0 para cantos retos; arraste ou use as teclas esquerda/direita para ajustar. Aplicado em tempo real em todo o LCD, salvo automaticamente, mantido após rotação.", 20, fg);
     form.addView(guide, new LinearLayout.LayoutParams(-1, -2));
     body.addView(form, new FrameLayout.LayoutParams(-1, -1));
     slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
       public void onProgressChanged(SeekBar bar, int progress, boolean user) {
         if (!user) return;
         setLcdCornerRadius(progress);
-        value.setText("圆角半径  " + lcdCornerRadius);
+        value.setText("Raio dos cantos  " + lcdCornerRadius);
       }
       public void onStartTrackingTouch(SeekBar bar) {}
       public void onStopTrackingTouch(SeekBar bar) {}
@@ -6511,33 +6524,33 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if ("LEFT".equals(direction) || "RIGHT".equals(direction)) {
         setLcdCornerRadius(lcdCornerRadius + ("LEFT".equals(direction) ? -1 : 1));
         slider.setProgress(lcdCornerRadius);
-        value.setText("圆角半径  " + lcdCornerRadius);
+        value.setText("Raio dos cantos  " + lcdCornerRadius);
       }
     };
-    foot("默认", () -> {
+    foot("Padrão", () -> {
       setLcdCornerRadius(LcdAppearancePolicy.DEFAULT_RADIUS);
       slider.setProgress(lcdCornerRadius);
-      value.setText("圆角半径  " + lcdCornerRadius);
-    }, "返回", this::back);
+      value.setText("Raio dos cantos  " + lcdCornerRadius);
+    }, "Voltar", this::back);
   }
 
   private void iconStyles() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("跟随主题", "主题同时切换配色和图标", "auto"));
+    rows.add(new DeviceServices.Row("Seguir tema", "O tema altera esquema de cores e ícones", "auto"));
     String[] keys = ThemeIcons.styleKeys();
     String[] names = ThemeIcons.displayNames();
     for (int i = 0; i < keys.length; i++)
       rows.add(
           new DeviceServices.Row(
-              names[i], keys[i].equals(iconStyle) ? "当前图标风格" : "独立图标风格", keys[i]));
+              names[i], keys[i].equals(iconStyle) ? "Estilo de ícones atual" : "Estilo de ícones independente", keys[i]));
     HashMap<String, Bitmap> previews = new HashMap<>();
     for (DeviceServices.Row row : rows) {
       String key = "auto".equals(row.key) ? ThemeIcons.defaultStyleForTheme(theme) : row.key;
-      Bitmap icon = ThemeIcons.load(this, key, "信息");
+      Bitmap icon = ThemeIcons.load(this, key, "Mensagens");
       if (icon != null) previews.put(row.key, icon);
     }
     list(
-        "图标风格",
+        "Estilo de ícones",
         rows,
         row -> {
           iconStyle = row.key;
@@ -6549,26 +6562,26 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         this::iconStyles,
         previews);
     for (int i = 0; i < rows.size(); i++) if (rows.get(i).key.equals(iconStyle)) select(i);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void handsetSettings() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     if (handset.isFrameless()) rows.add(new DeviceServices.Row(
-        "编辑屏幕与虚拟键", "拖动、四角缩放、透明度、显示隐藏", "edit-frameless"));
+        "Editar tela e teclas virtuais", "Arrastar, redimensionar pelos cantos, transparência, exibir/ocultar", "edit-frameless"));
     for (HandsetModel model : HandsetModel.all())
       rows.add(
           new DeviceServices.Row(
-              model.label, model == handset ? "当前机身" : model.powerHint(), model.id));
+              model.label, model == handset ? "Modelo de celular atual" : model.powerHint(), model.id));
     list(
-        "机身外观",
+        "Aparência do aparelho",
         rows,
         row -> {
           if ("edit-frameless".equals(row.key)) { shell.framelessView.setEditing(true); return; }
           HandsetModel next = HandsetModel.fromId(row.key);
           if (handset == next) { handsetSettings(); return; }
           if (runtimePackageBusy) {
-            notice("软件包正在处理", "请等待安装或卸载结束后切换机身。");
+            notice("Processando pacote de software", "Aguarde a instalação ou desinstalação terminar antes de trocar de aparelho.");
             return;
           }
           boolean familyChanged = handset.isQd() != next.isQd();
@@ -6595,7 +6608,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             applyColors();
           }
           applyHandsetOrientation();
-          shell.setContentDescription(handset.label + " 机身，" + handset.powerHint());
+          shell.setContentDescription(handset.label + " Carcaça, " + handset.powerHint());
           shell.requestLayout();
           shell.invalidate();
           if (familyChanged) { home(); requestInstalledAppsRefresh(); }
@@ -6603,15 +6616,15 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         },
         this::handsetSettings);
     for (int i = 0; i < rows.size(); i++) if (rows.get(i).key.equals(handset.id)) select(i);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void vibrationSettings() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("开启按键震动", keyVibration ? "当前设置 · 跟随系统触感反馈设置" : "选择开启", "on"));
-    rows.add(new DeviceServices.Row("关闭按键震动", keyVibration ? "选择关闭" : "当前设置", "off"));
+    rows.add(new DeviceServices.Row("Ativar vibração das teclas", keyVibration ? "Configurações atuais · Seguir feedback tátil do sistema" : "Selecionar Ligado", "on"));
+    rows.add(new DeviceServices.Row("Desativar vibração das teclas", keyVibration ? "Selecionar Desligado" : "Configurações atuais", "off"));
     list(
-        "按键震动",
+        "Vibração das teclas",
         rows,
         row -> {
           keyVibration = "on".equals(row.key);
@@ -6622,7 +6635,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         },
         this::vibrationSettings);
     select(keyVibration ? 0 : 1);
-    foot("应用", this::accept, "返回", this::back);
+    foot("Aplicativo", this::accept, "Voltar", this::back);
   }
 
   private void showHandsetGuide() {
@@ -6648,35 +6661,35 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void soundSettings() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
     rows.add(
-        new DeviceServices.Row("按键震动", keyVibration ? "已开启 · 选择设置" : "已关闭 · 选择设置", "vibration"));
+        new DeviceServices.Row("Vibração das teclas", keyVibration ? "Ativado · Selecione para configurar" : "Desativado · Selecione para configurar", "vibration"));
     rows.add(
         new DeviceServices.Row(
-            "经典音效总开关", soundEffects.isEnabled() ? "已开启 · 选择关闭" : "已关闭 · 选择开启", "toggle"));
+            "Interruptor geral de efeitos sonoros clássicos", soundEffects.isEnabled() ? "Ativado · Selecione para desativar" : "Desativado · Selecione para ativar", "toggle"));
     rows.add(
         new DeviceServices.Row(
-            "按键音", soundEffects.isKeyEnabled() ? "已开启 · 机身与拨号按键" : "已关闭 · 选择开启", "keys"));
+            "Som das teclas", soundEffects.isKeyEnabled() ? "Ativado · Teclas do corpo e discagem" : "Desativado · Selecione para ativar", "keys"));
     rows.add(
         new DeviceServices.Row(
-            "操作音",
-            soundEffects.isOperationEnabled() ? "已开启 · 菜单、确认与返回" : "已关闭 · 选择开启",
+            "Som de operação",
+            soundEffects.isOperationEnabled() ? "Ativado · Menu, confirmação e voltar" : "Desativado · Selecione para ativar",
             "operations"));
     rows.add(
         new DeviceServices.Row(
-            "选择按键音", soundEffects.getScheme(soundEffects.getKeySchemeId()).title, "key-scheme"));
+            "Selecionar som das teclas", soundEffects.getScheme(soundEffects.getKeySchemeId()).title, "key-scheme"));
     rows.add(
         new DeviceServices.Row(
-            "选择操作音",
+            "Selecionar som de operação",
             soundEffects.getScheme(soundEffects.getOperationSchemeId()).title,
             "operation-scheme"));
-    rows.add(new DeviceServices.Row("导入本地短音", "最多 2 秒的 PCM WAV；来源由导入者提供", "import"));
-    rows.add(new DeviceServices.Row("音源与覆盖说明", "区分 5320 原音、复用场景音与自行合成", "sources"));
-    rows.add(new DeviceServices.Row("试听按键音", "独立测试机身按键声音", "key-preview"));
-    rows.add(new DeviceServices.Row("试听确认音", "独立测试菜单操作声音", "confirm"));
-    rows.add(new DeviceServices.Row("试听经典旋律", "自行合成的 Nokia Tune 旋律", "tune"));
-    rows.add(new DeviceServices.Row("应用声音", muted ? "已静音 · 选择开启" : "已开启 · 选择静音", "mute"));
-    rows.add(new DeviceServices.Row("声音诊断", "查看媒体音量、静音和开关状态", "diagnostics"));
+    rows.add(new DeviceServices.Row("Importar som curto local", "PCM WAV de no máximo 2 segundos; fonte fornecida pelo importador", "import"));
+    rows.add(new DeviceServices.Row("Fonte de áudio e notas de sobreposição", "Distingue som original do 5320, som reutilizado de cena e som sintetizado", "sources"));
+    rows.add(new DeviceServices.Row("Ouvir som das teclas", "Testar som dos botões do dispositivo separadamente", "key-preview"));
+    rows.add(new DeviceServices.Row("Ouvir som de confirmação", "Testar som de navegação do menu separadamente", "confirm"));
+    rows.add(new DeviceServices.Row("Ouvir melodia clássica", "Melodia sintetizada do Nokia Tune", "tune"));
+    rows.add(new DeviceServices.Row("Som do aplicativo", muted ? "Silenciado · Selecione para ativar" : "Ativado · Selecione para silenciar", "mute"));
+    rows.add(new DeviceServices.Row("Diagnóstico de som", "Ver volume de mídia, mudo e estado de ligar/desligar", "diagnostics"));
     list(
-        "声音设置",
+        "Configurações de som",
         rows,
         row -> {
           switch (row.key) {
@@ -6693,7 +6706,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               chooseSoundFile();
               return;
             case "sources":
-              notice("音源与覆盖说明", NokiaSoundCatalog.COVERAGE_NOTICE);
+              notice("Fonte de áudio e notas de sobreposição", NokiaSoundCatalog.COVERAGE_NOTICE);
               return;
             case "toggle":
               soundEffects.setEnabled(!soundEffects.isEnabled());
@@ -6716,12 +6729,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               return;
             case "diagnostics":
               notice(
-                  "声音诊断",
-                  "按键音："
+                  "Diagnóstico de som",
+                  "Som das teclas:"
                       + audioBlockMessage(soundEffects.getKeyBlockReason())
-                      + "\n\n操作音："
+                      + "\n\nSons de operação:"
                       + audioBlockMessage(soundEffects.getOperationBlockReason())
-                      + "\n\n按键与操作音跟随媒体音量，可用手机音量键调整；旋律试听跟随铃声音量。系统输入法按键声由输入法自己管理。");
+                      + "\n\nSons de teclas e operações seguem o volume de mídia, ajustáveis pelas teclas de volume; pré-escuta de melodias segue o tom de toque. Sons de teclas do método de entrada do sistema são gerenciados por ele mesmo.");
               return;
             default:
               NokiaSoundEffects.Effect effect =
@@ -6732,9 +6745,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                           : NokiaSoundEffects.Effect.CONFIRM;
               NokiaSoundEffects.PlaybackBlockReason reason = soundEffects.getBlockReason(effect);
               if (reason != NokiaSoundEffects.PlaybackBlockReason.NONE)
-                notice("声音未播放", audioBlockMessage(reason));
+                notice("Som não reproduzido", audioBlockMessage(reason));
               else if (!soundEffects.play(effect))
-                notice("声音未播放", "音频设备暂不可用，请稍后重试。可在声音诊断中检查音量和开关。");
+                notice("Som não reproduzido", "Dispositivo de áudio indisponível no momento. Tente novamente mais tarde. Verifique o volume e os interruptores no diagnóstico de som.");
           }
         },
         this::soundSettings);
@@ -6750,7 +6763,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               scheme.description,
               scheme.id));
     list(
-        keys ? "按键音方案" : "操作音方案",
+        keys ? "Esquema de som das teclas" : "Esquema de som de operação",
         rows,
         row -> {
           NokiaSoundCatalog.Scheme scheme = soundEffects.getScheme(row.key);
@@ -6758,11 +6771,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               scheme.description
                   + "\n\n"
                   + scheme.mappingSummary()
-                  + "\n\n来源："
+                  + "\n\nOrigem:"
                   + scheme.source
-                  + "\n\n权利说明："
+                  + "\n\nAviso de direitos:"
                   + scheme.rights;
-          ArrayList<String> labels = new ArrayList<>(Arrays.asList("使用此方案", "试听", "返回"));
+          ArrayList<String> labels = new ArrayList<>(Arrays.asList("Usar este esquema", "Ouvir", "Voltar"));
           ArrayList<Runnable> callbacks = new ArrayList<>();
           callbacks.add(
               () -> {
@@ -6778,7 +6791,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           callbacks.add(() -> previewSoundScheme(scheme.id, keys));
           callbacks.add(() -> {});
           if (scheme.imported) {
-            labels.add("移除导入副本");
+            labels.add("Remover cópia importada");
             callbacks.add(
                 () -> {
                   if (soundEffects.removeImportedScheme(scheme.id)) soundSchemes(keys);
@@ -6799,8 +6812,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         keys ? NokiaSoundEffects.Effect.KEY : NokiaSoundEffects.Effect.CONFIRM;
     NokiaSoundEffects.PlaybackBlockReason reason = soundEffects.getBlockReason(effect);
     if (reason != NokiaSoundEffects.PlaybackBlockReason.NONE)
-      notice("试听未播放", audioBlockMessage(reason));
-    else if (!soundEffects.previewScheme(id, effect)) notice("试听未播放", "此声音暂时无法加载，请选择其它方案。");
+      notice("Demonstração não reproduzida", audioBlockMessage(reason));
+    else if (!soundEffects.previewScheme(id, effect)) notice("Demonstração não reproduzida", "Este som não pode ser carregado no momento, escolha outra opção.");
   }
 
   private void chooseSoundFile() {
@@ -6812,29 +6825,29 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     try {
       startActivityForResult(intent, SOUND_FILE);
     } catch (ActivityNotFoundException error) {
-      notice("导入短音", "系统文件选择器不可用。");
+      notice("Importar som curto", "Seletor de arquivos do sistema indisponível.");
     }
   }
 
   private void importSoundFile(Uri uri) {
-    base("导入短音", this::soundSettings);
-    textPage("正在导入 WAV 短音…\n\n支持 2 秒以内的 PCM16 WAV，导入后可分别设为按键音或操作音。不会鉴定或修改原始来源。");
+    base("Importar som curto", this::soundSettings);
+    textPage("Importando áudio curto WAV…\n\nSuporta PCM16 WAV de até 2 segundos. Após a importação, pode ser definido como som de tecla ou de operação. A fonte original não será verificada ou modificada.");
     int epoch = pageEpoch;
     worker.execute(
         () -> {
           try (InputStream input = getContentResolver().openInputStream(uri)) {
-            if (input == null) throw new IOException("无法读取所选文件");
+            if (input == null) throw new IOException("Não foi possível ler o arquivo selecionado");
             String label = uri.getLastPathSegment();
             String id =
                 soundEffects.importLocalWave(
                     input,
-                    label == null ? "本地短音" : new File(label).getName(),
-                    "用户自行选择的本地音频；来源与使用权由导入者确认，未经原版真实性鉴定。");
+                    label == null ? "Sons curtos locais" : new File(label).getName(),
+                    "Áudio local selecionado pelo usuário; origem e direitos de uso são de responsabilidade de quem importou, sem verificação de autenticidade original.");
             handler.post(
                 () -> {
                   if (epoch == pageEpoch) {
                     soundSettings();
-                    notice("导入完成", "短音已保存。请在“选择按键音”或“选择操作音”中选择并试听。\n未自动切换当前方案。");
+                    notice("Importação concluída", "Som curto salvo. Selecione e teste em \"Selecionar tom de tecla\" ou \"Selecionar tom de operação\".\nO esquema atual não foi alterado automaticamente.");
                   }
                 });
           } catch (Exception error) {
@@ -6842,7 +6855,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 () -> {
                   if (epoch == pageEpoch) {
                     soundSettings();
-                    notice("导入失败", errorText(error));
+                    notice("Falha ao importar", errorText(error));
                   }
                 });
           }
@@ -6852,27 +6865,27 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private String audioBlockMessage(NokiaSoundEffects.PlaybackBlockReason reason) {
     switch (reason) {
       case NONE:
-        return "可播放，跟随手机媒体音量。";
+        return "Reproduzível, segue o volume de mídia do celular.";
       case MASTER_DISABLED:
-        return "经典音效总开关已关闭。";
+        return "O interruptor geral de efeitos sonoros clássicos está desligado.";
       case CATEGORY_DISABLED:
-        return "该类别的音效开关已关闭。";
+        return "O som desta categoria está desligado.";
       case APP_MUTED:
-        return "应用处于无声情景，请开启应用声音。";
+        return "O aplicativo está no modo silencioso, ative o som do aplicativo.";
       case MEDIA_VOLUME_ZERO:
-        return "手机媒体音量为 0，请使用音量键调高媒体音量。";
+        return "O volume de mídia do celular está em 0, use as teclas de volume para aumentá-lo.";
       case RING_VOLUME_ZERO:
-        return "手机铃声音量为 0，请在系统声音设置中调高铃声音量后试听旋律。";
+        return "O volume do toque do celular está em 0. Aumente o volume do toque nas configurações de som do sistema antes de ouvir a melodia.";
       case DEVICE_SILENT:
-        return "手机处于静音或振动模式，请切换系统响铃模式。";
+        return "O celular está no modo silencioso ou vibratório, mude o modo de toque do sistema.";
       case DO_NOT_DISTURB:
-        return "手机勿扰模式正在阻止提示音。";
+        return "O modo Não Perturbe do celular está bloqueando os sons de notificação.";
       case ACTIVITY_PAUSED:
-        return "应用当前不在前台。";
+        return "O aplicativo não está em primeiro plano no momento.";
       case RELEASED:
       case AUDIO_UNAVAILABLE:
       default:
-        return "音频设备暂不可用。";
+        return "Dispositivo de áudio temporariamente indisponível.";
     }
   }
 
@@ -6892,25 +6905,25 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void profiles() {
-    base("情景模式", this::profiles);
+    base("Perfis", this::profiles);
     List<DeviceServices.Row> rows =
         Arrays.asList(
-            new DeviceServices.Row("标准", "恢复应用内声音", "normal"),
-            new DeviceServices.Row("无声", "关闭开机与媒体声音", "silent"));
+            new DeviceServices.Row("Padrão", "Restaurar som interno do aplicativo", "normal"),
+            new DeviceServices.Row("Sem som", "Desativar sons de inicialização e mídia", "silent"));
     list(
-        "情景模式",
+        "Perfis",
         rows,
         row -> {
           setMuted(row.key.equals("silent"));
-          notice("情景模式", muted ? "应用内声音已关闭。系统电话与通知音量由 Android 管理。" : "应用内声音已开启。");
+          notice("Perfis", muted ? "Sons do aplicativo desativados. O volume de chamadas do sistema e notificações é gerenciado pelo Android." : "Sons do aplicativo ativados.");
         },
         this::profiles);
   }
 
   private void displayPage() {
-    base("显示", this::displayPage);
+    base("Exibição", this::displayPage);
     LinearLayout form = form();
-    TextView text = label("屏幕亮度", 26, fg);
+    TextView text = label("Brilho da tela", 26, fg);
     form.addView(text, new LinearLayout.LayoutParams(-1, 55));
     SeekBar brightness = new SeekBar(this);
     brightness.setMax(100);
@@ -6929,7 +6942,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
           public void onStopTrackingTouch(SeekBar b) {}
         });
-    foot("主题", () -> push(this::themes), "返回", this::back);
+    foot("Temas", () -> push(this::themes), "Voltar", this::back);
   }
 
   private void address() {
@@ -6953,7 +6966,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         return;
       }
     }
-    base("浏览器", () -> webPage(url));
+    base("Navegador", () -> webPage(url));
     setBrowserImeEnabled(false);
     final BrowserPanel[] owner = new BrowserPanel[1];
     BrowserPanel panel =
@@ -6977,7 +6990,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               @Override
               public void onTitleChanged(String value) {
                 if (!isCurrentPanel() || title == null) return;
-                String display = value == null || value.trim().isEmpty() ? "浏览器" : value.trim();
+                String display = value == null || value.trim().isEmpty() ? "Navegador" : value.trim();
                 title.setText(display);
                 TaskSession session = taskSessions.get(browserTaskId);
                 if (session != null) session.updateTitle(display);
@@ -7018,8 +7031,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     registerTask(
         browserTaskId,
         TaskSession.Kind.BROWSER,
-        "浏览器",
-        iconBitmap("浏览器"));
+        "Navegador",
+        iconBitmap("Navegador"));
     retainedBrowserFullscreen.put(browserTaskId, false);
     updateBackdropPlayback();
     if (url != null && !url.isEmpty()) browser.open(url);
@@ -7027,13 +7040,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         () -> {
           if (browser != null) browser.showMenu();
         };
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
   }
 
   private void flashPage() {
     if (flashPlayer != null && flashPlayer.isRunning()) return;
     if (resumeRetainedShellResource("flash")) return;
-    base("Flash 播放器", this::flashPage);
+    base("Player Flash", this::flashPage);
     setBrowserImeEnabled(false);
     final String flashTaskId = "flash";
     final FlashPanel[] owner = new FlashPanel[1];
@@ -7069,7 +7082,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       @Override
       public void onTitleChanged(String value) {
         if (!isCurrentPanel()) return;
-        String display = value == null || value.trim().isEmpty() ? "Flash 播放器" : value.trim();
+        String display = value == null || value.trim().isEmpty() ? "Player Flash" : value.trim();
         if (title != null) title.setText(display);
         TaskSession session = taskSessions.get(flashTaskId);
         if (session != null) session.updateTitle(display);
@@ -7088,13 +7101,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     owner[0] = panel;
     flashPlayer = panel;
     body.addView(panel, new FrameLayout.LayoutParams(-1, -1));
-    registerTask(flashTaskId, TaskSession.Kind.SHELL, "Flash 播放器", iconBitmap("Flash 播放器"));
+    registerTask(flashTaskId, TaskSession.Kind.SHELL, "Player Flash", iconBitmap("Player Flash"));
     if (resumed) panel.onResume();
     else panel.onPause();
     optionAction = () -> {
       if (flashPlayer == panel) panel.showMenu();
     };
-    foot("选项", optionAction, "返回", this::back);
+    foot("Opções", optionAction, "Voltar", this::back);
     updateBackdropPlayback();
   }
 
@@ -7114,10 +7127,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     dismissOverlay();
     final int epoch = pageEpoch;
     ArrayList<MediaImportPicker.Root> roots = new ArrayList<>();
-    roots.add(new MediaImportPicker.Root("手机文件 · 应用目录",
+    roots.add(new MediaImportPicker.Root("Arquivos do celular · Diretório do aplicativo",
         device.defaultFilesDirectory().getAbsolutePath(), false));
     try {
-      roots.add(new MediaImportPicker.Root("F: 手机存储",
+      roots.add(new MediaImportPicker.Root("F: Memória do telefone",
           PhoneStorage.primaryRoot().getAbsolutePath(), true));
     } catch (IOException | SecurityException ignored) {
     }
@@ -7125,7 +7138,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       roots.add(new MediaImportPicker.Root(drive.letter + ": " + drive.label,
           drive.root.getAbsolutePath(), false));
     for (DeviceServices.Row row : device.documentRoots())
-      roots.add(new MediaImportPicker.Root(row.title + " · 已授权目录", row.key, false));
+      roots.add(new MediaImportPicker.Root(row.title + " · Diretório autorizado", row.key, false));
     LcdFilePicker picker = new LcdFilePicker(this, device, worker, handler,
         new MediaImportPicker.Host() {
           @Override
@@ -7221,7 +7234,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (!powered || booting || overlay != null) return;
     ArrayList<TaskSession> tasks = liveTaskSessions();
     if (tasks.isEmpty()) {
-      notice("后台任务", "当前没有可切换的应用或游戏。");
+      notice("Tarefas em segundo plano", "Não há aplicativos ou jogos para alternar no momento.");
       return;
     }
     dismissOverlay();
@@ -7251,7 +7264,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     panelParams.bottomMargin = footerHeight;
     overlay.addView(panel, panelParams);
 
-    TextView heading = label("后台任务", 17, fg);
+    TextView heading = label("Tarefas em segundo plano", 17, fg);
     heading.setTypeface(ThemeTypography.load(MainActivity.this, themeFont), Typeface.BOLD);
     panel.addView(heading, new LinearLayout.LayoutParams(-1, 21));
     HorizontalScrollView strip = new HorizontalScrollView(this);
@@ -7273,14 +7286,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       tile.setFocusableInTouchMode(true);
       tile.setTag("task-switcher-item");
       tile.setContentDescription(
-          session.title() + (session.state() == TaskSession.State.FOREGROUND ? "，前台" : "，后台"));
+          session.title() + (session.state() == TaskSession.State.FOREGROUND ? ", primeiro plano" : ", segundo plano"));
       LinearLayout.LayoutParams tileParams = new LinearLayout.LayoutParams(66, -1);
       tileParams.rightMargin = 3;
       row.addView(tile, tileParams);
       Bitmap icon = retainedTaskIcons.get(session.id);
       if (icon == null)
         icon =
-            taskIcon(session.id, session.kind == TaskSession.Kind.BROWSER ? "浏览器" : "SIS / Java");
+            taskIcon(session.id, session.kind == TaskSession.Kind.BROWSER ? "Navegador" : "SIS / Java");
       Icon glyph = new Icon(session.title(), false, icon);
       tile.addView(glyph, new LinearLayout.LayoutParams(48, 42));
       TextView caption = label(shorten(session.title(), 8), 13, fg);
@@ -7305,7 +7318,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             activateSelectedTask();
           });
     }
-    TextView hint = label("◀ / ▶ 选择 · 确认切换 · C 清除结束", 12, fg);
+    TextView hint = label("◀ / ▶ Seleção · OK Alterna · C Limpa/Sair", 12, fg);
     hint.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
     panel.addView(hint, new LinearLayout.LayoutParams(-1, 18));
     if (row.getChildCount() > 0) {
@@ -7338,7 +7351,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     TaskSession session = taskSessions.get(id);
     if (session == null || !session.isLive()) {
       dismissTaskSwitcher();
-      notice("任务已结束", "该程序已退出，任务条已刷新。");
+      notice("Tarefa concluída", "O programa foi encerrado e a barra de tarefas foi atualizada.");
       return;
     }
     if (id.equals(activeTaskId)) {
@@ -7352,7 +7365,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       ShellTaskSnapshot snapshot = retainedShellTasks.remove(id);
       if (snapshot == null || snapshot.destroyed) {
         finishTask(id);
-        notice("任务已结束", "该页面已释放。");
+        notice("Tarefa concluída", "Esta página foi liberada.");
         return;
       }
       releaseContent();
@@ -7369,10 +7382,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (session.kind == TaskSession.Kind.BROWSER) {
       if (!(retained instanceof BrowserPanel) || !((BrowserPanel) retained).isRunning()) {
         finishTask(id);
-        notice("浏览器会话已结束", "无法恢复已释放的网页视图。");
+        notice("Sessão do navegador encerrada", "Não foi possível restaurar a visualização da página web liberada.");
         return;
       }
-      base("浏览器", () -> switchToTask(id));
+      base("Navegador", () -> switchToTask(id));
       retainedTaskViews.remove(id);
       browser = (BrowserPanel) retained;
       activeTaskId = id;
@@ -7384,7 +7397,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           () -> {
             if (browser != null) browser.showMenu();
           };
-      foot("选项", optionAction, "返回", this::back);
+      foot("Opções", optionAction, "Voltar", this::back);
       boolean fullscreen = Boolean.TRUE.equals(retainedBrowserFullscreen.get(id));
       Integer rotation = retainedBrowserRotation.get(id);
       if (rotation != null) setBrowserLcdOrientation(rotation == 90);
@@ -7398,7 +7411,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (session.kind == TaskSession.Kind.SYMBIAN) {
       if (!(retained instanceof SisPresentationView) || !nativeRunning) {
         finishTask(id);
-        notice("游戏会话不可恢复", "原生运行时视图已结束；不会通过重启伪装成后台会话。");
+        notice("A sessão do jogo não pode ser restaurada", "Visualização do runtime nativo finalizada; não se disfarçará de sessão em segundo plano via reinício.");
         return;
       }
       runtimeBase(session.title(), () -> switchToTask(id));
@@ -7416,7 +7429,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (session.kind == TaskSession.Kind.JAVA) {
       if (!(retained instanceof FrameLayout) || !javaRunning) {
         finishTask(id);
-        notice("Java 会话不可恢复", "MIDlet 宿主视图已结束；不会通过重启伪装成后台会话。");
+        notice("Sessão Java irrecuperável", "A exibição do host MIDlet foi encerrada; não será disfarçada como sessão em segundo plano ao reiniciar.");
         return;
       }
       runtimeBase(session.title(), () -> switchToTask(id));
@@ -7637,11 +7650,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     EditText e = field(form, name, initial, false, 80);
     innerKeyboard(form, e, false);
     foot(
-        "保存",
+        "Salvar",
         () -> {
           if (save.apply(e.getText().toString())) back();
         },
-        "取消",
+        "Cancelar",
         this::back);
   }
 
@@ -7691,10 +7704,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         submitting[0] = false;
       }
     };
-    addKeyboardButton(controls, "确定", submit);
+    addKeyboardButton(controls, "OK", submit);
     overlaySubmit = submit;
     keyboardComplete = submit;
-    addKeyboardButton(controls, "取消", () -> {
+    addKeyboardButton(controls, "Cancelar", () -> {
       if (overlay == inputWindow) dismissOverlay();
     });
     overlayCancel = () -> {
@@ -7749,8 +7762,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     };
     LinearLayout controls = new LinearLayout(this);
     card.addView(controls, new LinearLayout.LayoutParams(-1, 36));
-    addKeyboardButton(controls, "确定", submit);
-    addKeyboardButton(controls, "取消", () -> { if (overlay == window) dismissOverlay(); });
+    addKeyboardButton(controls, "OK", submit);
+    addKeyboardButton(controls, "Cancelar", () -> { if (overlay == window) dismissOverlay(); });
     overlaySubmit = submit;
     keyboardComplete = submit;
     overlayCancel = () -> { if (!completed[0]) { completed[0] = true; cancel.run(); } };
@@ -7760,59 +7773,59 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void network() {
-    base("连接管理", this::network);
+    base("Gerenc. conexões", this::network);
     ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
     Network network = cm.getActiveNetwork();
     NetworkCapabilities caps = network == null ? null : cm.getNetworkCapabilities(network);
     String type =
         caps == null
-            ? "未连接"
+            ? "Não conectado"
             : caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
                 ? "Wi-Fi"
-                : caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "移动网络" : "其他网络";
+                : caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "Rede móvel" : "Outras redes";
     textPage(
-        "当前网络："
+        "Rede atual:"
             + type
-            + "\n\n互联网："
+            + "\n\nInternet:"
             + (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-                ? "可用"
-                : "尚未验证")
+                ? "Disponível"
+                : "Não verificado")
             + "\n\n"
-            + "Android 10 及以上禁止普通应用直接开关 Wi-Fi。这里显示真实连接状态；网页访问留在机身内。\n\n"
-            + "网络电话需额外的 VoIP 服务，本版本未接入。");
-    foot("刷新", this::network, "返回", this::back);
+            + "O Android 10 e superior proíbe que apps comuns alterem o Wi-Fi diretamente. Aqui é exibido o status real de conexão; o acesso à web permanece interno.\n\n"
+            + "Chamadas de rede requerem serviço VoIP adicional, não integrado nesta versão.");
+    foot("Atualizar", this::network, "Voltar", this::back);
   }
 
   private void bluetooth() {
-    base("蓝牙", this::bluetooth);
-    if (Build.VERSION.SDK_INT >= 31 && !require("蓝牙", Manifest.permission.BLUETOOTH_CONNECT))
+    base("Bluetooth", this::bluetooth);
+    if (Build.VERSION.SDK_INT >= 31 && !require("Bluetooth", Manifest.permission.BLUETOOTH_CONNECT))
       return;
     BluetoothManager manager = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
     BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
     if (adapter == null) {
-      textPage("设备没有蓝牙适配器。");
+      textPage("Dispositivo não possui adaptador Bluetooth.");
       return;
     }
     try {
       ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-      rows.add(new DeviceServices.Row("蓝牙状态", adapter.isEnabled() ? "已开启" : "已关闭", "state"));
+      rows.add(new DeviceServices.Row("Status do Bluetooth", adapter.isEnabled() ? "Ativado" : "Desativado", "state"));
       for (BluetoothDevice d : adapter.getBondedDevices())
         rows.add(
             new DeviceServices.Row(
-                d.getName() == null ? "蓝牙设备" : d.getName(), d.getAddress(), d.getAddress()));
+                d.getName() == null ? "Dispositivo Bluetooth" : d.getName(), d.getAddress(), d.getAddress()));
       list(
-          "蓝牙",
+          "Bluetooth",
           rows,
           row ->
               notice(
                   row.title,
                   row.key.equals("state")
-                      ? "Android 13 及以上不允许普通应用直接开关蓝牙；当前内屏可查看配对设备。本版本未实现蓝牙文件传输。"
-                      : "已配对设备：" + row.detail + "\n连接具体服务需要对应蓝牙协议。"),
+                      ? "O Android 13 e superior não permite que apps comuns alterem o Bluetooth; exiba dispositivos pareados na tela interna. Esta versão não implementa transferência de arquivos por Bluetooth."
+                      : "Dispositivos pareados:" + row.detail + "\nA conexão a serviços específicos requer o protocolo Bluetooth correspondente."),
           this::bluetooth);
-      foot("刷新", this::bluetooth, "返回", this::back);
+      foot("Atualizar", this::bluetooth, "Voltar", this::back);
     } catch (SecurityException e) {
-      notice("蓝牙", "缺少附近设备权限。");
+      notice("Bluetooth", "Permissão de dispositivos próximos ausente.");
     }
   }
 
@@ -7861,7 +7874,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                     return;
                   }
                   guestInputOverlay(
-                      "输入文字",
+                      "Inserir texto",
                       value,
                       text -> {
                         submitNativeInput(sessionId, sessionGeneration, requestId,
@@ -8063,12 +8076,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               return;
             }
             ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-            rows.add(new DeviceServices.Row("贪吃蛇", "内置游戏", "snake"));
+            rows.add(new DeviceServices.Row("Snake", "Jogos integrados", "snake"));
             HashMap<String, Bitmap> appIcons = new HashMap<>();
             loadRuntime.refreshInstalledAppsWhenIdle(!nativeRunning && !javaRunning);
             for (EkaRuntime.App app : loadRuntime.apps()) {
               String key = "sis:" + app.uid;
-              rows.add(new DeviceServices.Row(app.title, "塞班 · SIS", key));
+              rows.add(new DeviceServices.Row(app.title, "Symbian · SIS", key));
               Bitmap icon = launcherIcon(loadRuntime.appIcon(app));
               if (icon != null) appIcons.put(key, icon);
             }
@@ -8080,7 +8093,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             }
             rows.add(
                 new DeviceServices.Row(
-                    "安装 SIS / Java / N-Gage", "SIS / SISX / JAR / JAD / .n-gage / ZIP", "files"));
+                    "Instalar SIS / Java / N-Gage", "SIS / SISX / JAR / JAD / .n-gage / ZIP", "files"));
             handler.post(
                 () -> {
                   if (installedCatalogDestroyed || isDestroyed() || isFinishing()) return;
@@ -8119,13 +8132,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void showRuntimeManager() {
     ArrayList<DeviceServices.Row> initialRows = new ArrayList<>();
-    initialRows.add(new DeviceServices.Row("贪吃蛇", "内置游戏", "snake"));
-    initialRows.add(new DeviceServices.Row("安装 SIS / Java / N-Gage", "从文件管理安装游戏与程序", "files"));
-    folder("游戏", cachedGames == null ? initialRows : cachedGames, cachedGameIcons, this::openGame);
+    initialRows.add(new DeviceServices.Row("Snake", "Jogos integrados", "snake"));
+    initialRows.add(new DeviceServices.Row("Instalar SIS / Java / N-Gage", "Instalar jogos e programas do Arquivos", "files"));
+    folder("Jogos", cachedGames == null ? initialRows : cachedGames, cachedGameIcons, this::openGame);
     currentPage = this::runtimeManager;
     watchInstalledCatalogPage(this::showRuntimeManager);
-    if (!installedCatalog.isCurrent()) title.setText("游戏 · 正在读取");
-    if (installedCatalogError != null) title.setText("游戏 · 读取失败，可选刷新重试");
+    if (!installedCatalog.isCurrent()) title.setText("Jogos · Lendo");
+    if (installedCatalogError != null) title.setText("Jogos · Falha ao ler, recarregue para tentar novamente");
   }
 
   private void openGame(DeviceServices.Row row) {
@@ -8149,34 +8162,34 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private boolean canModifyGamePackages(String action) {
     if (runtimePackageBusy) {
-      notice("软件包正在处理", "请等待当前安装或卸载完成。");
+      notice("Processando pacote de software", "Aguarde a conclusão da instalação ou desinstalação atual.");
       return false;
     }
     if (nativeRunning || javaRunning || nativeClosePending || javaClosePending || hasLiveRuntimeTask()) {
-      notice("请先退出游戏", "SIS / Java 程序仍在前台、后台或正在关闭。请先从任务列表退出运行中的游戏，再" + action + "软件包。");
+      notice("Saia do jogo primeiro", "O programa SIS / Java ainda está em segundo plano, primeiro plano ou fechando. Saia do jogo em execução na lista de tarefas antes de" + action + "Pacotes de software.");
       return false;
     }
     return true;
   }
 
   private void confirmUninstallGame(DeviceServices.Row row) {
-    if (row == null || !InstalledGameFiles.isInstalledGame(row.key) || !canModifyGamePackages("卸载")) return;
+    if (row == null || !InstalledGameFiles.isInstalledGame(row.key) || !canModifyGamePackages("Desinstalar")) return;
     sheetContent(
-        "确认卸载",
-        "卸载“" + row.title + "”？\n将删除该游戏/程序的已安装文件、对应目录及同包组件，并移除图标。"
-            + (row.key.startsWith("java:") ? "Java 存档和配置也会删除。" : "")
-            + "原始 SIS / JAR 安装文件不受影响。",
-        new String[] {"确认卸载", "取消"},
+        "Confirmar desinstalação",
+        "Desinstalar “" + row.title + "”?\nIsso excluirá os arquivos instalados do jogo/programa, diretórios correspondentes e componentes do mesmo pacote, além de remover o ícone."
+            + (row.key.startsWith("java:") ? "Dados salvos e configurações do Java também serão excluídos." : "")
+            + "Arquivos de instalação SIS / JAR originais não serão afetados.",
+        new String[] {"Confirmar desinstalação", "Cancelar"},
         new Runnable[] {() -> performUninstallGame(row), () -> {}});
   }
 
   private void performUninstallGame(DeviceServices.Row row) {
-    if (!canModifyGamePackages("卸载")) return;
+    if (!canModifyGamePackages("Desinstalar")) return;
     runtimePackageBusy = true;
-    base("正在卸载", this::runtimeManager);
-    textPage(row.title + "\n\n正在删除已安装软件包，请稍候…");
+    base("Desinstalando", this::runtimeManager);
+    textPage(row.title + "\n\nExcluindo pacotes instalados, aguarde…");
     int epoch = pageEpoch;
-    foot("等待", () -> {}, "返回", this::back);
+    foot("Aguarde", () -> {}, "Voltar", this::back);
     worker.execute(
         () -> {
           LinkedHashSet<String> removed = new LinkedHashSet<>();
@@ -8185,7 +8198,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           boolean packageRemoved = false;
           try {
             if (nativeRunning || javaRunning || nativeClosePending || javaClosePending)
-              throw new IOException("游戏仍在运行，尚未删除软件包");
+              throw new IOException("O jogo ainda está em execução; o pacote não foi excluído");
             if (row.key.startsWith("java:")) {
               InstalledGameFiles.deleteJavaPackage(new File(getFilesDir(), "j2me"), row.key.substring(5));
               packageRemoved = true;
@@ -8207,10 +8220,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                 if (installedCatalogDestroyed || isDestroyed() || isFinishing()) return;
                 if (removedPackage) forgetUninstalledGameIcons(removed);
                 invalidateInstalledApps();
-                if (epoch == pageEpoch || "游戏".equals(pageName)) {
+                if (epoch == pageEpoch || "Jogos".equals(pageName)) {
                   runtimeManager();
-                  if (uninstallFailure == null) notice("卸载完成", row.title + " 的已安装软件包已删除。");
-                  else notice("卸载失败", errorText(uninstallFailure) + "\n请刷新游戏列表后检查；已删除的文件不会自动恢复。");
+                  if (uninstallFailure == null) notice("Desinstalação concluída", row.title + " pacotes de software instalados foram excluídos.");
+                  else notice("Falha ao desinstalar", errorText(uninstallFailure) + "\nAtualize a lista de jogos e verifique; arquivos excluídos não serão restaurados automaticamente.");
                 }
               });
         });
@@ -8224,7 +8237,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (!installedPath.equals(app.getString("path"))) retained.put(app);
     }
     if (!getPreferences(0).edit().putString("java-apps", retained.toString()).commit())
-      throw new IOException("Java 软件包已删除，但应用列表保存失败");
+      throw new IOException("Pacote Java excluído, mas falha ao salvar a lista de aplicativos");
   }
 
   private void forgetUninstalledGameIcons(Set<String> removed) {
@@ -8314,30 +8327,30 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void installationCenter() {
     ArrayList<DeviceServices.Row> rows = new ArrayList<>();
-    rows.add(new DeviceServices.Row("选择 SIS / Java 安装包", "SIS / SISX / JAR / JAD", "package"));
-    rows.add(new DeviceServices.Row(handset.isQd() ? "安装 N-Gage 一代卡带" : "安装 N-Gage 2 游戏",
-        handset.isQd() ? "ZIP · System → QD E:；无 System 时导入 apps"
-            : ".n-gage / ZIP · 复制后手动打开游戏平台", "ngage"));
-    if (!handset.isQd()) rows.add(new DeviceServices.Row("查看 N-Gage 2 待安装包",
-        "检查 E:/n-gage，手动打开平台自动安装", "continue-ngage"));
-    rows.add(new DeviceServices.Row("从内屏文件管理选择", "手机文件、已授权目录与当前设备模拟盘", "files"));
-    rows.add(new DeviceServices.Row("从手机文件管理器选择", "Android 系统单文件授权，无需存储或媒体权限", "phone-picker"));
-    rows.add(new DeviceServices.Row("N-Gage 安装说明", handset.isQd()
-        ? "当前 RH-29 / S60v1 / EKA1" : "当前 RM-409 / S60v3 / EKA2", "help"));
-    list("安装 SIS / Java / N-Gage", rows, row -> {
+    rows.add(new DeviceServices.Row("Selecionar pacote SIS / Java", "SIS / SISX / JAR / JAD", "package"));
+    rows.add(new DeviceServices.Row(handset.isQd() ? "Instalar cartucho N-Gage 1ª geração" : "Instalar jogo N-Gage 2",
+        handset.isQd() ? "ZIP · System → QD E:; sem System, importa apps"
+            : ".n-gage / ZIP · Copie e abra manualmente a plataforma de jogos", "ngage"));
+    if (!handset.isQd()) rows.add(new DeviceServices.Row("Ver pacotes pendentes de instalação do N-Gage 2",
+        "Verifique E:/n-gage, abra a plataforma manualmente para instalar automaticamente", "continue-ngage"));
+    rows.add(new DeviceServices.Row("Selecionar no Arquivos da tela interna", "Arquivos do celular, diretórios autorizados e discos emulados do dispositivo atual", "files"));
+    rows.add(new DeviceServices.Row("Selecionar no gerenciador do celular", "Autorização de arquivo único do sistema Android, sem necessidade de permissões de armazenamento ou mídia", "phone-picker"));
+    rows.add(new DeviceServices.Row("Instruções de instalação do N-Gage", handset.isQd()
+        ? "Atual: RH-29 / S60v1 / EKA1" : "Atual: RM-409 / S60v3 / EKA2", "help"));
+    list("Instalar SIS / Java / N-Gage", rows, row -> {
       if ("files".equals(row.key)) chooseInstallPackage();
       else if ("phone-picker".equals(row.key)) chooseInstallPackageFromPhone();
       else if ("continue-ngage".equals(row.key)) continueNgageInstall();
-      else if ("help".equals(row.key)) notice("N-Gage 安装", handset.isQd()
-          ? "当前使用 RH-29 N-Gage QD 固件，用户盘采用默认共享 C:/D:/E:。卡带 ZIP 中有 System 文件夹时，将它解压到 E: 盘根目录；没有 System 时识别 apps，放入 E:/system/apps。目录名不区分大小写。SIS 按当前固件安装；S60v3 / N-Gage 2 软件请切换 5320 机身。"
-          : "选择 .n-gage 或含安装包的 ZIP，文件会复制到 files/eka/data/drives/e/n-gage/。复制后请手动打开 N-Gage 游戏平台，进入平台后由它自动安装；宿主不再自动打开安装器。复制不代表安装完成，一代卡带请切换 N-Gage QD 机身。");
+      else if ("help".equals(row.key)) notice("Instalação do N-Gage", handset.isQd()
+          ? "Usando atualmente o firmware RH-29 N-Gage QD; o disco do usuário usa o compartilhamento padrão C:/D:/E:. Quando o ZIP do cartucho tiver a pasta System, descompacte-a na raiz da unidade E:; quando não houver System, identifique apps e coloque em E:/system/apps. O nome do diretório não diferencia maiúsculas de minúsculas. O SIS é instalado de acordo com o firmware atual; para softwares S60v3 / N-Gage 2, mude para o modelo 5320."
+          : "Selecione um .n-gage ou ZIP com pacotes; os arquivos serão copiados para files/eka/data/drives/e/n-gage/. Abra a plataforma de jogos N-Gage manualmente para instalar. Copiar não significa instalação concluída; para cartuchos de 1ª geração mude para o modelo N-Gage QD.");
       else chooseInstallPackage();
     }, this::installationCenter);
-    foot("选择", this::accept, "返回", this::back);
+    foot("Selecionar", this::accept, "Voltar", this::back);
   }
 
   private void continueNgageInstall() {
-    if (!canModifyGamePackages("检查待安装包")) return;
+    if (!canModifyGamePackages("Verificar pacotes a instalar")) return;
     runtimePackageBusy = true;
     final EkaRuntime runtime = eka;
     final int epoch = pageEpoch;
@@ -8348,32 +8361,32 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         handler.post(() -> {
           runtimePackageBusy = false;
           if (installedCatalogDestroyed || isDestroyed() || isFinishing() || runtime != eka) return;
-          if (epoch == pageEpoch) notice("N-Gage 待安装包",
-              "files/eka/data/drives/e/n-gage/ 中有 " + pendingCount + " 个待安装包。\n\n"
-                  + (pendingCount == 0 ? "请先复制 .n-gage 文件。"
-                      : "请手动打开 N-Gage 游戏平台，进入后由平台自动安装。"));
+          if (epoch == pageEpoch) notice("Pacotes N-Gage a instalar",
+              "Existe em files/eka/data/drives/e/n-gage/ " + pendingCount + " pacotes a instalar.\n\n"
+                  + (pendingCount == 0 ? "Copie o arquivo .n-gage primeiro."
+                      : "Abra a plataforma de jogos N-Gage manualmente; o app instalará automaticamente ao entrar."));
         });
       } catch (Exception | LinkageError error) {
         handler.post(() -> {
           runtimePackageBusy = false;
-          if (!installedCatalogDestroyed && runtime == eka) notice("N-Gage 安装", errorText(error));
+          if (!installedCatalogDestroyed && runtime == eka) notice("Instalação do N-Gage", errorText(error));
         });
       }
     });
   }
 
   private void chooseInstallPackage() {
-    if (!canModifyGamePackages("安装")) return;
+    if (!canModifyGamePackages("Instalar")) return;
     push(() -> fileRoots("packages"));
   }
 
   private void chooseInstallPackageFromPhone() {
-    if (!canModifyGamePackages("安装")) return;
+    if (!canModifyGamePackages("Instalar")) return;
     cancelMenuNavigation();
     try {
       startActivityForResult(InstallDocumentPicker.intent(), INSTALL_PACKAGE_DOCUMENT);
     } catch (ActivityNotFoundException | SecurityException error) {
-      notice("选择安装包", "系统文件选择器不可用。可返回内屏选择应用文件或已授权目录中的安装包。");
+      notice("Selecionar pacote de instalação", "Seletor de arquivos do sistema indisponível. Volte à tela interna para escolher arquivos de app ou pacotes em diretórios autorizados.");
     }
   }
 
@@ -8393,26 +8406,26 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void installPackage(DeviceServices.Row row) {
-    base("安装程序", () -> installPackage(row));
-    textPage(row.title + "\n\nSIS / Java 安装到私有运行环境；N-Gage 一代卡带解压到 QD 独立 E: 盘，二代安装包复制后需手动打开 N-Gage 游戏平台。安装后的程序可在“游戏”文件夹运行。");
+    base("Instalador", () -> installPackage(row));
+    textPage(row.title + "\n\nSIS / Java instalados no ambiente privado; cartuchos N-Gage 1ª geração extraídos no disco E: do QD, pacotes da 2ª geração devem ser abertos manualmente na plataforma N-Gage após copiar. Apps instalados rodam na pasta “Jogos”.");
     foot(
-        "安装",
+        "Instalar",
         () -> {
           sheetContent(
-              "安装确认",
-              "安装 " + row.title + "？同版本程序可能覆盖已有程序文件。",
-              new String[] {"安装", "取消"},
+              "Confirmar instalação",
+              "Instalar " + row.title + "? Programas da mesma versão podem sobrescrever arquivos existentes.",
+              new String[] {"Instalar", "Cancelar"},
               new Runnable[] {() -> performInstall(row), () -> {}});
         },
-        "返回",
+        "Voltar",
         this::back);
   }
 
   private File stagePackage(DeviceServices.Row row) throws IOException {
     File stage = new File(getCacheDir(), "packages");
-    if (!stage.isDirectory() && !stage.mkdirs()) throw new IOException("无法创建安装缓存");
+    if (!stage.isDirectory() && !stage.mkdirs()) throw new IOException("Não foi possível criar cache de instalação");
     File directory = new File(stage, UUID.randomUUID().toString());
-    if (!directory.mkdirs()) throw new IOException("无法创建安装缓存");
+    if (!directory.mkdirs()) throw new IOException("Não foi possível criar cache de instalação");
     String safeName = new File(row.title).getName();
     File target = new File(directory, safeName);
     try {
@@ -8423,10 +8436,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           jad.load(in);
         }
         String jar = jad.getProperty("MIDlet-Jar-URL");
-        if (jar == null || jar.trim().isEmpty()) throw new IOException("JAD 缺少 MIDlet-Jar-URL");
+        if (jar == null || jar.trim().isEmpty()) throw new IOException("JAD sem MIDlet-Jar-URL");
         jar = jar.trim();
         if (jar.contains(":") || jar.contains("/") || jar.contains("\\") || jar.equals(".."))
-          throw new IOException("请将 JAD 和它引用的 JAR 放在同一目录，或直接打开 JAR 安装");
+          throw new IOException("Coloque o JAD e o JAR referenciado no mesmo diretório ou abra o JAR diretamente para instalar");
         String source = null;
         if (!row.key.startsWith("content:")) {
           File sibling = new File(new File(row.key).getParentFile(), jar);
@@ -8435,7 +8448,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           Uri selected = Uri.parse(row.key);
           List<String> segments = selected.getPathSegments();
           if (segments.size() < 2 || !"tree".equals(segments.get(0)))
-            throw new IOException("单文件授权无法读取同目录 JAR；请直接选择 JAR，或从已授权目录打开 JAD");
+            throw new IOException("Permissão de arquivo único não lê JAR no mesmo diretório; selecione o JAR diretamente ou abra o JAD de um diretório autorizado");
           String id = DocumentsContract.getDocumentId(selected);
           int slash = id.lastIndexOf('/');
           if (slash >= 0) {
@@ -8445,7 +8458,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               if (sibling.title.equals(jar)) source = sibling.key;
           }
         }
-        if (source == null) throw new IOException("找不到 JAD 引用的 " + jar + "，请直接选择 JAR 安装");
+        if (source == null) throw new IOException("Não foi possível encontrar o referido por JAD: " + jar + ", selecione o JAR diretamente para instalar");
         copyPackage(source, new File(directory, jar));
       }
       return target;
@@ -8463,19 +8476,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void performInstall(DeviceServices.Row row) {
-    if (!canModifyGamePackages("安装")) return;
+    if (!canModifyGamePackages("Instalar")) return;
     runtimePackageBusy = true;
     dismissOverlay();
-    base("正在安装", () -> installPackage(row));
-    textPage(row.title + "\n\n正在准备文件并安装，请稍候…");
+    base("Instalando", () -> installPackage(row));
+    textPage(row.title + "\n\nPreparando arquivos e instalando, aguarde…");
     int epoch = pageEpoch;
-    foot("等待", () -> {}, "返回", this::back);
+    foot("Aguarde", () -> {}, "Voltar", this::back);
     worker.execute(
         () -> {
           File staged = null;
           try {
             if (nativeRunning || javaRunning || nativeClosePending || javaClosePending)
-              throw new IOException("游戏仍在运行，尚未安装软件包");
+              throw new IOException("O jogo ainda está em execução; o pacote não foi instalado");
             staged = stagePackage(row);
             String message;
             boolean pendingNgage2;
@@ -8498,18 +8511,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   runtimePackageBusy = false;
                   if (installedCatalogDestroyed || isDestroyed() || isFinishing()) return;
                   invalidateInstalledApps();
-                  if (epoch != pageEpoch && "游戏".equals(pageName) && !nativeRunning && !javaRunning)
+                  if (epoch != pageEpoch && "Jogos".equals(pageName) && !nativeRunning && !javaRunning)
                     runtimeManager();
                   if (copiedNgage2)
-                    sheetContent("N-Gage 安装包已复制", installedMessage,
-                        new String[] {"知道了"}, new Runnable[] {() -> {
+                    sheetContent("Pacote de instalação N-Gage copiado", installedMessage,
+                        new String[] {"Entendido"}, new Runnable[] {() -> {
                           if (epoch == pageEpoch) installationCenter();
                         }});
                   else if (epoch == pageEpoch)
                     sheetContent(
-                        "安装完成",
+                        "Instalação concluída",
                         installedMessage,
-                        new String[] {"打开游戏文件夹", "关闭"},
+                        new String[] {"Abrir pasta do jogo", "Fechar"},
                         new Runnable[] {this::runtimeManager, () -> installPackage(row)});
                 });
           } catch (Exception | LinkageError e) {
@@ -8518,9 +8531,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   runtimePackageBusy = false;
                   if (installedCatalogDestroyed || isDestroyed() || isFinishing()) return;
                   invalidateInstalledApps();
-                  if (epoch != pageEpoch && "游戏".equals(pageName) && !nativeRunning && !javaRunning)
+                  if (epoch != pageEpoch && "Jogos".equals(pageName) && !nativeRunning && !javaRunning)
                     runtimeManager();
-                  if (epoch == pageEpoch) notice("安装失败", errorText(e));
+                  if (epoch == pageEpoch) notice("Falha na instalação", errorText(e));
                 });
           } finally {
             if (staged != null) clearStaged(staged.getParentFile());
@@ -8532,9 +8545,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     ru.woesss.j2me.installer.InlineInstaller.Result installed =
         ru.woesss.j2me.installer.InlineInstaller.install(
             this, Uri.fromFile(source), new File(getFilesDir(), "j2me"), true);
-    if (!installed.installed) throw new IOException("Java 转换未完成（" + installed.status + "）");
+    if (!installed.installed) throw new IOException("Conversão Java incompleta (" + installed.status + "）");
     saveJavaEntry(installed.title, installed.installedPath);
-    return installed.title + "\n" + installed.vendor + " · " + installed.version + "\nJava 安装完成";
+    return installed.title + "\n" + installed.vendor + " · " + installed.version + "\nInstalação do Java concluída";
   }
 
   private void clearStaged(File file) {
@@ -8566,17 +8579,17 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private boolean blockSecondRuntime(String requestedId) {
     if (runtimePackageBusy) {
-      notice("软件包正在处理", "请等待当前安装或卸载完成后再启动游戏。");
+      notice("Processando pacote de software", "Aguarde o término da instalação ou desinstalação atual antes de iniciar o jogo.");
       return true;
     }
     if (nativeClosePending || javaClosePending) {
-      notice("程序仍在关闭", "上一运行会话正在释放资源，请稍后再启动程序。");
+      notice("O programa ainda está fechando", "A sessão anterior está liberando recursos, inicie o programa mais tarde.");
       return true;
     }
     if (TaskPolicy.canStartRuntime(requestedId, taskSessions.values())) return false;
     for (TaskSession session : taskSessions.values()) {
       if (session.isLive() && session.isRuntime()) {
-        notice("已有程序运行", session.title() + " 的运行会话仍保留。请先从任务条切回并退出它，再启动另一个 Symbian / Java 程序。");
+        notice("Programa já em execução", session.title() + " sessão em execução mantida. Alterne pela barra de tarefas e encerre-a antes de iniciar outro programa Symbian / Java.");
         return true;
       }
     }
@@ -8655,18 +8668,18 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           @Override public void onRenderError(String message) {
             android.util.Log.w("SisPresentation", message);
             if (isCurrentNativeSession(taskId, sessionGeneration) && message.contains("using linear"))
-              notice("滤镜兼容提示", "当前设备无法启用所选滤镜，已回退为平滑滤镜。游戏继续运行。");
+              notice("Dica de compatibilidade de filtro", "O dispositivo atual não pode ativar o filtro selecionado, revertido para o filtro de suavização. O jogo continua executando.");
           }
 
           @Override public void onRenderFatal(String message) {
             symbianLaunchFailed(taskId, sessionGeneration,
-                new IllegalStateException("SIS 画面输出初始化或恢复失败：" + message));
+                new IllegalStateException("Falha na inicialização ou restauração da saída de vídeo SIS:" + message));
           }
         });
     nativeTexture = sessionTexture;
     nativePresentation = sessionTexture;
     body.addView(sessionTexture, new FrameLayout.LayoutParams(-1, -1));
-    foot("左软键", () -> tapRuntime("SOFT_LEFT"), "右软键", () -> tapRuntime("SOFT_RIGHT"));
+    foot("Tecla de seleção esquerda", () -> tapRuntime("SOFT_LEFT"), "Tecla de seleção direita", () -> tapRuntime("SOFT_RIGHT"));
     title.setOnClickListener(v -> runtimeExitMenu());
   }
 
@@ -8676,7 +8689,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           if (installedCatalogDestroyed || isDestroyed() || isFinishing()
               || !isCurrentNativeSession(taskId, generation)) return;
           onNativeTaskFinished(taskId, generation);
-          notice("运行失败", errorText(error));
+          notice("Falha na execução", errorText(error));
         });
   }
 
@@ -8749,7 +8762,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           String failure = null;
           try {
             if (!com.github.eka2l1.emu.Emulator.closeSessionNative())
-              failure = "原生会话仍在关闭，请稍后重试";
+              failure = "Sessão nativa ainda está fechando, tente novamente mais tarde";
             else if (installingNgage2) closingRuntime.markInstalledAppsChanged();
           } catch (RuntimeException error) {
             failure = errorText(error);
@@ -8762,7 +8775,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                   nativeClosePending = false;
                   if (installingNgage2 && closingRuntime == eka) invalidateInstalledApps();
                   else requestInstalledAppsRefresh();
-                } else notice("运行时释放失败", "尚未确认原生会话已释放：" + closeFailure);
+                } else notice("Falha na liberação durante execução", "Sessão nativa ainda não confirmada como liberada:" + closeFailure);
               });
         });
   }
@@ -8831,7 +8844,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     } catch (RuntimeException error) {
       onInlineRuntimeError(errorText(error), error);
     }
-    foot("左软键", () -> tapRuntime("SOFT_LEFT"), "右软键", () -> tapRuntime("SOFT_RIGHT"));
+    foot("Tecla de seleção esquerda", () -> tapRuntime("SOFT_LEFT"), "Tecla de seleção direita", () -> tapRuntime("SOFT_RIGHT"));
     title.setOnClickListener(v -> runtimeExitMenu());
   }
 
@@ -8855,7 +8868,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void runtimeExitMenu() {
     boolean javaGame = javaRunning;
-    sheet("运行程序", new String[] {"继续", "游戏设置", "退出程序"},
+    sheet("Executar programa", new String[] {"Continuar", "Configurações de jogos", "Sair do programa"},
         new Runnable[] {() -> {}, () -> push(() -> gameTypeSettings(javaGame)), this::exitActiveRuntime});
   }
 
@@ -8996,7 +9009,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           if (!TaskPolicy.acceptsSessionCallback(
               taskId, generation, javaTaskId, javaSessionGeneration)) return;
           finishJavaTask(taskId, generation);
-          notice("Java 运行失败", message);
+          notice("Falha ao executar Java", message);
         });
   }
 
@@ -9051,7 +9064,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     javax.microedition.lcdui.Command[] commands = alert.getHostCommands();
     if (commands.length == 0) {
       sheetContent(
-          alert.getTitle(), alert.getString(), new String[] {"确定"}, new Runnable[] {dismiss});
+          alert.getTitle(), alert.getString(), new String[] {"OK"}, new Runnable[] {dismiss});
       overlayCancel = dismiss;
       if (alert.getTimeout() > 0) {
         View pending = overlay;
@@ -9175,12 +9188,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void deviceInfo() {
-    base("设备管理", this::deviceInfo);
+    base("Gerenciamento de dispositivos", this::deviceInfo);
     Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
     int level = battery == null ? 0 : battery.getIntExtra("level", 0),
         max = battery == null ? 100 : battery.getIntExtra("scale", 100);
     textPage(
-        "型号："
+        "Modelo:"
             + Build.MANUFACTURER
             + " "
             + Build.MODEL
@@ -9188,19 +9201,19 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             + Build.VERSION.RELEASE
             + "\nAPI："
             + Build.VERSION.SDK_INT
-            + "\n电量："
+            + "\nBateria:"
             + (max > 0 ? level * 100 / max : 0)
-            + "%\n\n应用存储：\n"
+            + "%\n\nArmazenamento do app:\n"
             + device.defaultFilesDirectory()
-            + "\n\n数据线传输模式和设备管理员操作由 Android 管理，应用无权直接更改。");
+            + "\n\nO modo de transferência USB e as operações do administrador do dispositivo são gerenciados pelo Android, sem acesso direto pelo app.");
   }
 
   private void locationPage() {
-    base("定位", this::locationPage);
-    if (!require("定位", Manifest.permission.ACCESS_COARSE_LOCATION)) return;
+    base("Localização", this::locationPage);
+    if (!require("Localização", Manifest.permission.ACCESS_COARSE_LOCATION)) return;
     android.location.LocationManager lm =
         (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
-    TextView result = label("正在获取位置…\n\n需要设备已开启定位", 22, fg);
+    TextView result = label("Obtendo localização…\n\nExige que a localização do dispositivo esteja ativada", 22, fg);
     result.setPadding(12, 12, 12, 12);
     result.setGravity(Gravity.TOP);
     body.addView(result, new FrameLayout.LayoutParams(-1, -1));
@@ -9212,12 +9225,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             result.setText(
                 String.format(
                     Locale.ROOT,
-                    "纬度：%.6f\n经度：%.6f\n精度：%.0f 米\n\n地图在内屏浏览器中显示。",
+                    "Latidude: %.6f\nLongitude: %.6f\nPrecisão: %.0f metros\n\nO mapa é exibido no navegador interno.",
                     l.getLatitude(),
                     l.getLongitude(),
                     l.getAccuracy()));
             foot(
-                "地图",
+                "Mapas",
                 () ->
                     push(
                         () ->
@@ -9226,7 +9239,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                                     + l.getLatitude()
                                     + "/"
                                     + l.getLongitude())),
-                "返回",
+                "Voltar",
                 MainActivity.this::back);
           }
 
@@ -9244,9 +9257,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           android.location.LocationManager.NETWORK_PROVIDER, listener, Looper.getMainLooper());
       handler.postDelayed(() -> lm.removeUpdates(listener), 15000);
     } catch (SecurityException e) {
-      result.setText("Android 已撤销定位权限。");
+      result.setText("O Android revogou a permissão de localização.");
     } catch (Exception e) {
-      result.setText("定位暂不可用。\n\n请确认设备定位已开启。\n" + e.getMessage());
+      result.setText("Localização indisponível no momento.\n\nConfirme se a localização do dispositivo está ativada.\n" + e.getMessage());
     }
   }
 
@@ -9260,14 +9273,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         rows.add(new DeviceServices.Row(component.getString("title"),
             component.getString("license"), Integer.toString(i)));
       }
-      list("开源协议", rows,
+      list("Licença open source", rows,
           row -> {
             JSONObject component = components.optJSONObject(Integer.parseInt(row.key));
             if (component != null) push(() -> openSourceComponent(component));
           }, this::openSourceLicenses);
-      foot("查看", this::accept, "返回", this::back);
+      foot("Ver", this::accept, "Voltar", this::back);
     } catch (IOException | JSONException e) {
-      notice("开源协议", "无法读取随包协议。" + errorText(e));
+      notice("Licença open source", "Não foi possível ler o contrato incluído no pacote." + errorText(e));
     }
   }
 
@@ -9276,14 +9289,14 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       String name = component.getString("title");
       List<DeviceServices.Row> rows = new ArrayList<>();
       List<Runnable> actions = new ArrayList<>();
-      rows.add(new DeviceServices.Row("组件说明", component.getString("license"), "0"));
+      rows.add(new DeviceServices.Row("Descrição do componente", component.getString("license"), "0"));
       actions.add(() -> push(() -> licenseTextPage(name,
           component.optString("description") + "\n\n" + component.optString("license"))));
       JSONArray documents = component.getJSONArray("documents");
       for (int i = 0; i < documents.length(); i++) {
         JSONObject document = documents.getJSONObject(i);
         String heading = document.getString("title"), path = document.getString("path");
-        rows.add(new DeviceServices.Row(heading, "离线阅读 · 协议 / 版权原文",
+        rows.add(new DeviceServices.Row(heading, "Leitura offline · Protocolo / Texto original dos direitos autorais",
             Integer.toString(actions.size())));
         actions.add(() -> {
           try {
@@ -9292,7 +9305,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
             String content = text;
             push(() -> licenseTextPage(heading, content));
           } catch (IOException e) {
-            notice("无法打开协议", errorText(e));
+            notice("Não foi possível abrir o protocolo", errorText(e));
           }
         });
       }
@@ -9307,9 +9320,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       }
       list(name, rows, row -> actions.get(Integer.parseInt(row.key)).run(),
           () -> openSourceComponent(component));
-      foot("查看", this::accept, "返回", this::back);
+      foot("Ver", this::accept, "Voltar", this::back);
     } catch (IOException | JSONException e) {
-      notice("开源协议", "组件资料无法读取。" + errorText(e));
+      notice("Licença open source", "Não foi possível ler as informações do componente." + errorText(e));
     }
   }
 
@@ -9336,28 +9349,28 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     content.setLineSpacing(2, 1.05f);
     scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
     body.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
-    foot("翻页", () -> scroll.pageScroll(View.FOCUS_DOWN), "返回", this::back);
+    foot("Virar página", () -> scroll.pageScroll(View.FOCUS_DOWN), "Voltar", this::back);
   }
 
   private void help() {
-    base("使用说明", this::help);
+    base("Instruções de uso", this::help);
     textPage(
         handset.powerHint()
             + "\n\n"
-            + "方向键选择，中心确认；菜单键打开菜单，右软键返回。N79、5730、5320 红色挂机键短按回待机或挂机，长按打开电源菜单；Ultra 橙色侧键回待机。\n\n"
-            + "待机横排快捷方式可左右选择；按下进入日程和使用说明列表，中心确认打开。\n\n"
-            + "主菜单 → 工具 → 设置 → 机身外观，可在 Ultra、N79、5730、5320、N82、N-Gage QD 之间切换并自动保存；QD 自动横屏。首次启动的六步指南也说明此入口。5730"
-            + " 左侧三个媒体键分别为上一曲、播放/暂停、下一曲。按键震动可独立开启或关闭，跟随 Android 触感设置。内置软件保留声音设置；仅在 SIS / Java"
-            + " 外部软件运行期间关闭机身按键提示音，软件自身音乐不受影响。\n\n"
-            + "日历四向选择日期，跨边界自动翻月，确认新建所选日期日程。编辑页上下选择输入框或键盘行，左右移动光标或选键，确认输入；左软键保存或计算。\n\n"
-            + "文件、短信、联系人、拍照、媒体、录音、备忘录、主题和浏览器均显示在机身内。天天动听用于音乐，RealPlayer"
-            + " 用于视频。主题模式提供七套配色，自定义背景优先显示。\n\n"
-            + "文本可用内屏键盘或数字键多击输入。切换“中文”后输入拼音并选候选字词，‹/› 翻页；数字键 2–9 多击拼音字母，0 选首项，1 分隔音节，* / # 翻页。姓名可逐字选择，v 代表 ü。\n\n"
-            + "拨号时可选择手机电话或 Ultra；只有机身内通话需申请默认电话角色。浏览器可双指缩放并调用手机输入法。短信需要 SIM 卡和系统权限；文件目录首次授权需"
-            + " Android 授权页。\n\n"
-            + "SIS/SISX/JAR/JAD 可从文件管理直接安装。默认设备为 S60v3 Nokia"
-            + " 5320，程序管理隐藏固件系统软件。已安装程序显示在“游戏”文件夹；选项可切换方格或列表。运行时按菜单键退出。");
-    foot("按键向导", this::showHandsetGuide, "返回", this::back);
+            + "Direcionais selecionam, central confirma; tecla menu abre menu, tecla de seleção dir. volta. N79, 5730, 5320: toque curto no botão vermelho volta à tela inicial ou desliga, toque longo abre menu de energia; botão lateral laranja do Ultra volta à tela inicial.\n\n"
+            + "Os atalhos horizontais da tela inicial podem ser selecionados para a esquerda/direita; pressione para entrar na lista de agenda e instruções, confirme no centro para abrir.\n\n"
+            + "Menu principal → Ferramentas → Configurações → Aparência do corpo. Alterne entre Ultra, N79, 5730, 5320, N82 e N-Gage QD com salvamento automático; QD fica em modo paisagem automático. O guia de 6 passos na primeira inicialização também explica esse acesso. 5730"
+            + " As três teclas de mídia à esquerda são Anterior, Reproduzir/Pausar e Próxima. A vibração das teclas pode ser ativada/desativada independentemente, seguindo o feedback tátil do Android. O software integrado mantém configurações de som; apenas em SIS / Java"
+            + " Sons de tecla desativados durante a execução de apps externos; a música própria do app não é afetada.\n\n"
+            + "Calendário: use as 4 direções para escolher a data, muda o mês ao passar do limite, OK cria novo compromisso na data. Na edição, cima/baixo seleciona campo ou linha do teclado, esq./dir. move cursor ou escolhe tecla, OK confirma entrada; tecla esq. salva ou calcula.\n\n"
+            + "Arquivos, SMS, Contatos, Fotos, Mídia, Gravações, Notas, Temas e Navegador são todos exibidos dentro do dispositivo. TTPod para música, RealPlayer"
+            + " Usado para vídeos. O modo de tema oferece sete esquemas de cores, com plano de fundo personalizado exibido com prioridade.\n\n"
+            + "O texto pode ser inserido usando o teclado na tela interna ou por múltiplos toques nas teclas numéricas. Após mudar para “中文”, insira Pinyin e escolha as palavras candidatas, ‹/› para virar a página; teclas numéricas 2–9 para múltiplos toques nas letras do Pinyin, 0 seleciona a primeira opção, 1 separa sílabas, * / # viram a página. Nomes podem ser selecionados caractere por caractere, v representa ü.\n\n"
+            + "Ao discar, é possível escolher entre o telefone do celular ou Ultra; apenas chamadas internas exigem a função de telefone padrão. O navegador suporta pinça para zoom e método de entrada do celular. SMS exige cartão SIM e permissões do sistema; a primeira autorização de diretório de arquivos exige"
+            + " Página de autorização do Android.\n\n"
+            + "SIS/SISX/JAR/JAD podem ser instalados diretamente do Arquivos. O dispositivo padrão é S60v3 Nokia"
+            + " 5320, o gerenciamento de programas oculta softwares do sistema do firmware. Programas instalados são exibidos na pasta “Jogos”; opções alteram entre grade ou lista. Pressione a tecla Menu para sair ao executar.");
+    foot("Guia de teclas", this::showHandsetGuide, "Voltar", this::back);
   }
 
   private void startBoot() {
@@ -9410,7 +9423,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
                     booting = false;
                     releaseBoot();
                     home();
-                    notice("开机动画", "此设备无法解码内置视频。");
+                    notice("Animação de inicialização", "Este dispositivo não pode decodificar o vídeo integrado.");
                     return true;
                   });
               bootPlayer.prepareAsync();
@@ -9418,7 +9431,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               booting = false;
               releaseBoot();
               home();
-              notice("开机动画", String.valueOf(e.getMessage()));
+              notice("Animação de inicialização", String.valueOf(e.getMessage()));
             }
           }
 
@@ -9435,8 +9448,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void powerMenu() {
     sheet(
-        "电源",
-        new String[] {"关机", "重新启动", "情景模式"},
+        "Liga/Desliga",
+        new String[] {"Desligar", "Reiniciar", "Perfis"},
         new Runnable[] {
           this::powerOff,
           () -> {
@@ -9627,7 +9640,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     }
     if (onlineMusicPage != null && onlineMusicPage.handleKey(key)) return;
     if (onlineMusicPage != null && embeddedMusicKey(onlineMusicPage, key)) return;
-    if ("天天动听 · 设置".equals(pageName) && embeddedMusicKey(body, key)) return;
+    if ("TTPod · Configurações".equals(pageName) && embeddedMusicKey(body, key)) return;
     if (mediaPanel != null && mediaPanel.handleKey(key, true)) {
       final MediaPlayerPanel target = mediaPanel;
       handler.postDelayed(
@@ -9638,12 +9651,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       return;
     }
     if (key.equals("CALL")) {
-      if ("拨号".equals(pageName)) confirmCall();
+      if ("Discagem".equals(pageName)) confirmCall();
       else if (UltraCallService.active != null) callPage();
       else push(this::dialer);
       return;
     }
-    if (pageName.equals("电话")
+    if (pageName.equals("Telefone")
         && UltraCallService.active != null
         && key.length() == 1
         && "0123456789*#".contains(key)) {
@@ -9662,7 +9675,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         confirmUninstallGame(selectedGame);
         return;
       }
-      if (pageName.equals("拨号")) {
+      if (pageName.equals("Discagem")) {
         if (!dial.isEmpty()) dial = dial.substring(0, dial.length() - 1);
         dialer();
         return;
@@ -9710,7 +9723,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       else push(() -> mediaHome(false));
       return;
     }
-    if (snakeView != null && pageName.equals("贪吃蛇")) {
+    if (snakeView != null && pageName.equals("Snake")) {
       snakeView.key(key);
       return;
     }
@@ -9722,7 +9735,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       if (pageDirection != null) pageDirection.accept(key);
       else if (navigateForm(key)) {
         // Fields and the on-screen keyboard share a visible directional cursor.
-      } else if ("待机".equals(pageName) && choices.size() == shortcuts.length + 2) {
+      } else if ("Tela inicial".equals(pageName) && choices.size() == shortcuts.length + 2) {
         select(HomeNavigation.move(index, homeShortcutIndex, key));
       } else if (!choices.isEmpty()) {
         select(
@@ -9734,12 +9747,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       return;
     }
     if (key.length() == 1) {
-      if (pageName.equals("拨号")) {
+      if (pageName.equals("Discagem")) {
         dial += key;
         dialer();
       } else if (editing != null) {
         typeDigit(key);
-      } else if (pageName.equals("待机")) {
+      } else if (pageName.equals("Tela inicial")) {
         dial = key;
         push(this::dialer);
       } else if (Character.isDigit(key.charAt(0)) && !key.equals("0") && !actions.isEmpty()) {
@@ -10116,7 +10129,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void portableGamesPage(String category) {
     if (resumeRetainedShellResource("portable:" + category)) return;
-    runtimeBase("korean".equals(category) ? "韩版模拟器" : "小型主机", () -> portableGamesPage(category));
+    runtimeBase("korean".equals(category) ? "Emulador da versão coreana" : "Miniconsole", () -> portableGamesPage(category));
     portableLcdRotation = lcdRotation;
     final PortableGamesPage[] owner = new PortableGamesPage[1];
     portableGames = new PortableGamesPage(this, device, category, new PortableGamesPage.Host() {
@@ -10141,7 +10154,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         catch (ActivityNotFoundException | SecurityException failure) {
           pendingPhoneStorageType = null;
           pendingPortableStorageOwner = null;
-          notice("存储授权", "系统未提供此授权页面，可在内屏选择添加存储目录。");
+          notice("Permissão de armazenamento", "O sistema não disponibilizou esta página de autorização; escolha adicionar um diretório de armazenamento na tela interna.");
         }
       }
       public void requestDirectory() { device.chooseDirectory(); }
@@ -10158,7 +10171,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void maopaoCommunityPage() {
-    runtimeBase("冒泡社区", this::maopaoCommunityPage);
+    runtimeBase("Mopo Community", this::maopaoCommunityPage);
     maopaoCommunity = new MaopaoCommunityView(this, new MaopaoCommunityView.Listener() {
       public void onImport() { push(() -> fileRoots("mrp")); }
       public void onRun(String id) { runMrp(id); }
@@ -10180,7 +10193,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
               entry.sourceName + " · " + (entry.size / 1024) + " KB", true, false));
         handler.post(() -> { if (maopaoCommunity == target) target.setEntries(rows); });
       } catch (Exception error) {
-        handler.post(() -> { if (maopaoCommunity == target) notice("读取 MRP 失败", error.getMessage()); });
+        handler.post(() -> { if (maopaoCommunity == target) notice("Falha ao ler MRP", error.getMessage()); });
       }
     });
   }
@@ -10191,9 +10204,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void confirmMrpImport(DeviceServices.Row row) {
-    if (mrpImportBusy) { notice("MRP 安装", "正在保存安装包，请稍候。"); return; }
-    sheetContent("安装 MRP", "将“" + row.title + "”保存到冒泡社区？安装后可从社区运行。",
-        new String[] {"安装", "取消"}, new Runnable[] {() -> importMrp(row), () -> {}});
+    if (mrpImportBusy) { notice("Instalação do MRP", "Salvando pacote de instalação, aguarde."); return; }
+    sheetContent("Instalar MRP", "Definir “" + row.title + "” salvar no Mopo Community? Pode ser executado da comunidade após a instalação.",
+        new String[] {"Instalar", "Cancelar"}, new Runnable[] {() -> importMrp(row), () -> {}});
   }
 
   private void importMrp(DeviceServices.Row row) { importMrp(row, null); }
@@ -10202,7 +10215,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     if (mrpImportBusy) return;
     mrpImportBusy = true;
     final int epoch = pageEpoch;
-    notice("MRP 安装", "正在读取并校验“" + row.title + "”…");
+    notice("Instalação do MRP", "Lendo e verificando \"" + row.title + "”…");
     worker.execute(() -> {
       try (InputStream input = device.open(row.key)) {
         MrpPackageStore.Entry entry = replaceId == null
@@ -10212,22 +10225,22 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           mrpImportBusy = false;
           if (!mrpPageCurrent(epoch)) return;
           maopaoCommunityPage();
-          sheetContent("安装完成", entry.title + " 已安装到冒泡社区。",
-              new String[] {"立即运行", "返回社区"},
+          sheetContent("Instalação concluída", entry.title + " Instalado na comunidade Bubble.",
+              new String[] {"Executar agora", "Voltar à comunidade"},
               new Runnable[] {() -> runMrp(entry.id), () -> {}});
         });
       } catch (MrpPackageStore.ConflictException conflict) {
         handler.post(() -> {
           mrpImportBusy = false;
           if (!mrpPageCurrent(epoch)) return;
-          sheetContent("MRP 已安装", conflict.getMessage() + "\n\n覆盖安装将保留原应用存档。",
-              new String[] {"覆盖安装", "取消"},
+          sheetContent("MRP instalado", conflict.getMessage() + "\n\nA instalação por cima manterá os dados salvos originais do aplicativo.",
+              new String[] {"Sobrescrever instalação", "Cancelar"},
               new Runnable[] {() -> importMrp(row, conflict.existingId), () -> {}});
         });
       } catch (Exception error) {
         handler.post(() -> {
           mrpImportBusy = false;
-          if (mrpPageCurrent(epoch)) notice("MRP 安装失败", error.getMessage());
+          if (mrpPageCurrent(epoch)) notice("Falha na instalação do MRP", error.getMessage());
         });
       }
     });
@@ -10238,15 +10251,15 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void confirmMrpRemove(String id) {
-    sheetContent("卸载 MRP", "卸载这个应用并删除它的存档？",
-        new String[] {"卸载", "取消"}, new Runnable[] {() -> {
+    sheetContent("Desinstalar MRP", "Desinstalar este aplicativo e excluir seus dados salvos?",
+        new String[] {"Desinstalar", "Cancelar"}, new Runnable[] {() -> {
           final int epoch = pageEpoch;
           worker.execute(() -> {
             try {
               mrpStore().remove(id);
               handler.post(() -> { if (mrpPageCurrent(epoch)) maopaoCommunityPage(); });
             } catch (Exception error) {
-              handler.post(() -> { if (mrpPageCurrent(epoch)) notice("卸载失败", error.getMessage()); });
+              handler.post(() -> { if (mrpPageCurrent(epoch)) notice("Falha ao desinstalar", error.getMessage()); });
             }
           });
         }, () -> {}});
@@ -10255,12 +10268,12 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void runMrp(String id) {
     if (resumeRetainedShellResource("mrp")) return;
     if (id.equals(mrpResourceBusyId)) {
-      notice("mythroad 资源", "正在导入这个应用的资源，完成后即可启动。"); return;
+      notice("Recursos mythroad", "Importando recursos deste aplicativo. Ele poderá ser iniciado quando terminar."); return;
     }
     final MrpPackageStore.Entry entry;
     final File save;
     try { entry = mrpStore().find(id); save = mrpStore().saveRoot(id); }
-    catch (Exception error) { notice("运行 MRP 失败", error.getMessage()); return; }
+    catch (Exception error) { notice("Falha ao executar MRP", error.getMessage()); return; }
     runtimeBase(entry.title, this::maopaoCommunityPage);
     mrpAppId = id;
     final MrpGameView[] owner = new MrpGameView[1];
@@ -10275,7 +10288,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       }
       public void onError(String message) {
         if (mrpGame != owner[0]) { finishRetainedMrp(owner[0]); return; }
-        maopaoCommunityPage(); notice("运行 MRP 失败", message);
+        maopaoCommunityPage(); notice("Falha ao executar MRP", message);
       }
       private FrameLayout guestDialog;
       public void onDialog(String title, String message, int type) {
@@ -10284,7 +10297,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           return;
         }
         final boolean[] answered = {false};
-        sheetContent(title, message, new String[] {"确定", "取消"}, new Runnable[] {
+        sheetContent(title, message, new String[] {"OK", "Cancelar"}, new Runnable[] {
             () -> { answered[0] = true; if (mrpGame == owner[0]) mrpGame.replyDialog(true, ""); },
             () -> { answered[0] = true; if (mrpGame == owner[0]) mrpGame.replyDialog(false, ""); }});
         guestDialog = overlay;
@@ -10344,7 +10357,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void mrpCommunityOptions() {
-    sheet("冒泡社区", new String[] {"导入 mythroad 资源", "滤镜与高清设置", "机身按键与联网说明", "返回社区"},
+    sheet("Mopo Community", new String[] {"Importar recursos mythroad", "Filtros e configurações HD", "Explicação dos botões do aparelho e rede", "Voltar à comunidade"},
         new Runnable[] {() -> push(this::mrpResourceApps), () -> push(() -> mrpGraphicsOptions(false)),
             this::mrpHelp, () -> {}});
   }
@@ -10353,16 +10366,16 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     List<DeviceServices.Row> rows = new ArrayList<>();
     try {
       for (MrpPackageStore.Entry entry : mrpStore().list()) rows.add(new DeviceServices.Row(
-          entry.title, "选择原 mythroad 目录或其父目录，补入资源并保留已有存档", entry.id));
-    } catch (IOException error) { notice("读取 MRP 失败", errorText(error)); return; }
-    if (rows.isEmpty()) { notice("mythroad 资源", "请先在冒泡社区安装一个 MRP，再为它导入资源目录。"); return; }
-    list("mythroad 资源 · 选择应用", rows, row -> chooseMrpResourceDirectory(row.key), this::mrpResourceApps);
+          entry.title, "Selecione o diretório mythroad original ou pai para adicionar recursos mantendo os saves", entry.id));
+    } catch (IOException error) { notice("Falha ao ler MRP", errorText(error)); return; }
+    if (rows.isEmpty()) { notice("Recursos mythroad", "Instale um MRP na comunidade Bubble primeiro e depois importe o diretório de recursos."); return; }
+    list("Recursos mythroad · Selecionar app", rows, row -> chooseMrpResourceDirectory(row.key), this::mrpResourceApps);
   }
 
   private void chooseMrpResourceDirectory(String id) {
-    if (!mrpResourceBusyId.isEmpty()) { notice("mythroad 资源", "正在导入资源，请等待完成。"); return; }
+    if (!mrpResourceBusyId.isEmpty()) { notice("Recursos mythroad", "Importando recursos, aguarde a conclusão."); return; }
     if (mrpGame != null && id.equals(mrpAppId)) {
-      notice("mythroad 资源", "请先退出这个 MRP，再导入资源，避免和游戏同时写入存档。"); return;
+      notice("Recursos mythroad", "Saia deste MRP antes de importar recursos para evitar gravação simultânea de saves com o jogo."); return;
     }
     pendingMrpResourceId = id;
     try {
@@ -10370,7 +10383,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
           Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION), MRP_RESOURCE_DIRECTORY);
     } catch (ActivityNotFoundException error) {
       pendingMrpResourceId = "";
-      notice("目录选择失败", "设备没有系统目录授权组件。");
+      notice("Falha ao selecionar diretório", "Dispositivo não possui componente de autorização de diretório do sistema.");
     }
   }
 
@@ -10379,10 +10392,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       public String name() { return document.getName(); }
       public boolean directory() { return document.isDirectory(); }
       public List<MrpResourceImporter.Node> children() throws IOException {
-        if (!document.canRead()) throw new IOException("目录读取权限已失效。");
+        if (!document.canRead()) throw new IOException("A permissão de leitura do diretório expirou.");
         List<MrpResourceImporter.Node> children = new ArrayList<>();
         for (androidx.documentfile.provider.DocumentFile child : document.listFiles()) {
-          if (children.size() >= 32768) throw new IOException("资源目录条目过多。");
+          if (children.size() >= 32768) throw new IOException("Muitas entradas no diretório de recursos.");
           children.add(mrpResourceNode(child));
         }
         return children;
@@ -10392,13 +10405,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void importMrpResourceDirectory(String id, Uri tree) {
-    if (!mrpResourceBusyId.isEmpty()) { notice("mythroad 资源", "已有资源导入正在进行。"); return; }
+    if (!mrpResourceBusyId.isEmpty()) { notice("Recursos mythroad", "Importação de recursos já em andamento."); return; }
     if (mrpGame != null && id.equals(mrpAppId)) {
-      notice("mythroad 资源", "这个 MRP 正在运行，请退出后重新导入。"); return;
+      notice("Recursos mythroad", "Este MRP está em execução. Saia dele e tente importar novamente."); return;
     }
     mrpResourceBusyId = id;
     final int epoch = pageEpoch;
-    notice("导入 mythroad", "正在补入资源；已有同名文件和存档会保留。");
+    notice("Importar mythroad", "Preenchendo recursos; arquivos de mesmo nome e saves existentes serão mantidos.");
     worker.execute(() -> {
       String message;
       boolean success = false;
@@ -10409,34 +10422,34 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         MrpResourceImporter.Result result = MrpResourceImporter.copy(
             root == null ? null : mrpResourceNode(root),
             (path, input) -> store.importMythroadResource(id, path, input));
-        message = result.summary() + "下次启动此 MRP 时使用；其他应用的资源与存档独立保留。";
+        message = result.summary() + "Usado na próxima inicialização deste MRP; recursos e dados de outros apps são mantidos separadamente.";
         success = true;
       } catch (Exception error) {
-        message = errorText(error) + " 已完成的文件会保留，可重新导入补齐；已有文件未覆盖。";
+        message = errorText(error) + " Arquivos concluídos serão mantidos, reimporte para preencher; arquivos existentes não foram sobrescritos.";
       }
       mrpResourceBusyId = "";
       final String resultMessage = message;
       final boolean completed = success;
       handler.post(() -> {
-        if (mrpPageCurrent(epoch)) notice(completed ? "mythroad 导入完成" : "mythroad 导入未完成", resultMessage);
+        if (mrpPageCurrent(epoch)) notice(completed ? "Importação mythroad concluída" : "Importação mythroad não concluída", resultMessage);
       });
     });
   }
 
   private void mrpOptions() {
     if (mrpGame == null) return;
-    sheet("MRP 运行", new String[] {"继续运行", "滤镜与高清设置", "机身按键说明", "退出到冒泡社区"},
+    sheet("Execução do MRP", new String[] {"Continuar execução", "Filtros e configurações HD", "Explicação dos botões do aparelho", "Sair para a Comunidade Bubble"},
         new Runnable[] {() -> {}, () -> mrpGraphicsOptions(true), this::mrpHelp, this::maopaoCommunityPage});
   }
 
   private void mrpHelp() {
-    sheetContent("冒泡社区 · 使用说明",
-        "从内部文件管理器选择 .mrp 安装，已安装应用在社区的本地列表中运行。\n\n"
-        + "需要外部资源时，在社区菜单选择“导入 mythroad 资源”，选中对应应用，再选择原 mythroad 目录或其父目录。资源复制到该应用的独立目录，下次启动时读取；已有同名文件和存档不会覆盖。\n\n"
-        + "方向、机身中键确认、0–9、*、#、左右软键、拨号、挂机和 C 键均传入 MRP。数字键保留原始数字含义，由应用决定操作；系统返回键传为右软键，让应用处理自己的返回。\n\n"
-        + "机身菜单键打开运行选项；长按菜单键打开任务切换。短按电源为确认（使用挂机键作电源的机型为挂机）；长按电源打开电源菜单。侧面音乐/相机键对应确认，音量/曲目键对应上下。\n\n"
-        + "支持同时按住方向和动作；弹窗、切后台及退出会释放按键并暂停运行。已接入 IPv4 DNS、TCP、UDP 与应用通过 TCP 使用的 HTTP；引擎未内置 TLS/IPv6，旧 WAP 代理、停运服务器和原机型认证不会自动恢复。社区列表显示本地真实安装内容。",
-        new String[] {"知道了"}, new Runnable[] {() -> {}});
+    sheetContent("Mopo Community · Instruções de uso",
+        "Selecione .mrp no gerenciador de arquivos interno para instalar. Apps instalados rodam na lista local da comunidade.\n\n"
+        + "Quando recursos externos forem necessários, selecione \"Importar recursos mythroad\" no menu da comunidade, escolha o app correspondente e selecione o diretório mythroad original ou pai. Os recursos serão copiados para o diretório independente do app; arquivos e saves existentes não serão sobrescritos.\n\n"
+        + "Direcionais, OK central, 0–9, *, #, teclas de seleção esq./dir., Chamar, Desconectar e C são enviados ao MRP. As teclas numéricas mantêm o significado numérico original; o botão voltar do sistema envia a tecla de seleção direita.\n\n"
+        + "Tecla Menu do aparelho abre opções de execução; pressione e segure Menu para alternar tarefas. Toque curto no liga/desliga para confirmar (nos modelos que usam a tecla desligar como energia, desliga); toque longo no liga/desliga abre o menu de energia. Teclas laterais de música/câmera correspondem a OK, volume/faixa correspondem a cima/baixo.\n\n"
+        + "Suporta pressionar direções e ações simultaneamente; pop-ups, alternar em segundo plano e sair liberarão as teclas e pausarão a execução. Conectado ao IPv4 DNS, TCP, UDP e HTTP usado por aplicativos via TCP; o motor não possui TLS/IPv6 integrados, e proxies WAP antigos, servidores desativados e autenticações de modelos originais não serão restaurados automaticamente. A lista da comunidade exibe conteúdos reais instalados localmente.",
+        new String[] {"Entendido"}, new Runnable[] {() -> {}});
   }
 
   private int mrpKeyCode(String key) {
@@ -10505,8 +10518,8 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void brickGamePage() {
     if (resumeRetainedShellResource("brick")) return;
-    if (brickGame != null && "砖块模拟器".equals(pageName)) return;
-    runtimeBase("砖块模拟器", this::brickGamePage);
+    if (brickGame != null && "Emulador Brick".equals(pageName)) return;
+    runtimeBase("Emulador Brick", this::brickGamePage);
     brickGame = new BrickGameView(this);
     brickGame.setMuted(muted);
     body.addView(brickGame, new FrameLayout.LayoutParams(-1, -1));
@@ -10520,27 +10533,27 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   }
 
   private void brickGameHelp() {
-    sheetContent("砖块模拟器 · 按键帮助",
-        "原版五合一：A 方块 / B 赛车 / C 贪吃蛇 / D 打砖块 / E 过河。\n\n"
-            + "选择画面：5 或确认键切换 A–E；上下或 2/8 调速度，左右或 4/6 调级别；左软键、拨号键或 0 开始。\n\n"
-            + "游戏中：方向键或 2/4/6/8 移动；5/确认键为旋转、发射或加速；左软键/0 暂停或继续。\n\n"
-            + "1 重看帮助；3 或 # 切声音；7/9 重新选游戏；* 为动作。右软键/C 打开选项。菜单键回主菜单，挂机键回待机，长按电源仍打开电源菜单。\n\n"
-            + "帮助、选项或切后台会暂停，返回后按左软键/0 继续。",
-        new String[] {"知道了"}, new Runnable[] {
+    sheetContent("Emulador Brick · Ajuda de botões",
+        "5 em 1 original: A Tetris / B Corrida / C Cobrinha / D Breakout / E Travessia.\n\n"
+            + "Selecionar tela: 5 ou OK alterna A–E; cima/baixo ou 2/8 ajustam velocidade, esquerda/direita ou 4/6 ajustam nível; tecla de seleção esquerda, discar ou 0 para iniciar.\n\n"
+            + "No jogo: D-pad ou 2/4/6/8 para mover; 5/OK para girar, atirar ou acelerar; Softkey esquerda/0 para pausar ou continuar.\n\n"
+            + "1 Rever ajuda; 3 ou # Alternar som; 7/9 Reassinar jogo; * para Ação. Tecla de seleção direita/C abre Opções. Tecla Menu volta ao Menu principal, Tecla Desligar volta à Tela inicial, manter Energia pressionado abre menu de energia.\n\n"
+            + "Ajuda, Opções ou alternar em segundo plano pausarão o jogo; ao voltar, pressione a tecla de seleção esquerda/0 para continuar.",
+        new String[] {"Entendido"}, new Runnable[] {
           () -> getPreferences(0).edit().putBoolean("brick-help-seen", true).apply()});
   }
 
   private void brickGameOptions() {
     if (brickGame == null) return;
-    sheet("砖块模拟器", new String[] {"返回游戏", "按键帮助", "重新选游戏",
-        brickGame.isSoundEnabled() ? "关闭游戏声音" : "开启游戏声音", "退出"},
+    sheet("Emulador Brick", new String[] {"Voltar ao jogo", "Ajuda de teclas", "Escolher jogo novamente",
+        brickGame.isSoundEnabled() ? "Desativar som do jogo" : "Ativar som do jogo", "Sair"},
         new Runnable[] {() -> {}, this::brickGameHelp, this::confirmBrickReset,
             () -> { if (brickGame != null) brickGame.toggleSound(); }, this::back});
   }
 
   private void confirmBrickReset() {
-    sheetContent("重新选游戏", "结束当前局，返回 A–E 选择画面？最高分会保留。",
-        new String[] {"重新选择", "取消"}, new Runnable[] {
+    sheetContent("Escolher jogo novamente", "Encerrar a partida atual e voltar à tela de seleção A–E? A pontuação máxima será mantida.",
+        new String[] {"Selecionar novamente", "Cancelar"}, new Runnable[] {
           () -> { if (brickGame != null) brickGame.resetToMenu(); }, () -> {}});
   }
 
@@ -10613,11 +10626,11 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private void snakePage() {
     if (resumeRetainedShellResource("snake")) return;
-    base("贪吃蛇", this::snakePage);
+    base("Snake", this::snakePage);
     snakeView = new SnakeView();
     body.addView(snakeView, new FrameLayout.LayoutParams(-1, -1));
     acceptAction = () -> snakeView.key("OK");
-    foot("新游戏", () -> snakeView.reset(), "返回", this::back);
+    foot("Novo jogo", () -> snakeView.reset(), "Voltar", this::back);
   }
 
   private final class SnakeView extends View {
@@ -10631,7 +10644,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
     SnakeView() {
       super(MainActivity.this);
-      setContentDescription("贪吃蛇，方向键或 2 4 6 8 移动，确认开始暂停");
+      setContentDescription("Snake: direcionais ou 2 4 6 8 para mover, OK para iniciar/pausar");
       reset();
       playing = false;
       setOnClickListener(v -> key("OK"));
@@ -10710,7 +10723,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
       canvas.drawColor(bottom);
       paint.setColor(fg);
       paint.setTextSize(22);
-      canvas.drawText("贪吃蛇   " + score, 12, 26, paint);
+      canvas.drawText("Snake   " + score, 12, 26, paint);
       paint.setColor(ink);
       canvas.drawRect(12, 40, 340, 320, paint);
       paint.setColor(accent);
@@ -10727,10 +10740,10 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         canvas.drawRoundRect(24, 131, 328, 221, 8, 8, paint);
         paint.setColor(fg);
         paint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(ended ? "游戏结束 · " + score : "确认键开始 / 暂停", 176, 172, paint);
+        canvas.drawText(ended ? "Fim de jogo · " + score : "Tecla OK Iniciar / Pausar", 176, 172, paint);
         paint.setTextAlign(Paint.Align.LEFT);
       }
-      if (resumed && pageName.equals("贪吃蛇")) postInvalidateDelayed(35);
+      if (resumed && pageName.equals("Snake")) postInvalidateDelayed(35);
     }
   }
 
@@ -10748,13 +10761,13 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
   private void showCellularDetails() {
     if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE)
         == PackageManager.PERMISSION_GRANTED) {
-      notice("移动网络", cellularDetails());
+      notice("Rede móvel", cellularDetails());
       return;
     }
     sheetContent(
-        "移动网络",
-        cellular.summary() + "\n\n读取两张 SIM 卡的运营商及独立信号需要电话权限。未授权时仅显示系统允许读取的默认卡信息。",
-        new String[] {"授权读取双卡", "系统授权设置", "关闭"},
+        "Rede móvel",
+        cellular.summary() + "\n\nLer operadoras e sinais independentes de dois cartões SIM requer permissão de telefone. Sem autorização, apenas informações do SIM padrão permitidas pelo sistema serão exibidas.",
+        new String[] {"Autorizar leitura de Dual SIM", "Configurações de autorização do sistema", "Fechar"},
         new Runnable[] {
           this::requestCellularAccess,
           () ->
@@ -10773,9 +10786,9 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
     int shown = Math.min(2, cards.size());
     title.setPadding(shown > 1 ? 51 : 27, 0, 24, 0);
     title.setTextSize(TypedValue.COMPLEX_UNIT_PX, shown > 1 ? 19 : 24);
-    if ("待机".equals(pageName)) {
+    if ("Tela inicial".equals(pageName)) {
       String operator = cellular.operator();
-      if (shown > 1 && !"飞行模式".equals(operator)) {
+      if (shown > 1 && !"Modo offline".equals(operator)) {
         StringBuilder names = new StringBuilder();
         for (int i = 0; i < shown; i++) {
           CellularStatus.SimStatus card = cards.get(i);
@@ -11160,43 +11173,43 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
 
   private String glyph(String name) {
     switch (name) {
-      case "信息":
+      case "Mensagens":
         return "✉";
-      case "名片夹":
+      case "Contatos":
         return "▣";
-      case "日历":
+      case "Calendário":
         return "30";
-      case "影音工具":
+      case "Ferramentas de áudio e vídeo":
         return "♫";
-      case "工具":
+      case "Ferramentas":
         return "⚒";
-      case "连接功能":
+      case "Conectividade":
         return "↔";
-      case "游戏":
-      case "砖块模拟器":
-      case "贪吃蛇":
+      case "Jogos":
+      case "Emulador Brick":
+      case "Snake":
         return "★";
-      case "备忘录":
+      case "Notas":
         return "▤";
-      case "浏览器":
+      case "Navegador":
         return "◎";
-      case "文件管理":
+      case "Arquivos":
         return "▰";
-      case "时钟":
+      case "Relógio":
         return "◷";
-      case "计算器":
+      case "Calculadora":
         return "±";
-      case "闹钟":
+      case "Alarme":
         return "◴";
       case "SIS / Java":
         return "J";
-      case "帮助":
+      case "Ajuda":
         return "?";
-      case "相册":
+      case "Galeria":
         return "▧";
-      case "视频":
+      case "Vídeo":
         return "▶";
-      case "照相":
+      case "Câmera":
         return "●";
       default:
         return name.substring(0, 1);
@@ -11310,7 +11323,7 @@ public class MainActivity extends javax.microedition.shell.MicroActivity
         }
       });
       addView(framelessView);
-      setContentDescription(handset.label + " 机身，" + handset.powerHint());
+      setContentDescription(handset.label + " Carcaça, " + handset.powerHint());
     }
 
     @Override
