@@ -49,7 +49,7 @@ public final class BrickGameView extends View {
     public BrickGameView(Context context,AttributeSet attrs) {
         super(context,attrs);
         setFocusable(true); setFocusableInTouchMode(true);
-        setContentDescription("砖块游戏原版显示屏；方向键移动，5动作，0或左软键开始和暂停");
+        setContentDescription("Tela original do jogo Brick; D-pad move, 5 ação, 0 ou Softkey esquerda inicia e pausa");
         preferences=context.getSharedPreferences("brick_original_1_12",Context.MODE_PRIVATE);
         independentSound=preferences.getBoolean("sound",true);
         cell=bitmap("cell.png"); empty=bitmap("empty.png");
