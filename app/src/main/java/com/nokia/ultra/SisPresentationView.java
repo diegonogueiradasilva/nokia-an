@@ -41,7 +41,7 @@ public final class SisPresentationView extends TextureView {
 
   private final Listener listener;
   private volatile GraphicsChoice graphicsChoice;
-  private volatile String graphicsStatus = "等待首帧滤镜输出";
+  private volatile String graphicsStatus = "Aguardando saída do filtro no primeiro quadro";
   /** Thread-safe snapshot of the applied chain, never a claim about guest render resolution. */
   public String getGraphicsStatus() { return graphicsStatus; }
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -490,8 +490,8 @@ public final class SisPresentationView extends TextureView {
         postProcessor.drawExternal(oesTexture, source.width, source.height, transform,
             fittedViewport[0], fittedViewport[1], fittedViewport[2], fittedViewport[3], sourceChanged);
         String fallback = postProcessor.getFallbackReason();
-        graphicsStatus = "实际滤镜：" + postProcessor.getAppliedFilterChain()
-            + (fallback.isEmpty() ? "" : "；兼容回退：" + fallback);
+        graphicsStatus = "Filtro real:" + postProcessor.getAppliedFilterChain()
+            + (fallback.isEmpty() ? "" : "; fallback de compatibilidade: " + fallback);
         if (!fallback.isEmpty() && !fallback.equals(reportedFallback)) {
           reportedFallback = fallback;
           report(this, "SIS " + fallback);
@@ -517,7 +517,7 @@ public final class SisPresentationView extends TextureView {
           new PresentationPolicy(choice.filter, choice.renderScale), true);
       appliedGraphics = choice;
       reportedFallback = "";
-      graphicsStatus = "等待滤镜输出：" + choice.filter;
+      graphicsStatus = "Aguardando saída do filtro:" + choice.filter;
     }
 
     @WorkerThread
