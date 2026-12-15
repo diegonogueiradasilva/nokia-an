@@ -119,7 +119,7 @@ public class CellularStatusTest {
 
     String cards = CellularStatus.formatCardsSummary(Arrays.asList(first, second));
 
-    assertEquals("SIM1（默认数据卡） · 中国移动 · 信号 3/4\nSIM2 · 中国移动 · 信号 2/4", cards);
+    assertEquals("SIM1 (cartão de dados padrão) · 中国移动 · 信号 3/4\nSIM2 · 中国移动 · 信号 2/4", cards);
     assertTrue(first.defaultData);
     assertFalse(second.defaultData);
     assertEquals("SIM1", first.slotLabel);
@@ -143,6 +143,6 @@ public class CellularStatusTest {
         new CellularStatus.SimStatus(7, 0, "我的卡", "运营商", -1, true, false, false, 1, "Sem serviço");
 
     assertEquals("Sem serviço", card.summary);
-    assertEquals("SIM1（默认数据卡） · 无服务", CellularStatus.formatCardsSummary(Arrays.asList(card)));
+    assertEquals("SIM1 (cartão de dados padrão) · Sem serviço", CellularStatus.formatCardsSummary(Arrays.asList(card)));
   }
 }
