@@ -64,9 +64,9 @@ public final class CellularStatus {
         }
       };
 
-  private volatile String operator = "未知运营商";
+  private volatile String operator = "Operadora desconhecida";
   private volatile int level = -1;
-  private volatile String summary = "网络状态未知";
+  private volatile String summary = "Estado da rede desconhecido";
   private volatile List<SimStatus> currentSnapshots = Collections.emptyList();
   private boolean started;
   private Boolean lastPhoneStatePermission;
@@ -220,9 +220,9 @@ public final class CellularStatus {
         String summary) {
       this.subscriptionId = subscriptionId;
       this.slotIndex = slotIndex;
-      this.slotLabel = slotIndex < 0 ? "默认卡" : "SIM" + (slotIndex + 1);
+      this.slotLabel = slotIndex < 0 ? "Cartão padrão" : "SIM" + (slotIndex + 1);
       this.label = clean(label).isEmpty() ? "SIM" : clean(label);
-      this.operator = clean(operator).isEmpty() ? "未知运营商" : clean(operator);
+      this.operator = clean(operator).isEmpty() ? "Operadora desconhecida" : clean(operator);
       this.carrierKey = carrierKey == null ? CarrierKey.UNKNOWN : carrierKey;
       this.level = normalizeLevel(level);
       this.defaultData = defaultData;
@@ -403,8 +403,8 @@ public final class CellularStatus {
     String nextSummary;
     int nextLevel;
     if (selected == null) {
-      nextOperator = airplaneMode ? "飞行模式" : "无SIM卡";
-      nextSummary = airplaneMode ? "飞行模式" : "无SIM卡";
+      nextOperator = airplaneMode ? "Modo offline" : "Sem cartão SIM";
+      nextSummary = airplaneMode ? "Modo offline" : "Sem cartão SIM";
       nextLevel = -1;
     } else {
       nextOperator = stateOperator(selected, airplaneMode);
@@ -703,7 +703,7 @@ public final class CellularStatus {
             signalLevel);
     String label = readSubscriptionDisplayName(info);
     if (label.isEmpty()) label = !simName.isEmpty() ? simName : carrierName;
-    if (label.isEmpty()) label = !operatorName.equals("未知运营商") ? operatorName : "SIM";
+    if (label.isEmpty()) label = !operatorName.equals("Operadora desconhecida") ? operatorName : "SIM";
     return new SimStatus(
         binding.subscriptionId,
         info == null ? binding.slotIndex : info.getSimSlotIndex(),
@@ -733,10 +733,10 @@ public final class CellularStatus {
   }
 
   private static String stateOperator(SimStatus status, boolean airplaneMode) {
-    if (airplaneMode) return "飞行模式";
-    if ("无SIM卡".equals(status.summary)) return "无SIM卡";
-    if (status.emergencyOnly) return "仅紧急呼叫";
-    if (status.serviceState != SERVICE_UNKNOWN && !status.registered) return "无服务";
+    if (airplaneMode) return "Modo offline";
+    if ("Sem cartão SIM".equals(status.summary)) return "Sem cartão SIM";
+    if (status.emergencyOnly) return "Apenas chamadas de emergência";
+    if (status.serviceState != SERVICE_UNKNOWN && !status.registered) return "Sem serviço";
     return status.operator;
   }
 
@@ -1034,7 +1034,7 @@ public final class CellularStatus {
     String sim = clean(simName);
     if (!sim.isEmpty()) return sim;
     String network = clean(networkName);
-    return network.isEmpty() ? "未知运营商" : network;
+    return network.isEmpty() ? "Operadora desconhecida" : network;
   }
 
   static String chooseOperator(
@@ -1062,7 +1062,7 @@ public final class CellularStatus {
     if (networkKey != CarrierKey.UNKNOWN) return carrierNameForKey(networkKey);
     if (isMeaningfulCarrierName(network)) return network;
 
-    return "未知运营商";
+    return "Operadora desconhecida";
   }
 
   private static boolean isMeaningfulCarrierName(String value) {
@@ -1107,7 +1107,7 @@ public final class CellularStatus {
         return "中国广电";
       case UNKNOWN:
       default:
-        return "未知运营商";
+        return "Operadora desconhecida";
     }
   }
 
@@ -1167,16 +1167,16 @@ public final class CellularStatus {
   }
 
   static String formatCardsSummary(List<SimStatus> statuses) {
-    if (statuses == null || statuses.isEmpty()) return "无SIM卡";
+    if (statuses == null || statuses.isEmpty()) return "Sem cartão SIM";
     StringBuilder out = new StringBuilder();
     for (SimStatus status : statuses) {
       if (status == null) continue;
       if (out.length() > 0) out.append('\n');
       out.append(status.slotLabel);
-      if (status.defaultData) out.append("（默认数据卡）");
+      if (status.defaultData) out.append(" (cartão de dados padrão)");
       out.append(" · ").append(status.summary.isEmpty() ? status.operator : status.summary);
     }
-    return out.length() == 0 ? "无SIM卡" : out.toString();
+    return out.length() == 0 ? "Sem cartão SIM" : out.toString();
   }
 
   static String formatSummary(
@@ -1187,15 +1187,15 @@ public final class CellularStatus {
       boolean emergencyOnly,
       String operator,
       int signalLevel) {
-    if (airplaneMode) return "飞行模式";
-    if (noSim) return "无SIM卡";
-    if (emergencyOnly) return "仅紧急呼叫";
+    if (airplaneMode) return "Modo offline";
+    if (noSim) return "Sem cartão SIM";
+    if (emergencyOnly) return "Apenas chamadas de emergência";
     String name = clean(operator);
-    if (name.isEmpty()) name = "未知运营商";
-    if (!serviceKnown) return name + " · 网络状态未知";
-    if (!inService) return "无服务";
+    if (name.isEmpty()) name = "Operadora desconhecida";
+    if (!serviceKnown) return name + " · Status da rede desconhecido";
+    if (!inService) return "Sem serviço";
     int normalized = normalizeLevel(signalLevel);
-    return normalized < 0 ? name + " · 信号未知" : name + " · 信号 " + normalized + "/4";
+    return normalized < 0 ? name + " · Sinal desconhecido" : name + " · Sinal " + normalized + "/4";
   }
 
   private static String clean(String value) {
