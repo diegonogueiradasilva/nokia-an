@@ -13,11 +13,11 @@ public final class AndroidBridge {
     }
 
     static double evaluate(String s) {
-      if (s == null || s.length() > 512) throw new IllegalArgumentException("算式不能超过 512 个字符。");
+      if (s == null || s.length() > 512) throw new IllegalArgumentException("A expressão não pode exceder 512 caracteres.");
       Expression e = new Expression(s);
       double v = e.sum();
       if (e.pos != e.source.length() || Double.isNaN(v) || Double.isInfinite(v))
-        throw new IllegalArgumentException("请输入有效算式，除数不能为零。");
+        throw new IllegalArgumentException("Digite uma expressão válida; o divisor não pode ser zero.");
       return v;
     }
 
@@ -44,7 +44,7 @@ public final class AndroidBridge {
         if (take('*')) v *= value();
         else if (take('/')) {
           double b = value();
-          if (b == 0) throw new IllegalArgumentException("除数不能为零。");
+          if (b == 0) throw new IllegalArgumentException("O divisor não pode ser zero.");
           v /= b;
         } else return v;
       }
@@ -55,7 +55,7 @@ public final class AndroidBridge {
       if (take('-')) return -value();
       if (take('(')) {
         double v = sum();
-        if (!take(')')) throw new IllegalArgumentException("缺少右括号。");
+        if (!take(')')) throw new IllegalArgumentException("Falta o parêntese direito.");
         return v;
       }
       int begin = pos;
@@ -64,7 +64,7 @@ public final class AndroidBridge {
       try {
         return Double.parseDouble(source.substring(begin, pos));
       } catch (Exception e) {
-        throw new IllegalArgumentException("请输入数字和 + - * / 括号。");
+        throw new IllegalArgumentException("Digite números e + - * / parênteses.");
       }
     }
   }
