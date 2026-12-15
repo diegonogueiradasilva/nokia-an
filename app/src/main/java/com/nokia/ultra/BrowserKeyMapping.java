@@ -25,27 +25,27 @@ final class BrowserKeyMapping {
   private static final List<Control> CONTROLS;
   static {
     List<Control> controls = new ArrayList<>();
-    controls.add(new Control("UP", "方向上 ↑", "ArrowUp"));
-    controls.add(new Control("DOWN", "方向下 ↓", "ArrowDown"));
-    controls.add(new Control("LEFT", "方向左 ←", "ArrowLeft"));
-    controls.add(new Control("RIGHT", "方向右 →", "ArrowRight"));
-    controls.add(new Control("OK", "确认 / OK", "Enter"));
-    controls.add(new Control("SOFT_LEFT", "左软键", ""));
-    controls.add(new Control("SOFT_RIGHT", "右软键", ""));
-    controls.add(new Control("CALL", "拨号 / 接听键", ""));
-    controls.add(new Control("END", "挂机键", ""));
-    controls.add(new Control("CLEAR", "删除 / C 键", "Backspace"));
-    controls.add(new Control("MENU", "菜单键（短按）", ""));
-    controls.add(new Control("POWER", "电源键（短按）", ""));
+    controls.add(new Control("UP", "Direção cima ↑", "ArrowUp"));
+    controls.add(new Control("DOWN", "Direção baixo ↓", "ArrowDown"));
+    controls.add(new Control("LEFT", "Direção esquerda ←", "ArrowLeft"));
+    controls.add(new Control("RIGHT", "Direção direita →", "ArrowRight"));
+    controls.add(new Control("OK", "OK / OK", "Enter"));
+    controls.add(new Control("SOFT_LEFT", "Tecla de seleção esquerda", ""));
+    controls.add(new Control("SOFT_RIGHT", "Tecla de seleção direita", ""));
+    controls.add(new Control("CALL", "Tecla Discar / Atender", ""));
+    controls.add(new Control("END", "Tecla Desligar", ""));
+    controls.add(new Control("CLEAR", "Excluir / Tecla C", "Backspace"));
+    controls.add(new Control("MENU", "Tecla Menu (toque curto)", ""));
+    controls.add(new Control("POWER", "Tecla Liga/Desliga (toque curto)", ""));
     for (char digit : "1234567890".toCharArray())
-      controls.add(new Control(String.valueOf(digit), "数字 " + digit, "Digit" + digit));
-    controls.add(new Control("*", "星号 *", "NumpadMultiply"));
-    controls.add(new Control("#", "井号 #", "Hash"));
-    controls.add(new Control("CAMERA", "拍照键", ""));
-    controls.add(new Control("PROFILE", "情景模式键", ""));
-    controls.add(new Control("MEDIA", "音乐 / 播放键", ""));
-    controls.add(new Control("MEDIA_PREVIOUS", "上一曲键", ""));
-    controls.add(new Control("MEDIA_NEXT", "下一曲键", ""));
+      controls.add(new Control(String.valueOf(digit), "Números " + digit, "Digit" + digit));
+    controls.add(new Control("*", "Asterisco *", "NumpadMultiply"));
+    controls.add(new Control("#", "Cerquilha #", "Hash"));
+    controls.add(new Control("CAMERA", "Tecla da câmera", ""));
+    controls.add(new Control("PROFILE", "Tecla de perfil", ""));
+    controls.add(new Control("MEDIA", "Música / Tecla Play", ""));
+    controls.add(new Control("MEDIA_PREVIOUS", "Tecla Faixa Anterior", ""));
+    controls.add(new Control("MEDIA_NEXT", "Tecla Próxima Faixa", ""));
     CONTROLS = Collections.unmodifiableList(controls);
   }
 
