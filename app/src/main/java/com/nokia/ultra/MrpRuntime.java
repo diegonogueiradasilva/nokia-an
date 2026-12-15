@@ -52,18 +52,18 @@ final class MrpRuntime implements AutoCloseable {
     requested = true;
     ENGINE.execute(() -> {
       if (closed) return;
-      if (LOAD_ERROR != null) { deliver(() -> listener.onError("MRP 原生引擎加载失败：" + LOAD_ERROR)); return; }
-      if (active != null && active != this) { deliver(() -> listener.onError("另一 MRP 游戏尚未退出")); return; }
+      if (LOAD_ERROR != null) { deliver(() -> listener.onError("Falha ao carregar o motor nativo MRP: " + LOAD_ERROR)); return; }
+      if (active != null && active != this) { deliver(() -> listener.onError("Outro jogo MRP ainda não foi encerrado")); return; }
       try {
-        if (packageFile == null || !packageFile.isFile()) throw new IOException("MRP 文件不存在");
-        if (saveRoot == null || (!saveRoot.isDirectory() && !saveRoot.mkdirs())) throw new IOException("无法创建 MRP 存档目录");
+        if (packageFile == null || !packageFile.isFile()) throw new IOException("O arquivo MRP não existe");
+        if (saveRoot == null || (!saveRoot.isDirectory() && !saveRoot.mkdirs())) throw new IOException("Não foi possível criar o diretório de saves MRP");
         File root = saveRoot.getCanonicalFile();
         File marker = new File(root, ".nokia-mrp-runtime-6315fea7");
         if (!marker.isFile() || !new File(root,"cfunction.ext").isFile()) {
           copyAssets(context.getAssets(), "mrp/fs", root);
-          if (!marker.createNewFile() && !marker.isFile()) throw new IOException("无法保存运行时版本标记");
+          if (!marker.createNewFile() && !marker.isFile()) throw new IOException("Não foi possível salvar a tag de versão de execução");
         }
-        if (!new File(root, "cfunction.ext").isFile()) throw new IOException("缺少真实 Mythroad cfunction.ext");
+        if (!new File(root, "cfunction.ext").isFile()) throw new IOException("Mythroad cfunction.ext real ausente");
         // Mythroad prefixes relative package names with its guest working directory.
         String startupName = startupName(packageFile);
         File guest = new File(root, "mythroad/" + startupName);
@@ -77,7 +77,7 @@ final class MrpRuntime implements AutoCloseable {
         if (paused) nativePause();
       } catch (IOException | RuntimeException | LinkageError error) {
         if (active == this) { try { nativeStop(); } catch (LinkageError ignored) {} active = null; }
-        deliver(() -> listener.onError("MRP 启动失败：" + error.getMessage()));
+        deliver(() -> listener.onError("Falha ao iniciar MRP: " + error.getMessage()));
       }
     });
   }
@@ -105,10 +105,10 @@ final class MrpRuntime implements AutoCloseable {
   }
   private static void copyAssets(AssetManager assets, String path, File destination) throws IOException {
     if (!destination.getAbsoluteFile().equals(destination.getCanonicalFile()))
-      throw new IOException("运行时路径包含符号链接");
+      throw new IOException("Caminho de execução contém links simbólicos");
     String[] children = assets.list(path);
     if (children != null && children.length > 0) {
-      if (!destination.isDirectory() && !destination.mkdirs()) throw new IOException("无法创建运行时目录");
+      if (!destination.isDirectory() && !destination.mkdirs()) throw new IOException("Não foi possível criar diretório de execução");
       for (String child : children) copyAssets(assets, path + "/" + child, new File(destination, child));
     } else {
       // Keep guest-created configuration/save files; runtime executable is versioned by marker.
@@ -118,9 +118,9 @@ final class MrpRuntime implements AutoCloseable {
   }
   private static void copy(InputStream in, File destination) throws IOException {
     if (!destination.getAbsoluteFile().equals(destination.getCanonicalFile()))
-      throw new IOException("运行时文件路径包含符号链接");
+      throw new IOException("Caminho do arquivo em execução contém links simbólicos");
     File parent = destination.getParentFile();
-    if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) throw new IOException("无法创建目录");
+    if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) throw new IOException("Não foi possível criar o diretório");
     File temporary = File.createTempFile("mrp-copy-", ".tmp", parent);
     try {
       try (FileOutputStream out = new FileOutputStream(temporary)) {
@@ -128,7 +128,7 @@ final class MrpRuntime implements AutoCloseable {
         while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
         out.getFD().sync();
       }
-      if (!temporary.renameTo(destination)) throw new IOException("无法提交运行时文件 " + destination.getName());
+      if (!temporary.renameTo(destination)) throw new IOException("Não foi possível enviar arquivo de execução " + destination.getName());
     } finally { if (temporary.exists()) temporary.delete(); }
   }
   static int guestKey(int key) { return MrpRuntimeKeys.map(key); }
