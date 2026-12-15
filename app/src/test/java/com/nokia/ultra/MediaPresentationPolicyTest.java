@@ -12,13 +12,13 @@ public class MediaPresentationPolicyTest {
   public void musicEntryKeepsOriginalIdentityPreferencesAndLabels() {
     MediaPresentationPolicy music = new MediaPresentationPolicy(false);
     assertFalse(music.isVideoMode());
-    assertEquals("天天动听", music.title());
+    assertEquals("TTPod", music.title());
     assertEquals("playback-mode", music.playbackModePreferenceKey());
     assertEquals(PlaybackPolicy.Mode.LIST_LOOP, music.defaultPlaybackMode());
     for (PlaybackPolicy.Mode mode : PlaybackPolicy.Mode.values()) {
       assertEquals(mode.label(), music.modeLabel(mode));
     }
-    assertEquals("列表循环", music.modeLabel(null));
+    assertEquals("Repetir lista", music.modeLabel(null));
   }
 
   @Test
@@ -30,12 +30,12 @@ public class MediaPresentationPolicyTest {
     assertEquals("video-playback-mode", video.playbackModePreferenceKey());
     assertNotEquals(music.playbackModePreferenceKey(), video.playbackModePreferenceKey());
     assertEquals(PlaybackPolicy.Mode.SEQUENTIAL, video.defaultPlaybackMode());
-    assertEquals("顺序播放", video.modeLabel(null));
-    assertEquals("单个循环", video.modeLabel(PlaybackPolicy.Mode.SINGLE_LOOP));
+    assertEquals("Reprodução sequencial", video.modeLabel(null));
+    assertEquals("Repetir um", video.modeLabel(PlaybackPolicy.Mode.SINGLE_LOOP));
     for (PlaybackPolicy.Mode mode : PlaybackPolicy.Mode.values()) {
       String label = video.modeLabel(mode);
       assertFalse(label.contains("曲"));
-      assertFalse(label.contains("音乐"));
+      assertFalse(label.contains("Música"));
     }
   }
 
@@ -54,6 +54,6 @@ public class MediaPresentationPolicyTest {
     assertFalse(music.usesVideoSurface(false));
     assertTrue(music.usesVideoSurface(true));
     assertFalse(music.isVideoMode());
-    assertEquals("天天动听", music.title());
+    assertEquals("TTPod", music.title());
   }
 }
