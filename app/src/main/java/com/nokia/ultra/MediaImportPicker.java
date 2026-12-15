@@ -75,19 +75,19 @@ final class MediaImportPicker {
     ArrayList<Runnable> actions = new ArrayList<>();
     addSelection(labels, actions);
     for (Root location : roots) {
-      labels.add(location.title + (location.shared && !PhoneStorage.isGranted(context) ? "（未授权）" : ""));
+      labels.add(location.title + (location.shared && !PhoneStorage.isGranted(context) ? " (não autorizado)" : ""));
       actions.add(() -> {
         if (location.shared && !PhoneStorage.isGranted(context)) {
-          showMessage("手机存储未授权", "请先在文件管理 → F: 手机存储授予访问权限，再返回添加媒体。\n也可选择应用文件、模拟盘或已有授权目录。", this::open);
+          showMessage("Armazenamento do celular não autorizado", "Conceda permissão de acesso em Arquivos → F: Armazenamento do celular e volte para adicionar mídias.\nVocê também pode escolher arquivos do app, disco emulado ou diretório já autorizado.", this::open);
           return;
         }
         root = location;
-        navigate(new DeviceServices.Row(location.title, "文件夹", location.key));
+        navigate(new DeviceServices.Row(location.title, "Pasta", location.key));
       });
     }
-    labels.add("取消");
+    labels.add("Cancelar");
     actions.add(this::close);
-    show(folder ? "添加文件夹" : "添加文件", "选择存储位置 · " + (video ? "仅视频" : "仅音乐"), labels, actions, this::close);
+    show(folder ? "Adicionar pasta" : "Adicionar arquivo", "Selecionar local de armazenamento · " + (video ? "Apenas vídeo" : "Apenas música"), labels, actions, this::close);
   }
 
   private void navigate(DeviceServices.Row directory) {
@@ -105,18 +105,18 @@ final class MediaImportPicker {
     DeviceServices.Row directory = parents.get(parents.size() - 1);
     final Root location = root;
     int request = ++generation;
-    showMessage("读取目录", directory.title, this::up);
+    showMessage("Lendo diretório", directory.title, this::up);
     worker.execute(() -> {
       try {
         checkAccess(location, directory.key);
         List<DeviceServices.Row> rows = directory.key.startsWith("content:")
             ? device.documents(directory.key) : device.files(localFile(location, directory.key));
         if (!directory.key.startsWith("content:") && !localFile(location, directory.key).canRead())
-          throw new IOException("此目录不可读取");
+          throw new IOException("Este diretório não pode ser lido");
         ArrayList<MediaImportScanner.Item> items = new ArrayList<>();
         for (DeviceServices.Row row : rows) {
           try {
-            MediaImportScanner.Item item = item(location, row.title, row.key, row.detail.equals("文件夹"));
+            MediaImportScanner.Item item = item(location, row.title, row.key, row.detail.equals("Pasta"));
             if (item.directory || (!folder && MediaImportScanner.matches(item.mime, video))) items.add(item);
           } catch (IOException | SecurityException denied) {
             // An unreadable child or a symlink is never followed outside the chosen root.
@@ -127,15 +127,15 @@ final class MediaImportPicker {
           ArrayList<String> labels = new ArrayList<>();
           ArrayList<Runnable> actions = new ArrayList<>();
           if (folder) {
-            labels.add("添加此文件夹（包含子文件夹）");
+            labels.add("Adicionar esta pasta (inclui subpastas)");
             actions.add(() -> importFolder(location, directory));
           } else addSelection(labels, actions);
-          labels.add("↑ 上一级");
+          labels.add("↑ Nível acima");
           actions.add(this::up);
           for (MediaImportScanner.Item entry : items) {
             labels.add(entry.directory ? "▸ " + entry.title : (selected.containsKey(entry.identity) ? "✓ " : "□ ") + entry.title);
             actions.add(() -> {
-              if (entry.directory) navigate(new DeviceServices.Row(entry.title, "文件夹", entry.key));
+              if (entry.directory) navigate(new DeviceServices.Row(entry.title, "Pasta", entry.key));
               else {
                 if (selected.containsKey(entry.identity)) selected.remove(entry.identity);
                 else selected.put(entry.identity, entry);
@@ -144,15 +144,15 @@ final class MediaImportPicker {
             });
           }
           if (items.isEmpty()) {
-            labels.add(folder ? "此目录没有可浏览的子文件夹" : "此目录没有可添加的媒体");
+            labels.add(folder ? "Nenhuma subpasta navegável neste diretório" : "Nenhuma mídia para adicionar neste diretório");
             actions.add(this::browse);
           }
-          String path = directory.title + (rows.size() >= 1000 ? "\n仅显示前 1000 项；添加文件夹将扫描全部子目录。" : "");
-          show(folder ? "添加文件夹" : "选择文件", path, labels, actions, this::up);
+          String path = directory.title + (rows.size() >= 1000 ? "\nExibindo apenas os primeiros 1000 itens; adicionar pasta verificará todos os subdiretórios." : "");
+          show(folder ? "Adicionar pasta" : "Selecionar arquivo", path, labels, actions, this::up);
         });
       } catch (Exception denied) {
         handler.post(() -> {
-          if (current(request)) showMessage("目录不可用", "无法读取目录，权限可能已撤销。\n" + directory.title, this::up);
+          if (current(request)) showMessage("Diretório indisponível", "Não foi possível ler o diretório, a permissão pode ter sido revogada.\n" + directory.title, this::up);
         });
       }
     });
@@ -160,14 +160,14 @@ final class MediaImportPicker {
 
   private void addSelection(List<String> labels, List<Runnable> actions) {
     if (folder || selected.isEmpty()) return;
-    labels.add("添加所选文件（" + selected.size() + "）");
+    labels.add("Adicionar arquivo selecionado (" + selected.size() + "）");
     actions.add(this::importFiles);
   }
 
   private void importFiles() {
     final ArrayList<MediaImportScanner.Item> items = new ArrayList<>(selected.values());
     int request = ++generation;
-    showMessage("添加文件", "正在检查所选文件…", this::close);
+    showMessage("Adicionar arquivo", "Verificando arquivos selecionados…", this::close);
     worker.execute(() -> {
       int added = 0, duplicates = 0, denied = 0, limited = 0;
       for (MediaImportScanner.Item entry : items) {
@@ -175,7 +175,7 @@ final class MediaImportPicker {
           Root location = findRoot(entry.key);
           item(location, entry.title, entry.key, false);
           try (java.io.InputStream input = device.open(entry.key)) {
-            if (input == null) throw new IOException("无法读取文件");
+            if (input == null) throw new IOException("Não foi possível ler o arquivo");
           }
           MediaLibrary.ImportResult result = library.importSelection(entry, false, video,
               parent -> Collections.emptyList(), (path, files, directories) -> {});
@@ -186,28 +186,28 @@ final class MediaImportPicker {
           denied++;
         }
       }
-      final String message = "已加入 " + added + " 个文件，跳过 " + duplicates + " 个重复项目。"
-          + (denied == 0 ? "" : "\n" + denied + " 个文件不可读或授权已撤销。")
-          + (limited == 0 ? "" : "\n达到媒体库上限，" + limited + " 个文件未加入。");
-      handler.post(() -> { if (current(request)) showMessage("媒体库", message, this::close); });
+      final String message = "Adicionado " + added + " arquivos, ignorando " + duplicates + " itens duplicados."
+          + (denied == 0 ? "" : "\n" + denied + " arquivos ilegíveis ou autorização revogada.")
+          + (limited == 0 ? "" : "\nLimite da biblioteca de mídia atingido," + limited + " arquivos não adicionados.");
+      handler.post(() -> { if (current(request)) showMessage("Biblioteca de mídia", message, this::close); });
     });
   }
 
   private void importFolder(Root location, DeviceServices.Row directory) {
     int request = ++generation;
-    showMessage("添加文件夹", "正在递归扫描当前" + (video ? "视频" : "音乐") + "类别…", this::close);
+    showMessage("Adicionar pasta", "Escaneando recursivamente o atual" + (video ? "Vídeo" : "Música") + "Categoria…", this::close);
     worker.execute(() -> {
       try {
         MediaImportScanner.Item start = item(location, directory.title, directory.key, true);
         MediaLibrary.ImportResult result = library.importSelection(start, true, video,
             parent -> children(location, parent), (path, files, directories) -> {});
-        String message = "已加入 " + result.added + " 个文件，跳过 " + result.duplicates + " 个重复项目。"
-            + "\n检查目录：" + result.scan.directories + "，文件：" + result.scan.files
-            + (result.scan.inaccessible == 0 ? "" : "\n不可读目录：" + result.scan.inaccessible + "（未绕过授权）")
-            + (result.scan.limited ? "\n达到导入上限，部分项目未加入。" : "");
-        handler.post(() -> { if (current(request)) showMessage("文件夹导入完成", message, this::close); });
+        String message = "Adicionado " + result.added + " arquivos, ignorando " + result.duplicates + " itens duplicados."
+            + "\nVerificando diretório:" + result.scan.directories + ", arquivo: " + result.scan.files
+            + (result.scan.inaccessible == 0 ? "" : "\nDiretório ilegível:" + result.scan.inaccessible + " (autorização não ignorada)")
+            + (result.scan.limited ? "\nLimite de importação atingido, alguns itens não foram adicionados." : "");
+        handler.post(() -> { if (current(request)) showMessage("Importação de pasta concluída", message, this::close); });
       } catch (Exception denied) {
-        handler.post(() -> { if (current(request)) showMessage("添加失败", "此目录不可读或授权已撤销。", this::close); });
+        handler.post(() -> { if (current(request)) showMessage("Falha ao adicionar", "Este diretório não é legível ou a permissão foi revogada.", this::close); });
       }
     });
   }
@@ -217,7 +217,7 @@ final class MediaImportPicker {
     ArrayList<MediaImportScanner.Item> result = new ArrayList<>();
     if (!parent.key.startsWith("content:")) {
       File[] files = localFile(location, parent.key).listFiles();
-      if (files == null) throw new IOException("目录不可读");
+      if (files == null) throw new IOException("Diretório ilegível");
       for (File child : files) {
         try {
           result.add(item(location, child.getName(), child.getAbsolutePath(), child.isDirectory()));
@@ -234,7 +234,7 @@ final class MediaImportPicker {
           DocumentsContract.Document.COLUMN_DOCUMENT_ID,
           DocumentsContract.Document.COLUMN_DISPLAY_NAME,
           DocumentsContract.Document.COLUMN_MIME_TYPE}, null, null, null)) {
-        if (cursor == null) throw new IOException("目录提供方未返回数据");
+        if (cursor == null) throw new IOException("O provedor do diretório não retornou dados");
         while (cursor.moveToNext()) {
           String mime = cursor.getString(2), name = cursor.getString(1);
           String key = DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0)).toString();
@@ -262,7 +262,7 @@ final class MediaImportPicker {
       } catch (IOException | SecurityException denied) {
       }
     }
-    throw new IOException("文件不在可访问的存储目录内");
+    throw new IOException("O arquivo não está em um diretório de armazenamento acessível");
   }
 
   private File localFile(Root location, String key) throws IOException {
@@ -271,8 +271,8 @@ final class MediaImportPicker {
   }
 
   private void checkAccess(Root location, String key) throws IOException {
-    if (location.shared && !PhoneStorage.isGranted(context)) throw new IOException("手机存储未授权");
-    if (key.startsWith("content:") != location.key.startsWith("content:")) throw new IOException("存储类型不符");
+    if (location.shared && !PhoneStorage.isGranted(context)) throw new IOException("Armazenamento do celular não autorizado");
+    if (key.startsWith("content:") != location.key.startsWith("content:")) throw new IOException("Tipo de armazenamento incompatível");
     if (!key.startsWith("content:")) {
       localFile(location, key);
       return;
@@ -280,11 +280,11 @@ final class MediaImportPicker {
     Uri uri = Uri.parse(key), rootUri = Uri.parse(location.key);
     String tree = DocumentsContract.getTreeDocumentId(uri);
     if (!java.util.Objects.equals(uri.getAuthority(), rootUri.getAuthority())
-        || !tree.equals(DocumentsContract.getTreeDocumentId(rootUri))) throw new IOException("目录越界");
+        || !tree.equals(DocumentsContract.getTreeDocumentId(rootUri))) throw new IOException("Diretório fora dos limites");
     for (UriPermission grant : context.getContentResolver().getPersistedUriPermissions()) {
       if (grant.isReadPermission() && grant.getUri().equals(rootUri)) return;
     }
-    throw new IOException("目录授权已撤销");
+    throw new IOException("Autorização de diretório revogada");
   }
 
   private boolean current(int request) {
@@ -293,7 +293,7 @@ final class MediaImportPicker {
 
   private void showMessage(String title, String message, Runnable back) {
     if (!closed && host.isCurrent())
-      host.show(title, message, new String[] {"返回"}, new Runnable[] {back}, back, this::invalidate);
+      host.show(title, message, new String[] {"Voltar"}, new Runnable[] {back}, back, this::invalidate);
   }
 
   private void show(String title, String path, List<String> labels, List<Runnable> actions, Runnable back) {
