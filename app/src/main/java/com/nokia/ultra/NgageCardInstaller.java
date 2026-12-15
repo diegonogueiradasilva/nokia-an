@@ -44,19 +44,19 @@ final class NgageCardInstaller {
     for (char letter : new char[] {'c', 'd', 'e'}) {
       File apps = appsDirectory(SafeStoragePaths.child(drives, new File(drives, String.valueOf(letter))));
       if (!apps.exists()) continue;
-      if (!apps.isDirectory()) throw new IOException("旧版应用注册路径不是目录");
+      if (!apps.isDirectory()) throw new IOException("Caminho de registro de apps antigo não é um diretório");
       File[] directories = apps.listFiles();
-      if (directories == null) throw new IOException("无法读取旧版应用注册目录");
+      if (directories == null) throw new IOException("Não foi possível ler o diretório de registro de aplicativo antigo");
       for (File directory : directories) {
-        if (++count > InstallPackagePolicy.MAX_ARCHIVE_ENTRIES) throw new IOException("旧版应用数量超过限制");
+        if (++count > InstallPackagePolicy.MAX_ARCHIVE_ENTRIES) throw new IOException("O número de apps antigos excedeu o limite");
         SafeStoragePaths.child(apps, directory);
         if (!directory.isDirectory()) continue;
         Set<Long> uids = applicationUids(directory);
         boolean selected = false;
         for (Long uid : uids) if (appUids.contains(uid)) selected = true;
         if (!selected) continue;
-        if (!appUids.containsAll(uids)) throw new IOException("应用目录包含其他应用，不能整体卸载");
-        for (Long uid : uids) if (!found.add(uid)) throw new IOException("同一应用 UID 对应多个目录，无法安全卸载");
+        if (!appUids.containsAll(uids)) throw new IOException("O diretório do aplicativo contém outros apps e não pode ser desinstalado por completo");
+        for (Long uid : uids) if (!found.add(uid)) throw new IOException("O mesmo UID de app corresponde a vários diretórios, impossível desinstalar com segurança");
         result.add(directory);
       }
     }
@@ -67,7 +67,7 @@ final class NgageCardInstaller {
     Set<Long> result = new LinkedHashSet<>();
     File[] files = directory.listFiles();
     if (files == null || files.length > InstallPackagePolicy.MAX_ARCHIVE_ENTRIES)
-      throw new IOException("无法读取旧版应用目录或文件数量超过限制");
+      throw new IOException("Não foi possível ler o diretório de apps antigo ou o número de arquivos excedeu o limite");
     for (File file : files) {
       String name = file.getName().toLowerCase(Locale.ROOT);
       if (!(name.endsWith(".aif") || name.endsWith(".app"))) continue;
@@ -109,8 +109,8 @@ final class NgageCardInstaller {
     List<File> roots = roots(source, "system");
     boolean system = !roots.isEmpty();
     if (!system) roots = roots(source, "apps");
-    if (roots.isEmpty()) throw new IOException("卡带没有 System 或 apps 目录");
-    if (!driveE.isDirectory()) throw new IOException("QD E: 驱动器不可用");
+    if (roots.isEmpty()) throw new IOException("Cartucho não possui diretório System ou apps");
+    if (!driveE.isDirectory()) throw new IOException("QD E: Unidade indisponível");
     requirePlainPath(driveE);
 
     // Preflight the complete merged mapping before creating anything on E:. Distinct wrappers
@@ -126,7 +126,7 @@ final class NgageCardInstaller {
       if (target.exists()) {
         if (node.source == null ? !target.isDirectory()
             : !target.isFile() || !same(node.source, target))
-          throw new IOException("卡带目标已存在且内容不同，未覆盖用户数据：" + node.path);
+          throw new IOException("Destino do cartucho existe e tem conteúdo diferente, dados do usuário não sobrescritos:" + node.path);
       }
     }
 
@@ -137,26 +137,26 @@ final class NgageCardInstaller {
         File target = resolve(driveE, node.path);
         if (node.source == null) {
           if (!target.exists()) {
-            if (!target.mkdir()) throw new IOException("无法创建卡带目录：" + node.path);
+            if (!target.mkdir()) throw new IOException("Não foi possível criar diretório de cartuchos:" + node.path);
             created.add(target);
-          } else if (!target.isDirectory()) throw new IOException("卡带目标不再是目录：" + node.path);
+          } else if (!target.isDirectory()) throw new IOException("Destino do cartucho não é mais um diretório:" + node.path);
           continue;
         }
         if (target.exists()) {
           if (!target.isFile() || !same(node.source, target))
-            throw new IOException("卡带目标已变化，未覆盖：" + node.path);
+            throw new IOException("Destino do cartucho mudou, não sobrescrito:" + node.path);
           continue;
         }
         // All writes are new files. createNewFile prevents accidental truncation; on failure only
         // files/directories created by this attempt are rolled back, never existing saves/resources.
-        if (!target.createNewFile()) throw new IOException("卡带目标已出现，未覆盖：" + node.path);
+        if (!target.createNewFile()) throw new IOException("Destino do cartucho já existe, não sobrescrito:" + node.path);
         created.add(target);
         copy(node.source, target);
       }
     } catch (IOException | RuntimeException error) {
       for (int i = created.size() - 1; i >= 0; i--)
         if (!created.get(i).delete())
-          error.addSuppressed(new IOException("无法回滚本次新增卡带路径：" + created.get(i)));
+          error.addSuppressed(new IOException("Não foi possível reverter o novo caminho de cartucho:" + created.get(i)));
       throw error;
     }
   }
@@ -170,7 +170,7 @@ final class NgageCardInstaller {
   private static void find(File directory, String name, List<File> result, int[] count, int depth)
       throws IOException {
     if (++count[0] > InstallPackagePolicy.MAX_ARCHIVE_ENTRIES || depth > 64)
-      throw new IOException("卡带目录数量或层级超过限制");
+      throw new IOException("Quantidade ou nível de diretórios do cartucho excede o limite");
     requirePlainPath(directory);
     if (!directory.isDirectory()) return;
     if (directory.getName().equalsIgnoreCase(name)) {
@@ -178,7 +178,7 @@ final class NgageCardInstaller {
       return;
     }
     File[] children = directory.listFiles();
-    if (children == null) throw new IOException("无法读取卡带目录");
+    if (children == null) throw new IOException("Não foi possible ler o diretório de cartuchos");
     for (File child : children) if (child.isDirectory()) find(child, name, result, count, depth + 1);
   }
 
@@ -192,30 +192,30 @@ final class NgageCardInstaller {
     if (previous == null) nodes.put(key, node);
     else if ((previous.source == null) != (node.source == null)
         || (node.source != null && !same(previous.source, node.source)))
-      throw new IOException("卡带多个目录映射到不同内容：" + node.path);
+      throw new IOException("Múltiplos diretórios do cartucho mapeados para conteúdos diferentes:" + node.path);
   }
 
   private static void collect(File source, String path, Map<String, Node> nodes, long[] counts,
       int depth) throws IOException {
     if (++counts[0] > InstallPackagePolicy.MAX_ARCHIVE_ENTRIES || depth > 64)
-      throw new IOException("卡带目录数量或层级超过限制");
+      throw new IOException("Quantidade ou nível de diretórios do cartucho excede o limite");
     requirePlainPath(source);
     if (source.isDirectory()) {
       addDirectory(nodes, path);
       File[] children = source.listFiles();
-      if (children == null) throw new IOException("无法读取卡带目录");
+      if (children == null) throw new IOException("Não foi possible ler o diretório de cartuchos");
       for (File child : children) {
         String name = InstallPackagePolicy.normalizeEntry(child.getName());
-        if (name.indexOf('/') >= 0) throw new IOException("卡带文件名含路径分隔符");
+        if (name.indexOf('/') >= 0) throw new IOException("Nome do arquivo do cartucho contém separador de caminho");
         collect(child, path + "/" + name, nodes, counts, depth + 1);
       }
     } else if (source.isFile()) {
       counts[1] += source.length();
       if (source.length() > InstallPackagePolicy.MAX_ENTRY_BYTES
           || counts[1] > InstallPackagePolicy.MAX_ARCHIVE_BYTES)
-        throw new IOException("卡带大小超过限制");
+        throw new IOException("Tamanho do cartucho excede o limite");
       add(nodes, new Node(path, source));
-    } else throw new IOException("卡带含非常规文件");
+    } else throw new IOException("Cartucho contém arquivos não convencionais");
   }
 
   /** Use a unique existing case-insensitive spelling; ambiguity and symlinks always fail. */
@@ -225,19 +225,19 @@ final class NgageCardInstaller {
     for (String part : path.split("/")) {
       File next = new File(current, part);
       if (current.exists()) {
-        if (!current.isDirectory()) throw new IOException("卡带目标父路径不是目录");
+        if (!current.isDirectory()) throw new IOException("Caminho pai do destino do cartucho não é um diretório");
         File[] children = current.listFiles();
-        if (children == null) throw new IOException("无法读取卡带目标目录");
+        if (children == null) throw new IOException("Não foi possível ler o diretório de destino dos cartuchos");
         boolean found = false;
         for (File child : children) if (child.getName().equalsIgnoreCase(part)) {
-          if (found) throw new IOException("卡带目标目录存在大小写冲突：" + path);
+          if (found) throw new IOException("Diretório de destino do cartucho possui conflito de maiúsculas/minúsculas:" + path);
           next = child;
           found = true;
         }
       }
       requirePlainPath(next);
       if (!next.getCanonicalPath().startsWith(base.getCanonicalPath() + File.separator))
-        throw new IOException("卡带目标路径越界");
+        throw new IOException("Caminho de destino do cartucho fora dos limites");
       current = next;
     }
     return current;
@@ -245,7 +245,7 @@ final class NgageCardInstaller {
 
   private static void requirePlainPath(File path) throws IOException {
     if (!path.getAbsoluteFile().equals(path.getCanonicalFile()))
-      throw new IOException("卡带路径包含符号链接或非规范路径：" + path.getName());
+      throw new IOException("Caminho do cartucho contém link simbólico ou caminho não padronizado:" + path.getName());
   }
 
   private static boolean same(File first, File second) throws IOException {
@@ -272,10 +272,10 @@ final class NgageCardInstaller {
       int n;
       while ((n = input.read(buffer)) != -1) {
         copied += n;
-        if (copied > InstallPackagePolicy.MAX_ENTRY_BYTES) throw new IOException("卡带文件超限");
+        if (copied > InstallPackagePolicy.MAX_ENTRY_BYTES) throw new IOException("Limites de arquivos do cartucho excedidos");
         output.write(buffer, 0, n);
       }
-      if (copied != source.length()) throw new IOException("卡带文件复制不完整");
+      if (copied != source.length()) throw new IOException("Cópia de arquivo do cartucho incompleta");
       output.getFD().sync();
     }
   }
