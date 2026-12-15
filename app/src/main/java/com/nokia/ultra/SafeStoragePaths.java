@@ -8,7 +8,7 @@ final class SafeStoragePaths {
   private SafeStoragePaths() {}
 
   static File normalize(File path) throws IOException {
-    if (path == null) throw new IOException("存储路径缺失");
+    if (path == null) throw new IOException("Caminho de armazenamento ausente");
     File absolute = path.getAbsoluteFile();
     rejectTraversal(absolute);
     File anchor = systemAnchor(absolute);
@@ -22,7 +22,7 @@ final class SafeStoragePaths {
     rejectTraversal(absolute);
     String prefix = anchor.getPath() + File.separator;
     if (absolute.equals(anchor)) return anchor.getCanonicalFile();
-    if (!absolute.getPath().startsWith(prefix)) throw new IOException("存储路径越界");
+    if (!absolute.getPath().startsWith(prefix)) throw new IOException("Caminho de armazenamento fora dos limites");
     File current = anchor.getCanonicalFile();
     for (String part : absolute.getPath().substring(prefix.length()).split("/")) {
       current = requirePlain(new File(current, part));
@@ -36,19 +36,19 @@ final class SafeStoragePaths {
     File absolute = path.getAbsoluteFile();
     rejectTraversal(absolute);
     if (!absolute.getPath().startsWith(root.getPath() + File.separator))
-      throw new IOException("存储子路径越界：" + path.getName());
+      throw new IOException("Subcaminho de armazenamento fora dos limites:" + path.getName());
     return normalizeUnder(root, absolute);
   }
 
   private static File requirePlain(File path) throws IOException {
     if (!path.equals(path.getCanonicalFile()))
-      throw new IOException("存储路径包含符号链接：" + path.getName());
+      throw new IOException("Caminho de armazenamento contém link simbólico:" + path.getName());
     return path;
   }
 
   private static void rejectTraversal(File path) throws IOException {
     for (String part : path.getPath().split("/"))
-      if (part.equals(".") || part.equals("..")) throw new IOException("存储路径包含目录穿越");
+      if (part.equals(".") || part.equals("..")) throw new IOException("Caminho de armazenamento contém travessia de diretório");
   }
 
   private static File systemAnchor(File path) {
